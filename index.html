@@ -50,6 +50,7 @@
       padding: 11px 20px;
     }
     button:hover { background: #315477; }
+    button:disabled { opacity: .6; cursor: wait; }
     .nav {
       display: flex;
       flex-wrap: wrap;
@@ -60,7 +61,7 @@
     .nav button.active { background: #203b5d; color: white; }
     .hidden { display: none !important; }
     .muted { color: #758196; }
-    .status { margin-top: 12px; color: #a13c35; }
+    .status { margin-top: 12px; color: #a13c35; white-space: pre-wrap; }
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -77,13 +78,21 @@
     th, td { padding: 12px; border-bottom: 1px solid #e6eaf0; text-align: right; }
     th { background: #f2f4f8; }
     .table-wrap { overflow-x: auto; }
-    .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .error-text { color: #a13c35; direction: ltr; text-align: left; }
     @media(max-width:600px) {
       header h1 { font-size: 21px; }
       .panel { padding: 15px; }
     }
   </style>
 </head>
+
 <body>
   <header>
     <h1>מוסדות סאטמאר – קרית יואל</h1>
@@ -91,18 +100,23 @@
   </header>
 
   <main class="container">
+
     <section id="loginPanel" class="panel">
       <h2>אריינלאגן</h2>
       <p class="muted">ביטע אריינשרייבן אייער אימעיל און פעסווארד.</p>
+
       <label for="email">אימעיל</label>
       <input id="email" type="email" placeholder="אימעיל אדרעס">
+
       <label for="password">פעסווארד</label>
       <input id="password" type="password" placeholder="פעסווארד">
+
       <button id="loginBtn">אריינלאגן</button>
       <p id="loginMessage" class="status"></p>
     </section>
 
     <section id="appPanel" class="hidden">
+
       <div class="panel topline">
         <div>
           <h2 id="welcome" style="margin:0 0 6px">ברוכים הבאים</h2>
@@ -121,23 +135,30 @@
       <section id="overview" class="page panel">
         <h2>איבערבליק</h2>
         <p class="muted">ברוכים הבאים צום סיסטעם פון מוסדות סאטמאר.</p>
+
         <div class="cards">
           <div class="stat">מלמדים<strong id="teacherCount">—</strong></div>
           <div class="stat">חסר<strong id="absenceCount">—</strong></div>
           <div class="stat">הוצאות און בקשות<strong id="expenseCount">—</strong></div>
         </div>
-        <p id="dashboardMessage" class="muted"></p>
+
+        <p id="dashboardMessage" class="status"></p>
       </section>
 
       <section id="teachers" class="page panel hidden">
         <h2>מלמדים</h2>
         <h3>מלמד'ס חסר־היסטאריע</h3>
         <p class="muted">דא וועלן מיר ווייזן די חסר־היסטאריע פון יעדן מלמד.</p>
+
         <h3>אלע מלמדים</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>נאמען</th><th>כיתה</th></tr></thead>
-            <tbody id="teachersRows"><tr><td colspan="2">לאדט...</td></tr></tbody>
+            <thead>
+              <tr><th>נאמען</th><th>כיתה</th></tr>
+            </thead>
+            <tbody id="teachersRows">
+              <tr><td colspan="2">לאדט...</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -145,10 +166,15 @@
       <section id="absences" class="page panel hidden">
         <h2>חסר</h2>
         <p class="muted">דא וועלן מיר צולייגן און זען חסר־רעקארדס.</p>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>מלמד</th><th>דאטום</th><th>סארט</th><th>סטאטוס</th></tr></thead>
-            <tbody id="absenceRows"><tr><td colspan="4">לאדט...</td></tr></tbody>
+            <thead>
+              <tr><th>מלמד</th><th>דאטום</th><th>סארט</th><th>סטאטוס</th></tr>
+            </thead>
+            <tbody id="absenceRows">
+              <tr><td colspan="4">לאדט...</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -156,13 +182,19 @@
       <section id="expenses" class="page panel hidden">
         <h2>הוצאות / בקשות</h2>
         <p class="muted">דא וועלן מיר ווייזן הוצאות און בקשות.</p>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>סארט</th><th>סכום</th><th>סטאטוס</th></tr></thead>
-            <tbody id="expenseRows"><tr><td colspan="3">לאדט...</td></tr></tbody>
+            <thead>
+              <tr><th>סארט</th><th>סכום</th><th>סטאטוס</th></tr>
+            </thead>
+            <tbody id="expenseRows">
+              <tr><td colspan="3">לאדט...</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
+
     </section>
   </main>
 
@@ -170,7 +202,10 @@
   const SUPABASE_URL = "https://hdgeaolixwoajtfoekri.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
   const $ = (id) => document.getElementById(id);
 
@@ -179,110 +214,204 @@
   }
 
   function showPage(page) {
-    document.querySelectorAll(".page").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".page").forEach(el => {
+      el.classList.add("hidden");
+    });
+
     $(page).classList.remove("hidden");
+
     document.querySelectorAll(".nav button").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.page === page);
     });
   }
 
   document.querySelectorAll(".nav button").forEach(btn => {
-    btn.addEventListener("click", () => showPage(btn.dataset.page));
+    btn.addEventListener("click", () => {
+      showPage(btn.dataset.page);
+    });
   });
 
+  function showTableError(elementId, error, columns) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = columns;
+    cell.className = "error-text";
+    cell.textContent = "טעות: " + (error.message || JSON.stringify(error));
+
+    row.appendChild(cell);
+    $(elementId).replaceChildren(row);
+  }
+
   async function loadDashboard() {
-    const { data: profile, error: profileError } = await db
-      .from("profiles")
-      .select("full_name, role")
-      .eq("id", (await db.auth.getUser()).data.user.id)
-      .single();
+    showMessage("dashboardMessage", "מען לאדט די דאטן...");
 
-    if (profileError) {
-      showMessage("dashboardMessage", "מען האט נישט געקענט לייענען דעם באניצער־פראפיל.");
-      return;
+    try {
+      const { data: userResult, error: userError } = await db.auth.getUser();
+
+      if (userError || !userResult.user) {
+        showMessage("dashboardMessage", "מען האט נישט געקענט דערקענען דעם באניצער.");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", userResult.user.id)
+        .single();
+
+      if (profileError) {
+        showMessage(
+          "dashboardMessage",
+          "פראפיל טעות: " + profileError.message
+        );
+        return;
+      }
+
+      $("welcome").textContent = "שלום " + (profile.full_name || "");
+      $("roleText").textContent = "רשות: " + (profile.role || "");
+
+      const [teachers, absences, expenses] = await Promise.all([
+        db.from("teachers").select("*", { count: "exact", head: true }),
+        db.from("absences").select("*", { count: "exact", head: true }),
+        db.from("expenses").select("*", { count: "exact", head: true })
+      ]);
+
+      $("teacherCount").textContent =
+        teachers.error ? "טעות" : (teachers.count ?? 0);
+
+      $("absenceCount").textContent =
+        absences.error ? "טעות" : (absences.count ?? 0);
+
+      $("expenseCount").textContent =
+        expenses.error ? "טעות" : (expenses.count ?? 0);
+
+      if (teachers.error || absences.error || expenses.error) {
+        showMessage(
+          "dashboardMessage",
+          "א טייל פון די ציפערן האט נישט געלאודט. זע די טעותן אין די פאסיגע בלעטער."
+        );
+      } else {
+        showMessage("dashboardMessage", "");
+      }
+
+      await loadTables();
+
+    } catch (error) {
+      showMessage(
+        "dashboardMessage",
+        "סיסטעם טעות: " + error.message
+      );
     }
-
-    $("welcome").textContent = "שלום " + (profile.full_name || "");
-    $("roleText").textContent = "רשות: " + (profile.role || "");
-
-    const [teachers, absences, expenses] = await Promise.all([
-      db.from("teachers").select("*", { count: "exact", head: true }),
-      db.from("absences").select("*", { count: "exact", head: true }),
-      db.from("expenses").select("*", { count: "exact", head: true })
-    ]);
-
-    $("teacherCount").textContent = teachers.count ?? "—";
-    $("absenceCount").textContent = absences.count ?? "—";
-    $("expenseCount").textContent = expenses.count ?? "—";
-
-    if (teachers.error || absences.error || expenses.error) {
-      showMessage("dashboardMessage", "עטליכע ציפערן זענען נישט געלונגען צו לאודן. מיר וועלן דאס אויספארשן.");
-    }
-
-    await loadTables();
   }
 
   async function loadTables() {
+
+    // מלמדים
     const { data: teachers, error: tError } = await db
-      .from("teachers").select("*").order("full_name");
+      .from("teachers")
+      .select("*")
+      .order("full_name");
 
     $("teachersRows").innerHTML = "";
+
     if (tError) {
-    console.error("Teachers loading error:", tError);
-$("teachersRows").innerHTML = '<tr><td colspan="2">טעות: ' + (tError.message || JSON.stringify(tError)) + '</td></tr>';
+      showTableError("teachersRows", tError, 2);
+
     } else if (!teachers || teachers.length === 0) {
-      $("teachersRows").innerHTML = '<tr><td colspan="2">עס זענען נאך נישטא קיין מלמדים.</td></tr>';
+      $("teachersRows").innerHTML =
+        '<tr><td colspan="2">עס זענען נאך נישטא קיין מלמדים.</td></tr>';
+
     } else {
       teachers.forEach(t => {
         const tr = document.createElement("tr");
         const name = document.createElement("td");
         const grade = document.createElement("td");
+
         name.textContent = t.full_name || "";
-        grade.textContent = t.grade_id || "";
+        grade.textContent = t.grade_id ?? "";
+
         tr.append(name, grade);
         $("teachersRows").appendChild(tr);
       });
     }
 
+    // חסר
     const { data: absences, error: aError } = await db
-      .from("absences").select("*").order("created_at", { ascending: false }).limit(30);
+      .from("absences")
+      .select("*")
+      .limit(30);
 
     $("absenceRows").innerHTML = "";
-    if (aError || !absences || absences.length === 0) {
-      $("absenceRows").innerHTML = '<tr><td colspan="4">נישטא קיין חסר־רעקארדס, אדער מען קען זיי נישט לייענען.</td></tr>';
+
+    if (aError) {
+      showTableError("absenceRows", aError, 4);
+
+    } else if (!absences || absences.length === 0) {
+      $("absenceRows").innerHTML =
+        '<tr><td colspan="4">עס זענען נאך נישטא קיין חסר־רעקארדס.</td></tr>';
+
     } else {
       absences.forEach(a => {
         const tr = document.createElement("tr");
-        [a.teacher_id, a.absence_date, a.absence_type, a.approval_status].forEach(v => {
+
+        [
+          a.teacher_id,
+          a.absence_date,
+          a.absence_type,
+          a.approval_status
+        ].forEach(value => {
           const td = document.createElement("td");
-          td.textContent = v ?? "";
+          td.textContent = value ?? "";
           tr.appendChild(td);
         });
+
         $("absenceRows").appendChild(tr);
       });
     }
 
+    // הוצאות
     const { data: expenses, error: eError } = await db
-      .from("expenses").select("*").order("created_at", { ascending: false }).limit(30);
+      .from("expenses")
+      .select("*")
+      .limit(30);
 
     $("expenseRows").innerHTML = "";
-    if (eError || !expenses || expenses.length === 0) {
-      $("expenseRows").innerHTML = '<tr><td colspan="3">נישטא קיין הוצאות, אדער מען קען זיי נישט לייענען.</td></tr>';
+
+    if (eError) {
+      showTableError("expenseRows", eError, 3);
+
+    } else if (!expenses || expenses.length === 0) {
+      $("expenseRows").innerHTML =
+        '<tr><td colspan="3">עס זענען נאך נישטא קיין הוצאות.</td></tr>';
+
     } else {
       expenses.forEach(e => {
         const tr = document.createElement("tr");
-        [e.expense_type, e.amount, e.approval_status].forEach(v => {
+
+        [
+          e.expense_type,
+          e.amount,
+          e.approval_status
+        ].forEach(value => {
           const td = document.createElement("td");
-          td.textContent = v ?? "";
+          td.textContent = value ?? "";
           tr.appendChild(td);
         });
+
         $("expenseRows").appendChild(tr);
       });
     }
   }
 
   async function checkSession() {
-    const { data: { session } } = await db.auth.getSession();
+    const { data: { session }, error } = await db.auth.getSession();
+
+    if (error) {
+      showMessage("loginMessage", "טעות: " + error.message);
+      return;
+    }
+
     if (session) {
       $("loginPanel").classList.add("hidden");
       $("appPanel").classList.remove("hidden");
@@ -302,23 +431,36 @@ $("teachersRows").innerHTML = '<tr><td colspan="2">טעות: ' + (tError.message
     $("loginBtn").disabled = true;
     showMessage("loginMessage", "מען לאגט איין...");
 
-    const { error } = await db.auth.signInWithPassword({ email, password });
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
     $("loginBtn").disabled = false;
 
     if (error) {
-      showMessage("loginMessage", "אריינלאגן נישט געלונגען: " + error.message);
+      showMessage(
+        "loginMessage",
+        "אריינלאגן נישט געלונגען: " + error.message
+      );
       return;
     }
 
     $("loginPanel").classList.add("hidden");
     $("appPanel").classList.remove("hidden");
+
     showMessage("loginMessage", "");
     await loadDashboard();
   });
 
   $("logoutBtn").addEventListener("click", async () => {
-    await db.auth.signOut();
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      showMessage("dashboardMessage", "אויסלאגן טעות: " + error.message);
+      return;
+    }
+
     $("appPanel").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
     $("password").value = "";
