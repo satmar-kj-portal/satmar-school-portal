@@ -224,7 +224,7 @@
 
   async function loadTables() {
     const { data: teachers, error: tError } = await db
-      .from("teachers").select("*").order("name");
+      .from("teachers").select("*").order("full_name");
 
     $("teachersRows").innerHTML = "";
     if (tError) {
