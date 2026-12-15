@@ -32,17 +32,18 @@
       margin-bottom: 18px;
       box-shadow: 0 3px 12px #1729430b;
     }
-    input, select, button {
+    input, select, textarea, button {
       font: inherit;
       padding: 12px;
       border-radius: 7px;
     }
-    input, select {
+    input, select, textarea {
       width: 100%;
       border: 1px solid #ccd3df;
       margin: 7px 0 14px;
       background: white;
     }
+    textarea { min-height: 145px; resize: vertical; }
     button {
       border: 0;
       cursor: pointer;
@@ -62,7 +63,7 @@
     .nav button.active { background: #203b5d; color: white; }
     .hidden { display: none !important; }
     .muted { color: #758196; }
-    .status { margin-top: 12px; color: #a13c35; }
+    .status { margin-top: 12px; color: #a13c35; white-space: pre-line; }
     .success { color: #247448; }
     .cards {
       display: grid;
@@ -100,6 +101,14 @@
       padding: 18px;
       margin: 18px 0;
     }
+    .small-button {
+      padding: 8px 13px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .secondary-button { background: #68778c; }
+    .danger-button { background: #963f3f; }
+    .teacher-actions { display: flex; gap: 7px; }
     @media(max-width:600px) {
       header h1 { font-size: 21px; }
       .panel { padding: 15px; }
@@ -157,48 +166,82 @@
         <h3>מלמד'ס חסר־היסטאריע</h3>
         <p class="muted">דא וועלן מיר ווייזן די חסר־היסטאריע פון יעדן מלמד.</p>
 
-        <div id="addTeacherPanel" class="form-panel hidden">
-          <h3>צולייגן א נייעם מלמד</h3>
-          <p class="muted">אויספילן די פרטים פונעם נייעם מלמד.</p>
+        <div id="addTeacherPanel" class="hidden">
 
-          <form id="addTeacherForm">
-            <div class="form-grid">
-              <div>
-                <label for="teacherName">מלמד'ס נאמען</label>
-                <input id="teacherName" type="text" placeholder="אריינשרייבן נאמען" required>
+          <div class="form-panel">
+            <h3>צולייגן א נייעם מלמד</h3>
+            <p class="muted">אויספילן די פרטים פונעם נייעם מלמד.</p>
+
+            <form id="addTeacherForm">
+              <div class="form-grid">
+                <div>
+                  <label for="teacherName">מלמד'ס נאמען</label>
+                  <input id="teacherName" type="text" placeholder="אריינשרייבן נאמען" required>
+                </div>
+                <div>
+                  <label for="teacherGrade">כיתה</label>
+                  <select id="teacherGrade" required>
+                    <option value="">קלייב אויס א כיתה</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="vacationDays">וויקאציע טעג</label>
+                  <input id="vacationDays" type="number" value="10" min="0" step="0.5" required>
+                </div>
+                <div>
+                  <label for="sickDays">אונס טעג</label>
+                  <input id="sickDays" type="number" value="5" min="0" step="0.5" required>
+                </div>
               </div>
+              <button id="saveTeacherBtn" type="submit">צולייגן מלמד</button>
+              <p id="teacherFormMessage" class="status"></p>
+            </form>
+          </div>
 
-              <div>
-                <label for="teacherGrade">כיתה</label>
-                <select id="teacherGrade" required>
-                  <option value="">קלייב אויס א כיתה</option>
-                </select>
+          <div class="form-panel">
+            <h3>צולייגן א גאנצע ליסטע פון מלמדים</h3>
+            <p class="muted">
+              קאפיר פון Excel די צוויי קאלומס: נאמען און כיתה.
+              לייג אריין די ליסטע דא. יעדער מלמד וועט באקומען 10 וויקאציע טעג און 5 אונס טעג.
+            </p>
+            <label for="bulkTeachers">מלמדים ליסטע</label>
+            <textarea id="bulkTeachers" placeholder="משה כהן    א&#10;יעקב לוי    ב&#10;חיים פרידמן    ג"></textarea>
+            <button id="bulkImportBtn" type="button">צולייגן אלע מלמדים</button>
+            <p id="bulkMessage" class="status"></p>
+          </div>
+
+          <div id="editTeacherPanel" class="form-panel hidden">
+            <h3>טוישן מלמד</h3>
+            <form id="editTeacherForm">
+              <div class="form-grid">
+                <div>
+                  <label for="editTeacherName">מלמד'ס נאמען</label>
+                  <input id="editTeacherName" type="text" required>
+                </div>
+                <div>
+                  <label for="editTeacherGrade">כיתה</label>
+                  <select id="editTeacherGrade" required></select>
+                </div>
               </div>
-
-              <div>
-                <label for="vacationDays">וויקאציע טעג</label>
-                <input id="vacationDays" type="number" value="10" min="0" step="0.5" required>
-              </div>
-
-              <div>
-                <label for="sickDays">אונס טעג</label>
-                <input id="sickDays" type="number" value="5" min="0" step="0.5" required>
-              </div>
-            </div>
-
-            <button id="saveTeacherBtn" type="submit">צולייגן מלמד</button>
-            <p id="teacherFormMessage" class="status"></p>
-          </form>
+              <button id="updateTeacherBtn" type="submit">אויפהיטן ענדערונגען</button>
+              <button id="cancelEditBtn" type="button" class="secondary-button">בטל</button>
+              <p id="editTeacherMessage" class="status"></p>
+            </form>
+          </div>
         </div>
 
         <h3>אלע מלמדים</h3>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>נאמען</th><th>כיתה</th></tr>
+              <tr>
+                <th>נאמען</th>
+                <th>כיתה</th>
+                <th id="teacherActionsHeading" class="hidden">ענדערונגען</th>
+              </tr>
             </thead>
             <tbody id="teachersRows">
-              <tr><td colspan="2">לאדט...</td></tr>
+              <tr><td colspan="3">לאדט...</td></tr>
             </tbody>
           </table>
         </div>
@@ -245,6 +288,7 @@
 
   let currentRole = "";
   let gradesMap = {};
+  let editingTeacherId = null;
 
   function showMessage(id, message, success = false) {
     $(id).textContent = message;
@@ -278,14 +322,17 @@
 
     gradesMap = {};
     $("teacherGrade").innerHTML = '<option value="">קלייב אויס א כיתה</option>';
+    $("editTeacherGrade").innerHTML = '<option value="">קלייב אויס א כיתה</option>';
 
     (data || []).forEach(grade => {
       gradesMap[String(grade.id)] = grade.name;
 
-      const option = document.createElement("option");
-      option.value = grade.id;
-      option.textContent = grade.name;
-      $("teacherGrade").appendChild(option);
+      [ $("teacherGrade"), $("editTeacherGrade") ].forEach(select => {
+        const option = document.createElement("option");
+        option.value = grade.id;
+        option.textContent = grade.name;
+        select.appendChild(option);
+      });
     });
 
     return true;
@@ -315,8 +362,9 @@
     $("welcome").textContent = "שלום " + (profile.full_name || "");
     $("roleText").textContent = "רשות: " + currentRole;
 
-    // דער צולייגן־מלמד אפציע איז נאר פאר אדמיניסטראטאר.
-    $("addTeacherPanel").classList.toggle("hidden", currentRole !== "admin");
+    const isAdmin = currentRole === "admin";
+    $("addTeacherPanel").classList.toggle("hidden", !isAdmin);
+    $("teacherActionsHeading").classList.toggle("hidden", !isAdmin);
 
     const [teachers, absences, expenses] = await Promise.all([
       db.from("teachers").select("*", { count: "exact", head: true }),
@@ -348,10 +396,20 @@
 
     if (tError) {
       console.error("Teachers loading error:", tError);
-      $("teachersRows").textContent = "טעות: " + tError.message;
+      $("teachersRows").innerHTML = "";
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = currentRole === "admin" ? 3 : 2;
+      td.textContent = "טעות: " + tError.message;
+      tr.appendChild(td);
+      $("teachersRows").appendChild(tr);
     } else if (!teachers || teachers.length === 0) {
-      $("teachersRows").innerHTML =
-        '<tr><td colspan="2">עס זענען נאך נישטא קיין מלמדים.</td></tr>';
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = currentRole === "admin" ? 3 : 2;
+      td.textContent = "עס זענען נאך נישטא קיין מלמדים.";
+      tr.appendChild(td);
+      $("teachersRows").appendChild(tr);
     } else {
       teachers.forEach(t => {
         const tr = document.createElement("tr");
@@ -362,6 +420,18 @@
         grade.textContent = gradesMap[String(t.grade_id)] || t.grade_id || "";
 
         tr.append(name, grade);
+
+        if (currentRole === "admin") {
+          const actions = document.createElement("td");
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "small-button";
+          editButton.textContent = "טוישן";
+          editButton.addEventListener("click", () => openEditTeacher(t));
+          actions.appendChild(editButton);
+          tr.appendChild(actions);
+        }
+
         $("teachersRows").appendChild(tr);
       });
     }
@@ -380,13 +450,11 @@
     } else {
       absences.forEach(a => {
         const tr = document.createElement("tr");
-
         [a.teacher_id, a.absence_date, a.absence_type, a.approval_status].forEach(v => {
           const td = document.createElement("td");
           td.textContent = v ?? "";
           tr.appendChild(td);
         });
-
         $("absenceRows").appendChild(tr);
       });
     }
@@ -405,18 +473,17 @@
     } else {
       expenses.forEach(e => {
         const tr = document.createElement("tr");
-
         [e.expense_type, e.amount, e.approval_status].forEach(v => {
           const td = document.createElement("td");
           td.textContent = v ?? "";
           tr.appendChild(td);
         });
-
         $("expenseRows").appendChild(tr);
       });
     }
   }
 
+  // צולייגן איין מלמד
   $("addTeacherForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -450,14 +517,12 @@
     $("saveTeacherBtn").disabled = true;
     showMessage("teacherFormMessage", "מען לייגט צו דעם מלמד...");
 
-    const { error } = await db
-      .from("teachers")
-      .insert([{
-        full_name: fullName,
-        grade_id: Number(gradeId),
-        vacation_days: vacationDays,
-        sick_days: sickDays
-      }]);
+    const { error } = await db.from("teachers").insert([{
+      full_name: fullName,
+      grade_id: Number(gradeId),
+      vacation_days: vacationDays,
+      sick_days: sickDays
+    }]);
 
     $("saveTeacherBtn").disabled = false;
 
@@ -472,15 +537,208 @@
     $("sickDays").value = 5;
 
     showMessage("teacherFormMessage", "דער מלמד איז געלונגען אריינצוגעלייגט ווערן!", true);
+    await refreshTeacherData();
+  });
 
+  // צולייגן א גאנצע Excel ליסטע
+  $("bulkImportBtn").addEventListener("click", async () => {
+    if (currentRole !== "admin") {
+      showMessage("bulkMessage", "נאר דער אדמיניסטראטאר קען צולייגן מלמדים.");
+      return;
+    }
+
+    const rawText = $("bulkTeachers").value.trim();
+
+    if (!rawText) {
+      showMessage("bulkMessage", "ביטע קאפירן אריין די מלמדים־ליסטע.");
+      return;
+    }
+
+    const lines = rawText.split(/\r?\n/).filter(line => line.trim());
+    const parsed = [];
+    const problems = [];
+
+    lines.forEach((line, index) => {
+      let parts = line.includes("\t") ? line.split("\t") : line.split(",");
+      parts = parts.map(part => part.trim());
+
+      if (parts.length < 2 || !parts[0] || !parts[1]) {
+        problems.push("שורה " + (index + 1) + ": עס פעלט א נאמען אדער כיתה.");
+        return;
+      }
+
+      const name = parts[0];
+      const gradeName = parts[1];
+
+      const gradeEntry = Object.entries(gradesMap).find(
+        ([id, grade]) => grade.trim().toLowerCase() === gradeName.toLowerCase()
+      );
+
+      if (!gradeEntry) {
+        problems.push("שורה " + (index + 1) + ": די כיתה \"" + gradeName + "\" עקזיסטירט נישט.");
+        return;
+      }
+
+      parsed.push({
+        full_name: name,
+        grade_id: Number(gradeEntry[0]),
+        vacation_days: 10,
+        sick_days: 5
+      });
+    });
+
+    if (problems.length) {
+      showMessage("bulkMessage", "מען קען נישט אריינלייגן די ליסטע:\n" + problems.join("\n"));
+      return;
+    }
+
+    if (!parsed.length) {
+      showMessage("bulkMessage", "מען האט נישט געטראפן קיין גילטיגע מלמדים.");
+      return;
+    }
+
+    $("bulkImportBtn").disabled = true;
+    showMessage("bulkMessage", "מען גרייט צו די מלמדים...");
+
+    const { data: existing, error: existingError } = await db
+      .from("teachers")
+      .select("full_name, grade_id");
+
+    if (existingError) {
+      $("bulkImportBtn").disabled = false;
+      showMessage("bulkMessage", "מען האט נישט געקענט לייענען די עקזיסטירנדע מלמדים: " + existingError.message);
+      return;
+    }
+
+    const makeKey = (name, gradeId) =>
+      name.trim().toLowerCase() + "|" + String(gradeId);
+
+    const existingKeys = new Set(
+      (existing || []).map(t => makeKey(t.full_name || "", t.grade_id))
+    );
+
+    const seenKeys = new Set();
+    const newTeachers = [];
+    let skipped = 0;
+
+    parsed.forEach(teacher => {
+      const key = makeKey(teacher.full_name, teacher.grade_id);
+
+      if (existingKeys.has(key) || seenKeys.has(key)) {
+        skipped++;
+      } else {
+        seenKeys.add(key);
+        newTeachers.push(teacher);
+      }
+    });
+
+    if (!newTeachers.length) {
+      $("bulkImportBtn").disabled = false;
+      showMessage(
+        "bulkMessage",
+        "קיין נייע מלמדים זענען נישט צוגעקומען. " + skipped + " זענען שוין געווען אין דער סיסטעם.",
+        true
+      );
+      return;
+    }
+
+    const { error: insertError } = await db
+      .from("teachers")
+      .insert(newTeachers);
+
+    $("bulkImportBtn").disabled = false;
+
+    if (insertError) {
+      console.error("Bulk import error:", insertError);
+      showMessage("bulkMessage", "מען האט נישט געקענט אריינלייגן די ליסטע: " + insertError.message);
+      return;
+    }
+
+    $("bulkTeachers").value = "";
+
+    showMessage(
+      "bulkMessage",
+      "געלונגען! " + newTeachers.length + " מלמדים זענען צוגעקומען.\n" +
+      skipped + " זענען איבערגעהיפט געווארן ווייל זיי זענען שוין געווען אין דער סיסטעם.",
+      true
+    );
+
+    await refreshTeacherData();
+  });
+
+  // עפענען דעם טוישן־מלמד פארעם
+  function openEditTeacher(teacher) {
+    if (currentRole !== "admin") return;
+
+    editingTeacherId = teacher.id;
+    $("editTeacherName").value = teacher.full_name || "";
+    $("editTeacherGrade").value = String(teacher.grade_id || "");
+    $("editTeacherMessage").textContent = "";
+    $("editTeacherPanel").classList.remove("hidden");
+
+    $("editTeacherPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // אויפהיטן ענדערונגען
+  $("editTeacherForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (currentRole !== "admin" || editingTeacherId === null) {
+      showMessage("editTeacherMessage", "מען קען נישט ענדערן דעם מלמד.");
+      return;
+    }
+
+    const fullName = $("editTeacherName").value.trim();
+    const gradeId = $("editTeacherGrade").value;
+
+    if (!fullName || !gradeId) {
+      showMessage("editTeacherMessage", "ביטע אויספילן דעם נאמען און כיתה.");
+      return;
+    }
+
+    $("updateTeacherBtn").disabled = true;
+    showMessage("editTeacherMessage", "מען היט אויף די ענדערונגען...");
+
+    const { error } = await db
+      .from("teachers")
+      .update({
+        full_name: fullName,
+        grade_id: Number(gradeId)
+      })
+      .eq("id", editingTeacherId);
+
+    $("updateTeacherBtn").disabled = false;
+
+    if (error) {
+      console.error("Update teacher error:", error);
+      showMessage("editTeacherMessage", "מען האט נישט געקענט אויפהיטן: " + error.message);
+      return;
+    }
+
+    $("editTeacherPanel").classList.add("hidden");
+    $("editTeacherForm").reset();
+    editingTeacherId = null;
+
+    await refreshTeacherData();
+  });
+
+  $("cancelEditBtn").addEventListener("click", () => {
+    $("editTeacherPanel").classList.add("hidden");
+    $("editTeacherForm").reset();
+    editingTeacherId = null;
+  });
+
+  async function refreshTeacherData() {
     await loadTables();
 
-    const { count } = await db
+    const { count, error } = await db
       .from("teachers")
       .select("*", { count: "exact", head: true });
 
-    $("teacherCount").textContent = count ?? "—";
-  });
+    if (!error) {
+      $("teacherCount").textContent = count ?? "—";
+    }
+  }
 
   async function checkSession() {
     const { data: { session } } = await db.auth.getSession();
