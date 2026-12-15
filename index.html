@@ -228,7 +228,8 @@
 
     $("teachersRows").innerHTML = "";
     if (tError) {
-      $("teachersRows").innerHTML = '<tr><td colspan="2">מלמדים זענען נישט געלונגען צו לאודן.</td></tr>';
+    console.error("Teachers loading error:", tError);
+$("teachersRows").innerHTML = '<tr><td colspan="2">טעות: ' + (tError.message || JSON.stringify(tError)) + '</td></tr>';
     } else if (!teachers || teachers.length === 0) {
       $("teachersRows").innerHTML = '<tr><td colspan="2">עס זענען נאך נישטא קיין מלמדים.</td></tr>';
     } else {
