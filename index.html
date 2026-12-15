@@ -236,7 +236,7 @@
         const tr = document.createElement("tr");
         const name = document.createElement("td");
         const grade = document.createElement("td");
-        name.textContent = t.name || "";
+        name.textContent = t.full_name || "";
         grade.textContent = t.grade_id || "";
         tr.append(name, grade);
         $("teachersRows").appendChild(tr);
