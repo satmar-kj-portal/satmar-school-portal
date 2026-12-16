@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>מוסדות סאטמאר – קרית יואל</title>
+<title>מוסדות סאטמאר – קרית יואל | קאלענדאר פאראכטן</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -120,6 +120,8 @@ footer{text-align:center;color:var(--muted);padding:25px}
 
 .calendar-day .gregorian{font-size:10px;color:#8a94a3}
 
+.calendar-day.outside-month{visibility:hidden;pointer-events:none}
+
 .calendar-day.selected{background:#e7f0fb;border:2px solid var(--blue)}
 
 .calendar-day.today{outline:2px solid #d3a34b}
@@ -164,7 +166,7 @@ footer{text-align:center;color:var(--muted);padding:25px}
 
 .unified-choice-caption{font-size:13px;color:#687589;margin:0 0 8px}
 
-/* The seven buttons above are the only type selector. Hide both legacy selectors even if initialization is delayed. */
+/* Hide the old radio selector cards; the single horizontal selector controls both forms. */
 
 #page-absence .field:has(input[name="absenceType"]),
 
@@ -1018,6 +1020,18 @@ function parshaForDay(dateString){
 
 }
 
+function isHistoryCalendar(){
+
+ return calendarTarget==="historyFrom"||calendarTarget==="historyTo";
+
+}
+
+function calendarMonthTitle(d){
+
+ return new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{month:"long",year:"numeric"}).format(d);
+
+}
+
 async function openCalendar(id){
 
  calendarTarget=id;
@@ -1038,15 +1052,35 @@ async function openCalendar(id){
 
  const d=dateObj(selected);
 
- calendarStart=getSunday(d);
+ if(isHistoryCalendar()){
 
- calendarStart.setDate(calendarStart.getDate()-7);
+  // Date-range filters get a complete calendar month, not the two-week absence picker.
 
- await loadParsha(d.getFullYear());
+  calendarStart=new Date(d.getFullYear(),d.getMonth(),1,12);
 
- const end=new Date(calendarStart);end.setDate(end.getDate()+13);
+ }else{
 
- await loadParsha(end.getFullYear());
+  calendarStart=getSunday(d);
+
+  calendarStart.setDate(calendarStart.getDate()-7);
+
+ }
+
+ const visibleStart=isHistoryCalendar()?getSunday(calendarStart):calendarStart;
+
+ const visibleEnd=new Date(visibleStart);
+
+ if(isHistoryCalendar()){
+
+  const last=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+1,0,12);
+
+  visibleEnd.setDate(visibleStart.getDate()+Math.ceil((last-visibleStart)/86400000/7)*7+6);
+
+ }else visibleEnd.setDate(visibleEnd.getDate()+13);
+
+ await loadParsha(visibleStart.getFullYear());
+
+ await loadParsha(visibleEnd.getFullYear());
 
  await renderCalendar();
 
@@ -1062,17 +1096,39 @@ async function renderCalendar(){
 
  if(!box||!calendarStart)return;
 
- const end=new Date(calendarStart);end.setDate(end.getDate()+13);
+ const historyMode=isHistoryCalendar();
+
+ let first,cellCount;
+
+ if(historyMode){
+
+  first=getSunday(calendarStart);
+
+  const last=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+1,0,12);
+
+  cellCount=Math.ceil((last.getDate()+new Date(calendarStart.getFullYear(),calendarStart.getMonth(),1,12).getDay())/7)*7;
+
+ }else{
+
+  first=new Date(calendarStart);
+
+  cellCount=14;
+
+ }
+
+ const end=new Date(first);end.setDate(end.getDate()+cellCount-1);
+
+ await loadParsha(first.getFullYear());
 
  await loadParsha(end.getFullYear());
 
  let html=`<div class="calendar-head">
 
- <button type="button" class="secondary" data-calendar-move="-14">← פריערדיגע וואכן</button>
+ <button type="button" class="secondary" data-calendar-move="${historyMode?-1:-14}">← ${historyMode?"חודש פריערדיג":"פריערדיגע וואכן"}</button>
 
- <strong>אידישער קאלענדאר</strong>
+ <strong>${historyMode?calendarMonthTitle(calendarStart):"אידישער קאלענדאר"}</strong>
 
- <button type="button" class="secondary" data-calendar-move="14">קומענדיגע וואכן →</button>
+ <button type="button" class="secondary" data-calendar-move="${historyMode?1:14}">${historyMode?"קומענדיגער חודש":"קומענדיגע וואכן"} →</button>
 
  </div>`;
 
@@ -1080,11 +1136,13 @@ async function renderCalendar(){
 
  weekdays.forEach(d=>html+=`<div class="calendar-weekday">${d}</div>`);
 
- for(let i=0;i<14;i++){
+ for(let i=0;i<cellCount;i++){
 
-  const d=new Date(calendarStart);d.setDate(d.getDate()+i);
+  const d=new Date(first);d.setDate(d.getDate()+i);
 
   const s=isoDate(d);
+
+  const inMonth=!historyMode||d.getMonth()===calendarStart.getMonth();
 
   const selected=calendarSelectedDates.includes(s);
 
@@ -1092,9 +1150,9 @@ async function renderCalendar(){
 
   const isPrepFriday=calendarTarget==="expenseDate"&&getExpenseType()==="prep_shabbat";
 
-  const disabled=isPrepFriday&&d.getDay()!==5;
+  const disabled=(isPrepFriday&&d.getDay()!==5)||!inMonth;
 
-  const cls=["calendar-day",selected?"selected":"",s===today()?"today":""].join(" ");
+  const cls=["calendar-day",selected?"selected":"",s===today()?"today":"",!inMonth?"outside-month":""].join(" ");
 
   html+=`<button type="button" class="${cls}" data-calendar-date="${s}" ${disabled?"disabled":""}>
 
@@ -1110,11 +1168,9 @@ async function renderCalendar(){
 
  }
 
- html+='</div><div class="row" style="margin-top:12px"><button type="button" data-calendar-confirm>נעם די אויסגעקליבענע דאטן</button><button type="button" class="secondary" data-calendar-clear>אויסמעקן אויסוואל</button></div>';
+ html+='</div><div class="row" style="margin-top:12px"><button type="button" data-calendar-confirm>נעם דעם דאטום</button><button type="button" class="secondary" data-calendar-clear>אויסמעקן אויסוואל</button></div>';
 
  box.innerHTML=html;
-
- // Use delegated click handling rather than inline onclick, so every date remains clickable.
 
  box.onclick=async function(e){
 
@@ -1208,7 +1264,15 @@ function confirmCalendarDates(){
 
 async function moveCalendar(n){
 
- calendarStart.setDate(calendarStart.getDate()+n);
+ if(isHistoryCalendar()){
+
+  calendarStart=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+n,1,12);
+
+ }else{
+
+  calendarStart.setDate(calendarStart.getDate()+n);
+
+ }
 
  await renderCalendar();
 
