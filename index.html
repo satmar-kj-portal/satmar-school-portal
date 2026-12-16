@@ -169,13 +169,8 @@ footer{text-align:center;color:var(--muted);padding:25px}
 /* Hide the old radio selector cards; the single horizontal selector controls both forms. */
 
 #page-absence .field:has(input[name="absenceType"]),
- 
-#page-absence .field:has(input[name="expenseType"]),
- 
-#page-expenses .field:has(input[name="expenseType"]){
- 
-  display:none!important;
-}
+
+#page-expenses .field:has(input[name="expenseType"]){display:none!important}
 
  
 
@@ -2305,11 +2300,9 @@ document.getElementById("absenceDate").value="קלויב איין אדער מע�
 
   const oldAbsenceTypeField=document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field');
 
-  const oldExpenseTypeField=expenseFormPanel.querySelector('input[name="expenseType"]')?.closest('.field');
+  const oldExpenseTypeField=document.querySelector('#page-expenses input[name="expenseType"]')?.closest('.field');
 
-if(oldExpenseTypeField){
- 
-  oldExpenseTypeField.style.setProperty('display','none','important');
+  if(oldAbsenceTypeField)oldAbsenceTypeField.style.setProperty('display','none','important');
 
   if(oldExpenseTypeField)oldExpenseTypeField.style.setProperty('display','none','important');
 
