@@ -453,12 +453,13 @@ async function openCalendar(id){
 }
 async function renderCalendar(){
  const box=document.getElementById("calendar-"+calendarTarget);
+ if(!box||!calendarStart)return;
  const end=new Date(calendarStart);end.setDate(end.getDate()+13);
  await loadParsha(end.getFullYear());
  let html=`<div class="calendar-head">
- <button type="button" class="secondary" onclick="moveCalendar(-14)">← פריערדיגע וואכן</button>
+ <button type="button" class="secondary" data-calendar-move="-14">← פריערדיגע וואכן</button>
  <strong>אידישער קאלענדאר</strong>
- <button type="button" class="secondary" onclick="moveCalendar(14)">קומענדיגע וואכן →</button>
+ <button type="button" class="secondary" data-calendar-move="14">קומענדיגע וואכן →</button>
  </div>`;
  html+='<div class="calendar-grid">';
  weekdays.forEach(d=>html+=`<div class="calendar-weekday">${d}</div>`);
@@ -468,15 +469,24 @@ async function renderCalendar(){
   const selected=calendarSelectedDates.includes(s);
   const parsha=parshaForDay(s);
   const cls=["calendar-day",selected?"selected":"",s===today()?"today":""].join(" ");
-  html+=`<button type="button" class="${cls}" onclick="toggleCalendarDate('${s}')">
-   <span class="hebrew">${escapeHtml(hebrewDate(s))}</span>
+  html+=`<button type="button" class="${cls}" data-calendar-date="${s}">
+   <span class="hebrew">${escapeHtml(hebrewDayLetter(s)+" "+hebrewDate(s).replace(/^\S+\s*/,""))}</span>
    <span class="weekday">${weekdays[d.getDay()]}</span>
    ${parsha?`<span class="parsha">${escapeHtml(translateParsha(parsha))}</span>`:""}
    <span class="gregorian">${d.getDate()}</span>
   </button>`;
  }
- html+='</div><div class="row" style="margin-top:12px"><button type="button" onclick="confirmCalendarDates()">נעם די אויסגעקליבענע דאטן</button><button type="button" class="secondary" onclick="clearCalendarDates()">אויסמעקן אויסוואל</button></div>';
+ html+='</div><div class="row" style="margin-top:12px"><button type="button" data-calendar-confirm>נעם די אויסגעקליבענע דאטן</button><button type="button" class="secondary" data-calendar-clear>אויסמעקן אויסוואל</button></div>';
  box.innerHTML=html;
+ // Use delegated click handling rather than inline onclick, so every date remains clickable.
+ box.onclick=async function(e){
+  const day=e.target.closest("[data-calendar-date]");
+  if(day){e.preventDefault();e.stopPropagation();toggleCalendarDate(day.dataset.calendarDate);return;}
+  const move=e.target.closest("[data-calendar-move]");
+  if(move){e.preventDefault();e.stopPropagation();await moveCalendar(Number(move.dataset.calendarMove));return;}
+  if(e.target.closest("[data-calendar-confirm]")){e.preventDefault();e.stopPropagation();confirmCalendarDates();return;}
+  if(e.target.closest("[data-calendar-clear]")){e.preventDefault();e.stopPropagation();clearCalendarDates();}
+ };
 }
 function toggleCalendarDate(s){
  if(calendarSelectedDates.includes(s)){
@@ -515,7 +525,7 @@ async function moveCalendar(n){
  await renderCalendar();
 }
 document.addEventListener("click",e=>{
- if(!e.target.closest(".date-wrap")){
+ if(!e.target.closest(".date-wrap")&&!e.target.closest(".calendar-popup")){
   document.querySelectorAll(".calendar-popup").forEach(x=>x.classList.add("hidden"));
  }
 });
