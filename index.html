@@ -63,7 +63,7 @@ footer{text-align:center;color:var(--muted);padding:25px}
 .calendar-day.today{outline:2px solid #d3a34b}
 .calendar-day:disabled{opacity:.35}
 .calendar-help{font-size:12px;color:var(--muted);margin-top:10px}
-.absence-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.absence-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .type-option{border:1px solid #cbd4df;border-radius:9px;padding:12px 8px;text-align:center;cursor:pointer;background:#fff;font-weight:bold;color:#34445b}
 .type-option input{width:auto;margin:0 0 7px;accent-color:var(--blue)}
 .type-option:has(input:checked){background:#eaf1f9;border:2px solid var(--blue);color:var(--navy)}
@@ -201,10 +201,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
     <div class="field">
       <label>סארט חסר</label>
       <div class="absence-types">
-        <label class="type-option">
-          <input type="radio" name="absenceType" value="regular" checked onchange="updateAbsenceType()">
-          <br>געווענליך<br><small class="muted">נארמאלער חסר</small>
-        </label>
         <label class="type-option">
           <input type="radio" name="absenceType" value="vacation" onchange="updateAbsenceType()">
           <br>וויקאציע
@@ -413,7 +409,7 @@ function getSunday(d){
 }
 function getBalance(id){return balances.find(b=>b.teacher_id==id);}
 function getAbsenceType(){
- return document.querySelector('input[name="absenceType"]:checked')?.value||"regular";
+ return document.querySelector('input[name="absenceType"]:checked')?.value||"";
 }
 
 async function loadParsha(year){
@@ -460,9 +456,9 @@ async function renderCalendar(){
  const end=new Date(calendarStart);end.setDate(end.getDate()+13);
  await loadParsha(end.getFullYear());
  let html=`<div class="calendar-head">
- <button class="secondary" onclick="moveCalendar(-14)">← פריערדיגע וואכן</button>
+ <button type="button" class="secondary" onclick="moveCalendar(-14)">← פריערדיגע וואכן</button>
  <strong>אידישער קאלענדאר</strong>
- <button class="secondary" onclick="moveCalendar(14)">קומענדיגע וואכן →</button>
+ <button type="button" class="secondary" onclick="moveCalendar(14)">קומענדיגע וואכן →</button>
  </div>`;
  html+='<div class="calendar-grid">';
  weekdays.forEach(d=>html+=`<div class="calendar-weekday">${d}</div>`);
@@ -472,14 +468,14 @@ async function renderCalendar(){
   const selected=calendarSelectedDates.includes(s);
   const parsha=parshaForDay(s);
   const cls=["calendar-day",selected?"selected":"",s===today()?"today":""].join(" ");
-  html+=`<button class="${cls}" onclick="toggleCalendarDate('${s}')">
+  html+=`<button type="button" class="${cls}" onclick="toggleCalendarDate('${s}')">
    <span class="hebrew">${escapeHtml(hebrewDate(s))}</span>
    <span class="weekday">${weekdays[d.getDay()]}</span>
    ${parsha?`<span class="parsha">${escapeHtml(translateParsha(parsha))}</span>`:""}
    <span class="gregorian">${d.getDate()}</span>
   </button>`;
  }
- html+='</div><div class="row" style="margin-top:12px"><button onclick="confirmCalendarDates()">נעם די אויסגעקליבענע דאטן</button><button class="secondary" onclick="clearCalendarDates()">אויסמעקן אויסוואל</button></div>';
+ html+='</div><div class="row" style="margin-top:12px"><button type="button" onclick="confirmCalendarDates()">נעם די אויסגעקליבענע דאטן</button><button type="button" class="secondary" onclick="clearCalendarDates()">אויסמעקן אויסוואל</button></div>';
  box.innerHTML=html;
 }
 function toggleCalendarDate(s){
@@ -715,8 +711,8 @@ async function saveAbsence(){
  const noPayment=document.getElementById("noPayment").checked;
  const allDay=document.getElementById("allDay").checked;
 
- if(!dates.length||!gradeId||!teacherId||!teacherMins||!subName){
-  message("absenceMessage","מוזן אויספילן דאטום (איין אדער מער), כיתה, מלמד, געפעלטע צייט און ממלא מקום.","error");
+ if(!dates.length||!gradeId||!teacherId||!type||!teacherMins||!subName){
+  message("absenceMessage","מוזן אויסקלויבן דאטום, כיתה, מלמד, סארט חסר, געפעלטע צייט און ממלא מקום.","error");
   return;
  }
  if(allDay&&(document.getElementById("teacherHours").value===""||document.getElementById("teacherMinutes").value==="")){
