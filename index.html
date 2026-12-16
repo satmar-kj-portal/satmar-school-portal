@@ -2298,9 +2298,13 @@ document.getElementById("absenceDate").value="קלויב איין אדער מע�
 
   // Hide the duplicate legacy radio selectors; the horizontal row above is the only selector.
 
-  document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field')?.classList.add('hidden');
+  const oldAbsenceTypeField=document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field');
 
-  document.querySelector('#page-expenses input[name="expenseType"]')?.closest('.field')?.classList.add('hidden');
+  const oldExpenseTypeField=document.querySelector('#page-expenses input[name="expenseType"]')?.closest('.field');
+
+  if(oldAbsenceTypeField)oldAbsenceTypeField.style.setProperty('display','none','important');
+
+  if(oldExpenseTypeField)oldExpenseTypeField.style.setProperty('display','none','important');
 
   // Remove the old separate expenses navigation item.
 
