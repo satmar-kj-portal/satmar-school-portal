@@ -1,1142 +1,2291 @@
 <!DOCTYPE html>
+
 <html lang="yi" dir="rtl">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>מוסדות סאטמאר – קרית יואל</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+
 :root{--navy:#182b49;--blue:#315b89;--bg:#f3f5f8;--line:#e1e6ed;--muted:#687589;--green:#18794e;--red:#b42318}
+
 *{box-sizing:border-box}
+
 body{margin:0;background:var(--bg);color:#202b3b;font-family:Arial,sans-serif}
+
 header{background:var(--navy);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
 header h1{font-size:23px;margin:0}
+
 header small{display:block;margin-top:7px;color:#d6e1ef}
+
 button{border:0;border-radius:8px;padding:11px 17px;font-size:15px;cursor:pointer;background:var(--blue);color:white}
+
 button:hover{opacity:.9}
+
 button.secondary{background:#e8edf4;color:var(--navy)}
+
 button:disabled{opacity:.5;cursor:not-allowed}
+
 nav{background:white;padding:12px 5%;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+
 nav button{background:transparent;color:#34445b}
+
 nav button.active{background:var(--navy);color:white}
+
 main{max-width:1200px;margin:25px auto;padding:0 18px}
+
 .panel{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #172b4908}
+
 h2{color:var(--navy);margin:0 0 18px;font-size:21px}
+
 h3{color:var(--navy);margin:15px 0 10px}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+
 label{display:block;font-weight:bold;margin-bottom:6px;color:#34445b}
+
 input,select,textarea{width:100%;padding:11px;border:1px solid #cbd4df;border-radius:8px;font-size:15px;background:white}
+
 textarea{min-height:75px}
+
 .field{margin-bottom:14px}
+
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
 .row>*{flex:1}
+
 .check{display:flex;align-items:center;gap:9px;margin:10px 0}
+
 .check input{width:auto}
+
 .check label{margin:0}
+
 .stat{padding:17px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
+
 .stat strong{font-size:25px;display:block;color:var(--navy);margin-top:7px}
+
 .muted{color:var(--muted);font-size:13px}
+
 .notice{padding:12px;border-radius:8px;background:#eef4fa;margin:12px 0}
+
 .error{background:#fff0ef;color:var(--red);padding:12px;border-radius:8px;margin:12px 0}
+
 .success{background:#eaf7ef;color:var(--green);padding:12px;border-radius:8px;margin:12px 0}
+
 table{width:100%;border-collapse:collapse;margin-top:12px}
+
 th,td{padding:11px;text-align:right;border-bottom:1px solid var(--line)}
+
 th{background:#f4f6f9;color:var(--navy)}
+
 .table-wrap{overflow-x:auto}
+
 .hidden{display:none!important}
+
 #loginBox{max-width:430px;margin:70px auto}
+
 #loginBox .panel{padding:30px}
+
 footer{text-align:center;color:var(--muted);padding:25px}
+
 .date-wrap{position:relative}
+
 .date-display{background:white;text-align:right;cursor:pointer}
+
 .calendar-popup{position:absolute;z-index:50;top:100%;right:0;width:min(700px,94vw);background:white;border:1px solid var(--line);border-radius:12px;padding:15px;box-shadow:0 8px 30px #172b4925;margin-top:5px}
+
 .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+
 .calendar-head strong{color:var(--navy)}
+
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+
 .calendar-weekday{text-align:center;font-weight:bold;font-size:12px;color:var(--muted);padding:6px 0}
+
 .calendar-day{min-height:105px;background:#f7f9fc;color:#24344b;border:1px solid #e4e9f0;padding:7px 3px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+
 .calendar-day .hebrew{font-size:12px;color:var(--muted);font-weight:normal}
+
 .calendar-day .weekday{font-size:17px;font-weight:bold;color:var(--navy)}
+
 .calendar-day .parsha{font-size:14px;font-weight:bold;color:var(--blue);text-align:center}
+
 .calendar-day .gregorian{font-size:10px;color:#8a94a3}
+
 .calendar-day.selected{background:#e7f0fb;border:2px solid var(--blue)}
+
 .calendar-day.today{outline:2px solid #d3a34b}
+
 .calendar-day:disabled{opacity:.35}
+
 .calendar-help{font-size:12px;color:var(--muted);margin-top:10px}
+
 .absence-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+
 .type-option{border:1px solid #cbd4df;border-radius:9px;padding:12px 8px;text-align:center;cursor:pointer;background:#fff;font-weight:bold;color:#34445b}
+
 .type-option input{width:auto;margin:0 0 7px;accent-color:var(--blue)}
+
 .type-option:has(input:checked){background:#eaf1f9;border:2px solid var(--blue);color:var(--navy)}
+
 .hint{font-size:12px;color:var(--muted);margin:5px 0 12px}
+
 @media(max-width:600px){
+
  header h1{font-size:19px}.panel{padding:15px}th,td{padding:8px;font-size:13px}
+
  .calendar-popup{position:fixed;top:12%;right:3%;width:94%;max-height:78vh;overflow:auto}
+
  .calendar-day{min-height:88px}.calendar-day .weekday{font-size:14px}.calendar-day .parsha{font-size:11px}
+
  .absence-types{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 }
+
+ 
 
 /* Unified seven-choice selector styled like the supplied reference */
+
 .unified-choice-wrap{display:flex;gap:0;align-items:stretch;overflow-x:auto;background:#e9e8e6;border:1px solid #d6d4d1;border-radius:18px;padding:3px;margin:0 0 18px;scrollbar-width:thin}
+
 .unified-choice-wrap button{flex:1 0 auto;min-width:125px;background:transparent;color:#303030;border:1px solid transparent;border-radius:13px;padding:12px 15px;font-size:14px;white-space:nowrap;box-shadow:none}
+
 .unified-choice-wrap button:hover{opacity:1;background:#f4f3f1}
+
 .unified-choice-wrap button.active{background:#fff;color:#222;border-color:#d8d6d2;box-shadow:0 1px 3px #00000012}
+
 .unified-choice-caption{font-size:13px;color:#687589;margin:0 0 8px}
 
+/* The seven buttons above are the only type selector. Hide both legacy selectors even if initialization is delayed. */
+
+#page-absence .field:has(input[name="absenceType"]),
+
+#page-expenses .field:has(input[name="expenseType"]){display:none!important}
+
+ 
+
+ 
+
 </style>
+
 </head>
+
 <body>
+
 <header>
+
   <div>
+
     <h1>מוסדות סאטמאר – קרית יואל</h1>
+
     <small>סיסטעם פאר הנהלה און מנהלים</small>
+
   </div>
+
   <div id="userArea" class="hidden">
+
     <span id="userName"></span>
+
     <button class="secondary" onclick="logout()">אויסלאגן</button>
+
   </div>
+
 </header>
+
  
+
 <section id="loginBox">
+
   <div class="panel">
+
     <h2>אריינלאגן</h2>
+
     <div class="field">
+
       <label>אימעיל</label>
+
       <input id="email" type="email" autocomplete="username">
+
     </div>
+
     <div class="field">
+
       <label>פעסווארט</label>
+
       <input id="password" type="password" autocomplete="current-password">
+
     </div>
+
     <button onclick="login()" style="width:100%">אריינלאגן</button>
+
     <div id="loginMessage"></div>
+
   </div>
+
 </section>
+
  
+
 <div id="app" class="hidden">
+
 <nav>
+
   <button class="active" onclick="showPage('overview',this)">איבערבליק</button>
+
   <button onclick="showPage('teachers',this)">מלמדים</button>
+
   <button onclick="showPage('absence',this)">חסר</button>
+
   <button onclick="showPage('history',this)">מלמדים'ס חסר־היסטאריע</button>
+
   <button onclick="showPage('expenses',this)">הוצאות / בקשות</button>
+
 </nav>
+
  
+
 <main>
+
 <section id="page-overview" class="page">
+
   <div class="panel">
+
     <h2>איבערבליק</h2>
+
     <div class="grid">
+
       <div class="stat">אלע מלמדים<strong id="teacherCount">—</strong></div>
+
       <div class="stat">חסר־רעקארדס<strong id="absenceCount">—</strong></div>
+
       <div class="stat">אייער רשות<strong id="roleName">—</strong></div>
+
     </div>
+
   </div>
+
   <div class="panel">
+
     <h2>לעצטע חסר</h2>
+
     <div id="recentAbsences" class="muted">לאדט...</div>
+
   </div>
+
 </section>
+
  
+
 <section id="page-teachers" class="page hidden">
+
   <div class="panel">
+
     <h2>אלע מלמדים</h2>
+
     <div class="row">
+
       <div class="field">
+
         <label>זוך מלמד</label>
+
         <input id="teacherSearch" placeholder="שרייב א נאמען..." oninput="renderTeachers()">
+
       </div>
+
       <div class="field">
+
         <label>כיתה</label>
+
         <select id="teacherGradeFilter" onchange="renderTeachers()">
+
           <option value="">אלע כיתות</option>
+
         </select>
+
       </div>
+
     </div>
+
     <div class="table-wrap">
+
       <table>
+
         <thead><tr><th>נאמען</th><th>כיתה</th><th>וויקאציע געבליבן</th><th>אונס געבליבן</th></tr></thead>
+
         <tbody id="teachersTable"></tbody>
+
       </table>
+
     </div>
+
   </div>
+
  
+
   <div class="panel" id="addTeacherPanel">
+
     <h2>צולייגן א נייעם מלמד</h2>
+
     <div class="grid">
+
       <div class="field">
+
         <label>נאמען</label>
+
         <input id="newTeacherName">
+
       </div>
+
       <div class="field">
+
         <label>כיתה</label>
+
         <select id="newTeacherGrade"></select>
+
       </div>
+
     </div>
+
     <button onclick="addTeacher()">צולייגן מלמד</button>
+
     <div id="teacherMessage"></div>
+
   </div>
+
  
+
   <div class="panel">
+
     <h2>מלמד'ס באלאנס</h2>
+
     <p class="muted">דער באלאנס ווערט גערעכנט לויט די כיתה'ס שעות און באשטעטיגטע חסר.</p>
+
     <div id="balanceDetails">קלויב א מלמד פון דער ליסטע אויבן.</div>
+
   </div>
+
 </section>
+
  
+
 <section id="page-absence" class="page hidden">
+
   <div class="panel">
+
     <h2>אריינגעבן חסר</h2>
+
     <div class="grid">
+
       <div class="field">
+
         <label>דאטום</label>
+
         <div class="date-wrap">
+
           <input id="absenceDate" class="date-display" readonly placeholder="קלויב א דאטום" onclick="openCalendar('absenceDate')">
+
           <div id="calendar-absenceDate" class="calendar-popup hidden"></div>
+
         </div>
+
       </div>
+
       <div class="field">
+
         <label>כיתה</label>
+
         <select id="absenceGrade" onchange="filterAbsenceTeachers()"></select>
+
       </div>
+
       <div class="field">
+
         <label>מלמד וואס האט געפעלט</label>
+
         <select id="absenceTeacher" onchange="showSelectedBalance()">
+
           <option value="">קלויב א מלמד</option>
+
         </select>
+
       </div>
+
     </div>
+
  
+
     <div class="field">
+
       <label>סארט חסר</label>
+
       <div class="absence-types">
+
         <label class="type-option">
+
           <input type="radio" name="absenceType" value="vacation" onchange="updateAbsenceType()">
+
           <br>וויקאציע
+
         </label>
+
         <label class="type-option">
+
           <input type="radio" name="absenceType" value="sick" onchange="updateAbsenceType()">
+
           <br>אונס
+
         </label>
+
         <label class="type-option">
+
           <input type="radio" name="absenceType" value="bus_rabbi" onchange="updateAbsenceType()">
+
           <br>באס רבי
+
         </label>
+
       </div>
+
     </div>
+
  
+
     <div id="balanceNotice" class="notice hidden"></div>
+
     <h3>שעות וואס דער מלמד האט געפעלט</h3>
+
     <div class="row">
+
       <div class="field">
+
         <label>שעה</label>
+
         <input id="teacherHours" type="number" min="0" step="1" placeholder="">
+
       </div>
+
       <div class="field">
+
         <label>מינוטן</label>
+
         <input id="teacherMinutes" type="number" min="0" max="59" step="1" placeholder="">
+
       </div>
+
     </div>
+
     <div class="check">
+
       <input id="allDay" type="checkbox" onchange="setAllDay()">
+
       <label for="allDay">כל היום – רעכענען לויט די כיתה'ס שעות</label>
+
     </div>
+
  
+
     <h3>דער נאמען פון דעם ממלא מקום</h3>
+
     <div class="field">
+
       <input id="substituteName" placeholder="נאמען פון ממלא מקום">
+
     </div>
+
     <h3>שעות וואס דער ממלא מקום איז געווען</h3>
+
     <div class="row">
+
       <div class="field">
+
         <label>שעה</label>
+
         <input id="subHours" type="number" min="0" step="1" placeholder="" oninput="calculatePay()">
+
       </div>
+
       <div class="field">
+
         <label>מינוטן</label>
+
         <input id="subMinutes" type="number" min="0" max="59" step="1" placeholder="" oninput="calculatePay()">
+
       </div>
+
     </div>
+
     <div class="check">
+
       <input id="noPayment" type="checkbox" onchange="calculatePay()">
+
       <label for="noPayment">נישט באצאלן</label>
+
     </div>
+
     <div class="notice">
+
       באצאלונג פאר ממלא מקום: $25 א שעה.
+
       <strong id="payDisplay">$0.00</strong>
+
     </div>
+
  
+
     <div class="field">
+
       <label>צוגעלייגטע באצאלונג (אויב ס'איז דא)</label>
+
       <p class="hint">מען מוז שרייבן א סיבה פאר צוגעלייגטע באצאלונג.</p>
+
       <input id="extraPay" type="number" min="0" step="0.01" value="0">
+
     </div>
+
     <div class="field">
+
       <label>הערות</label>
+
       <textarea id="extraReason"></textarea>
+
     </div>
+
     <button onclick="saveAbsence()">איינגעבן חסר</button>
+
     <div id="absenceMessage"></div>
+
   </div>
+
 </section>
+
  
+
 <section id="page-history" class="page hidden">
+
   <div class="panel">
+
     <h2>מלמדים'ס חסר־היסטאריע</h2>
+
     <div class="grid">
+
       <div class="field">
+
         <label>מלמד</label>
+
         <select id="historyTeacher" onchange="loadHistory()">
+
           <option value="">אלע מלמדים</option>
+
         </select>
+
       </div>
+
       <div class="field">
+
         <label>פון דאטום</label>
+
         <div class="date-wrap">
+
           <input id="historyFrom" class="date-display" readonly placeholder="פון דאטום" onclick="openCalendar('historyFrom')">
+
           <div id="calendar-historyFrom" class="calendar-popup hidden"></div>
+
         </div>
+
       </div>
+
       <div class="field">
+
         <label>ביז דאטום</label>
+
         <div class="date-wrap">
+
           <input id="historyTo" class="date-display" readonly placeholder="ביז דאטום" onclick="openCalendar('historyTo')">
+
           <div id="calendar-historyTo" class="calendar-popup hidden"></div>
+
         </div>
+
       </div>
+
     </div>
+
     <div class="table-wrap">
+
       <table>
+
         <thead><tr><th>דאטום</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>באצאלונג</th><th>סטאטוס</th></tr></thead>
+
         <tbody id="historyTable"></tbody>
+
       </table>
+
     </div>
+
   </div>
+
 </section>
+
  
+
 <section id="page-expenses" class="page hidden">
+
   <div class="panel">
+
     <h2>הוצאות / בקשות</h2>
+
     <div class="field">
+
       <label>סארט הוצאה / בקשה</label>
+
       <div class="absence-types">
+
         <label class="type-option"><input type="radio" name="expenseType" value="vacation" onchange="updateExpenseType()"><br>וויקאציע</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="sick" onchange="updateExpenseType()"><br>אונס</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="bus_rabbi" onchange="updateExpenseType()"><br>באס רבי</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="bochen" onchange="updateExpenseType()"><br>בוחן</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="prep_shabbat" onchange="updateExpenseType()"><br>הכנה לשבת</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="driver" onchange="updateExpenseType()"><br>דרייווער</label>
+
         <label class="type-option"><input type="radio" name="expenseType" value="other" onchange="updateExpenseType()"><br>אנדערע הוצאה</label>
+
       </div>
+
     </div>
+
     <div class="grid">
+
       <div class="field">
+
         <label>דאטום</label>
+
         <div class="date-wrap">
+
           <input id="expenseDate" class="date-display" readonly placeholder="קלויב א דאטום" onclick="openCalendar('expenseDate')">
+
           <div id="calendar-expenseDate" class="calendar-popup hidden"></div>
+
         </div>
+
       </div>
+
       <div class="field" id="expenseGradeField">
+
         <label>כיתה</label>
+
         <select id="expenseGrade"><option value="">קלויב א כיתה</option></select>
+
       </div>
+
       <div class="field" id="expenseQuantityField">
+
         <label id="expenseQuantityLabel">וויפיל בוחנים / כיתות</label>
+
         <input id="expenseQuantity" type="number" min="1" step="1" value="1" oninput="updateExpenseAmount()">
+
       </div>
+
       <div class="field" id="expenseAmountField">
+
         <label>סכום ($)</label>
+
         <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00" oninput="updateExpenseAmount()">
+
       </div>
+
     </div>
+
     <div class="notice hidden" id="expenseFixedNotice"></div>
+
     <div class="field" id="expenseDescriptionField">
+
       <label>פרטים</label>
+
       <input id="expenseDescription" placeholder="שרייב די פרטים">
+
     </div>
+
     <div class="field">
+
       <label>הערות</label>
+
       <textarea id="expenseNotes" placeholder="נאך הערות, אויב ס'איז דא"></textarea>
+
     </div>
+
     <button onclick="saveExpense()">איינגעבן בקשה</button>
+
     <div id="expenseMessage"></div>
+
   </div>
+
  
+
   <div class="panel">
+
     <h2>הוצאות / בקשות – היסטאריע</h2>
+
     <div class="grid">
+
       <div class="field">
+
         <label>סטאטוס</label>
+
         <select id="expenseStatusFilter" onchange="loadExpenses()">
+
           <option value="">אלע סטאטוסן</option>
+
           <option value="pending">ווארט אויף אפראוועל</option>
+
           <option value="approved">באשטעטיגט</option>
+
           <option value="rejected">אפגעזאגט</option>
+
         </select>
+
       </div>
+
     </div>
+
     <div class="table-wrap">
+
       <table>
+
         <thead><tr><th>דאטום</th><th>כיתה</th><th>סארט</th><th>פרטים</th><th>סכום</th><th>סטאטוס</th><th>הערות</th><th id="expenseActionsHead">באשטעטיגונג</th></tr></thead>
+
         <tbody id="expensesTable"><tr><td colspan="8">לאדט...</td></tr></tbody>
+
       </table>
+
     </div>
+
   </div>
+
 </section>
+
 </main>
+
 </div>
+
 <footer>מוסדות סאטמאר – קרית יואל</footer>
+
  
+
 <script>
+
 const SUPABASE_URL="https://hdgeaolixwoajtfoekri.supabase.co";
+
 const SUPABASE_KEY="sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
+
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
  
+
 let currentUser=null,currentProfile=null;
+
 let grades=[],teachers=[],balances=[],absences=[];
+
 let calendarTarget=null,calendarStart=null;
+
 let selectedAbsenceDates=[];
+
 let calendarSelectedDates=[];
+
 let parshaBySaturday={};
+
  
+
 const gradeLabel=n=>n==="Nursery"?"נורסערי":n;
+
 const gradeName=id=>gradeLabel(grades.find(g=>g.id==id)?.name||"");
+
 const roleLabel=r=>({admin:"אדמיניסטראטאר",management:"הנהלה",manager:"מנהל",deputy_manager:"מנהל"}[r]||r||"");
+
 const weekdays=["זונטאג","מאנטאג","דינסטאג","מיטוואך","דאנערשטאג","פרייטאג","שבת"];
+
  
+
 function escapeHtml(v){
+
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
 }
+
 function message(id,t,type="notice"){
+
  const e=document.getElementById(id);
+
  if(e)e.innerHTML=`<div class="${type}">${escapeHtml(t)}</div>`;
+
 }
+
 function formatMinutes(n){
+
  n=Math.max(0,Math.round(Number(n)||0));
+
  return `${Math.floor(n/60)} שעה${Math.floor(n/60)===1?"":"ן"} ${n%60} מינוט`;
+
 }
+
 function formatMoney(n){return "$"+Number(n||0).toFixed(2);}
+
 function minutesFromInputs(h,m){
+
  return Math.max(0,Number(document.getElementById(h).value||0))*60+
+
  Math.max(0,Number(document.getElementById(m).value||0));
+
 }
+
 function today(){
+
  const d=new Date();
+
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
 }
+
 function dateObj(s){return new Date(s+"T12:00:00");}
+
 function isoDate(d){
+
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
 }
+
 function hebrewDate(s){
+
  return new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{day:"numeric",month:"long"}).format(dateObj(s));
+
 }
+
 function hebrewDayLetter(s){
+
  const parts=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"}).formatToParts(dateObj(s));
+
  const day=Number(parts.find(p=>p.type==="day")?.value||0);
+
  return hebrewNumeral(day);
+
 }
+
 function hebrewNumeral(n){
+
  const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"];
+
  const tens=["","י","כ","ל"];
+
  if(n<=0||n>30)return String(n);
+
  if(n===15)return "ט״ו";
+
  if(n===16)return "ט״ז";
+
  let out="";
+
  if(n>=20)out+=tens[Math.floor(n/10)];
+
  if(n%10)out+=ones[n%10];
+
  if(out.length===1)return out+"׳";
+
  return out.slice(0,-1)+"״"+out.slice(-1);
+
 }
+
 const parshaYiddish={
+
 "Bereshit":"בראשית","Noach":"נח","Lech-Lecha":"לך לך","Vayera":"וירא",
+
 "Chayei Sara":"חיי שרה","Toldot":"תולדות","Vayetzei":"ויצא","Vayishlach":"וישלח",
+
 "Vayeshev":"וישב","Miketz":"מקץ","Vayigash":"ויגש","Vayechi":"ויחי",
+
 "Shemot":"שמות","Vaera":"וארא","Bo":"בא","Beshalach":"בשלח","Yitro":"יתרו",
+
 "Mishpatim":"משפטים","Terumah":"תרומה","Tetzaveh":"תצוה","Ki Tisa":"כי תשא",
+
 "Vayakhel":"ויקהל","Pekudei":"פקודי","Vayikra":"ויקרא","Tzav":"צו",
+
 "Shemini":"שמיני","Tazria":"תזריע","Metzora":"מצורע","Achrei Mot":"אחרי מות",
+
 "Kedoshim":"קדושים","Emor":"אמור","Behar":"בהר","Bechukotai":"בחוקותי",
+
 "Bamidbar":"במדבר","Naso":"נשא","Beha'alotcha":"בהעלותך","Shelach":"שלח",
+
 "Korach":"קרח","Chukat":"חקת","Balak":"בלק","Pinchas":"פינחס",
+
 "Matot":"מטות","Masei":"מסעי","Devarim":"דברים","Vaetchanan":"ואתחנן",
+
 "Eikev":"עקב","Re'eh":"ראה","Shoftim":"שופטים","Ki Teitzei":"כי תצא",
+
 "Ki Tavo":"כי תבוא","Nitzavim":"נצבים","Vayeilech":"וילך",
+
 "Haazinu":"האזינו","Vezot Haberakhah":"וזאת הברכה",
+
 "Matot-Masei":"מטות־מסעי","Nitzavim-Vayeilech":"נצבים־וילך",
+
 "Vayakhel-Pekudei":"ויקהל־פקודי","Tazria-Metzora":"תזריע־מצורע",
+
 "Achrei Mot-Kedoshim":"אחרי מות־קדושים","Behar-Bechukotai":"בהר־בחוקותי",
+
 "Chukat-Balak":"חקת־בלק"
+
 };
+
 function translateParsha(name){
+
  const clean=String(name||"").replace(/^Parashat\\s+/i,"").trim();
+
  return parshaYiddish[clean]||clean;
+
 }
+
 function shortDateLabel(s){
+
  const parsha=parshaForDay(s);
+
  return `${hebrewDayLetter(s)}${parsha?" "+translateParsha(parsha):""}`;
+
 }
+
 function getSunday(d){
+
  const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(12,0,0,0);return x;
+
 }
+
 function getBalance(id){return balances.find(b=>b.teacher_id==id);}
+
 function getAbsenceType(){
+
  return document.querySelector('input[name="absenceType"]:checked')?.value||"";
+
 }
+
  
+
 async function loadParsha(year){
+
  if(parshaBySaturday["loaded_"+year])return;
+
  try{
+
   const url=`https://www.hebcal.com/hebcal?v=1&cfg=json&year=${year}&maj=on&min=on&mod=on&nx=on&ss=on&mf=on&c=on&geo=none&s=on`;
+
   const response=await fetch(url);
+
   if(!response.ok)return;
+
   const data=await response.json();
+
   (data.items||[]).filter(x=>x.category==="parashat").forEach(x=>{
+
    const name=x.title.replace(/^Parashat\s+/i,"");
+
    parshaBySaturday[x.date]=name;
+
   });
+
   parshaBySaturday["loaded_"+year]=true;
+
  }catch(e){console.warn("Parsha calendar unavailable",e);}
+
 }
+
 function parshaForDay(dateString){
+
  const d=dateObj(dateString);
+
  const saturday=new Date(d);
+
  saturday.setDate(saturday.getDate()+(6-saturday.getDay()));
+
  return parshaBySaturday[isoDate(saturday)]||"";
+
 }
+
 async function openCalendar(id){
+
  calendarTarget=id;
+
  const input=document.getElementById(id);
+
  if(id==="absenceDate"){
+
   calendarSelectedDates=[...selectedAbsenceDates];
+
  }else{
+
   calendarSelectedDates=input.dataset.iso?[input.dataset.iso]:[];
+
  }
+
  const selected=(calendarSelectedDates[0]||input.dataset.iso||today());
+
  const d=dateObj(selected);
+
  calendarStart=getSunday(d);
+
  calendarStart.setDate(calendarStart.getDate()-7);
+
  await loadParsha(d.getFullYear());
+
  const end=new Date(calendarStart);end.setDate(end.getDate()+13);
+
  await loadParsha(end.getFullYear());
+
  await renderCalendar();
+
  document.querySelectorAll(".calendar-popup").forEach(x=>x.classList.add("hidden"));
+
  document.getElementById("calendar-"+id).classList.remove("hidden");
+
 }
+
 async function renderCalendar(){
+
  const box=document.getElementById("calendar-"+calendarTarget);
+
  if(!box||!calendarStart)return;
+
  const end=new Date(calendarStart);end.setDate(end.getDate()+13);
+
  await loadParsha(end.getFullYear());
+
  let html=`<div class="calendar-head">
+
  <button type="button" class="secondary" data-calendar-move="-14">← פריערדיגע וואכן</button>
+
  <strong>אידישער קאלענדאר</strong>
+
  <button type="button" class="secondary" data-calendar-move="14">קומענדיגע וואכן →</button>
+
  </div>`;
+
  html+='<div class="calendar-grid">';
+
  weekdays.forEach(d=>html+=`<div class="calendar-weekday">${d}</div>`);
+
  for(let i=0;i<14;i++){
+
   const d=new Date(calendarStart);d.setDate(d.getDate()+i);
+
   const s=isoDate(d);
+
   const selected=calendarSelectedDates.includes(s);
+
   const parsha=parshaForDay(s);
+
   const isPrepFriday=calendarTarget==="expenseDate"&&getExpenseType()==="prep_shabbat";
+
   const disabled=isPrepFriday&&d.getDay()!==5;
+
   const cls=["calendar-day",selected?"selected":"",s===today()?"today":""].join(" ");
+
   html+=`<button type="button" class="${cls}" data-calendar-date="${s}" ${disabled?"disabled":""}>
+
    <span class="hebrew">${escapeHtml(hebrewDayLetter(s)+" "+hebrewDate(s).replace(/^\S+\s*/,""))}</span>
+
    <span class="weekday">${weekdays[d.getDay()]}</span>
+
    ${parsha?`<span class="parsha">${escapeHtml(translateParsha(parsha))}</span>`:""}
+
    <span class="gregorian">${d.getDate()}</span>
+
   </button>`;
+
  }
+
  html+='</div><div class="row" style="margin-top:12px"><button type="button" data-calendar-confirm>נעם די אויסגעקליבענע דאטן</button><button type="button" class="secondary" data-calendar-clear>אויסמעקן אויסוואל</button></div>';
+
  box.innerHTML=html;
+
  // Use delegated click handling rather than inline onclick, so every date remains clickable.
+
  box.onclick=async function(e){
+
   const day=e.target.closest("[data-calendar-date]");
+
   if(day){e.preventDefault();e.stopPropagation();toggleCalendarDate(day.dataset.calendarDate);return;}
+
   const move=e.target.closest("[data-calendar-move]");
+
   if(move){e.preventDefault();e.stopPropagation();await moveCalendar(Number(move.dataset.calendarMove));return;}
+
   if(e.target.closest("[data-calendar-confirm]")){e.preventDefault();e.stopPropagation();confirmCalendarDates();return;}
+
   if(e.target.closest("[data-calendar-clear]")){e.preventDefault();e.stopPropagation();clearCalendarDates();}
+
  };
+
 }
+
 function toggleCalendarDate(s){
+
  if(calendarTarget==="expenseDate"&&getExpenseType()==="prep_shabbat"&&dateObj(s).getDay()!==5){
+
   alert("הכנה לשבת קען מען אויסקלויבן נאר פרייטאג.");
+
   return;
+
  }
+
  if(calendarSelectedDates.includes(s)){
+
   calendarSelectedDates=calendarSelectedDates.filter(x=>x!==s);
+
  }else{
+
   calendarSelectedDates.push(s);
+
   calendarSelectedDates.sort();
+
  }
+
  renderCalendar();
+
 }
+
 function clearCalendarDates(){
+
  calendarSelectedDates=[];
+
  renderCalendar();
+
 }
+
 function confirmCalendarDates(){
+
  if(!calendarSelectedDates.length){
+
   alert("קלויב כאטש איין טאג.");
+
   return;
+
  }
+
  const input=document.getElementById(calendarTarget);
+
  if(calendarTarget==="absenceDate"){
+
   selectedAbsenceDates=[...calendarSelectedDates].sort();
+
   input.dataset.iso=selectedAbsenceDates[0]||"";
+
   input.value=selectedAbsenceDates.map(shortDateLabel).join(", ");
+
   if(document.getElementById("allDay").checked)setAllDay();
+
  }else{
+
   const chosen=calendarSelectedDates[0];
+
   input.dataset.iso=chosen;
+
   input.value=shortDateLabel(chosen);
+
   if(calendarTarget==="historyFrom"||calendarTarget==="historyTo")loadHistory();
+
  }
+
  document.getElementById("calendar-"+calendarTarget).classList.add("hidden");
+
 }
+
 async function moveCalendar(n){
+
  calendarStart.setDate(calendarStart.getDate()+n);
+
  await renderCalendar();
+
 }
+
 document.addEventListener("click",e=>{
+
  if(!e.target.closest(".date-wrap")&&!e.target.closest(".calendar-popup")){
+
   document.querySelectorAll(".calendar-popup").forEach(x=>x.classList.add("hidden"));
+
  }
+
 });
+
  
+
 async function login(){
+
  const email=document.getElementById("email").value.trim();
+
  const password=document.getElementById("password").value;
+
  message("loginMessage","מ'לאגט איין...");
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
+
  if(error){message("loginMessage",error.message,"error");return;}
+
  currentUser=data.user;
+
  await startApp();
+
 }
+
 async function logout(){
+
  await db.auth.signOut();
+
  location.reload();
+
 }
+
 async function startApp(){
+
  const {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
+
  if(error){
+
   message("loginMessage","מ'האט נישט געקענט לייענען דעם באנוצער־פראפיל: "+error.message,"error");
+
   return;
+
  }
+
  currentProfile=profile;
+
  document.getElementById("loginBox").classList.add("hidden");
+
  document.getElementById("app").classList.remove("hidden");
+
  document.getElementById("userArea").classList.remove("hidden");
+
  document.getElementById("userName").textContent=profile.full_name||currentUser.email;
+
  document.getElementById("roleName").textContent=roleLabel(profile.role);
+
  if(profile.role!=="admin")document.getElementById("addTeacherPanel").classList.add("hidden");
+
  await loadAll();
+
 }
+
 function showPage(name,button){
+
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+
  document.getElementById("page-"+name).classList.remove("hidden");
+
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
  if(button)button.classList.add("active");
+
  if(name==="history")loadHistory();
+
  if(name==="expenses"){loadExpenseGrades();loadExpenses();}
+
  if(name==="absence"){loadExpenseGrades();loadExpenses();}
+
 }
+
  
+
 async function loadAll(){
+
  await loadGrades();
+
  await loadTeachers();
+
  await loadBalances();
+
  await loadAbsences();
+
  renderTeachers();
+
  renderOverview();
+
  populateTeacherSelectors();
+
 }
+
 async function loadGrades(){
+
  const {data,error}=await db.from("grades").select("*").order("id");
+
  if(error){console.error(error);return;}
+
  grades=data||[];
+
  ["newTeacherGrade","absenceGrade","teacherGradeFilter"].forEach(id=>{
+
   const el=document.getElementById(id);
+
   if(!el)return;
+
   const first=id==="teacherGradeFilter"?'<option value="">אלע כיתות</option>':'<option value="">קלויב א כיתה</option>';
+
   el.innerHTML=first+grades.map(g=>`<option value="${g.id}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
+
  });
+
 }
+
 async function loadTeachers(){
+
  const {data,error}=await db.from("teachers").select("*").order("full_name");
+
  if(error){console.error(error);return;}
+
  teachers=data||[];
+
 }
+
 async function loadBalances(){
+
  const {data,error}=await db.from("teacher_balances_minutes").select("*");
+
  if(error){console.error("Balance view:",error);return;}
+
  balances=data||[];
+
 }
+
 async function loadAbsences(){
+
  const {data,error}=await db.from("absences").select("*, teachers(full_name)").order("absence_date",{ascending:false}).limit(100);
+
  if(error){
+
   const fallback=await db.from("absences").select("*").order("absence_date",{ascending:false}).limit(100);
+
   absences=fallback.data||[];
+
   console.error(error);
+
  }else absences=data||[];
+
 }
+
 function renderTeachers(){
+
  const search=(document.getElementById("teacherSearch")?.value||"").toLowerCase();
+
  const filter=document.getElementById("teacherGradeFilter")?.value||"";
+
  const rows=teachers.filter(t=>t.full_name.toLowerCase().includes(search)&&(!filter||String(t.grade_id)===filter));
+
  document.getElementById("teachersTable").innerHTML=rows.map(t=>{
+
   const b=getBalance(t.id);
+
   return `<tr>
+
    <td><button class="secondary" onclick="showBalance(${t.id})">${escapeHtml(t.full_name)}</button></td>
+
    <td>${escapeHtml(gradeName(t.grade_id))}</td>
+
    <td>${b?formatMinutes(b.vacation_remaining_minutes):"—"}</td>
+
    <td>${b?formatMinutes(b.sick_remaining_minutes):"—"}</td>
+
   </tr>`;
+
  }).join("")||'<tr><td colspan="4">עס זענען נאך נישטא קיין מלמדים.</td></tr>';
+
 }
+
 function showBalance(id){
+
  const t=teachers.find(x=>x.id==id),b=getBalance(id);
+
  if(!t||!b)return;
+
  document.getElementById("balanceDetails").innerHTML=`
+
   <h3>${escapeHtml(t.full_name)} – ${escapeHtml(gradeName(t.grade_id))}</h3>
+
   <div class="grid">
+
    <div class="stat">וויקאציע געבליבן<strong>${formatMinutes(b.vacation_remaining_minutes)}</strong><small>פון ${formatMinutes(b.vacation_allowance_minutes)}</small></div>
+
    <div class="stat">אונס געבליבן<strong>${formatMinutes(b.sick_remaining_minutes)}</strong><small>פון ${formatMinutes(b.sick_allowance_minutes)}</small></div>
+
   </div>`;
+
 }
+
 async function addTeacher(){
+
  if(currentProfile.role!=="admin")return;
+
  const name=document.getElementById("newTeacherName").value.trim();
+
  const grade=document.getElementById("newTeacherGrade").value;
+
  if(!name||!grade){message("teacherMessage","מוזן אויספילן נאמען און כיתה.","error");return;}
+
  const {error}=await db.from("teachers").insert({full_name:name,grade_id:Number(grade),vacation_days:10,sick_days:5});
+
  if(error){message("teacherMessage",error.message,"error");return;}
+
  document.getElementById("newTeacherName").value="";
+
  message("teacherMessage","דער מלמד איז צוגעגעבן געווארן.","success");
+
  await loadTeachers();await loadBalances();renderTeachers();populateTeacherSelectors();
+
 }
+
 function populateTeacherSelectors(){
+
  const opts=teachers.map(t=>`<option value="${t.id}">${escapeHtml(t.full_name)}</option>`).join("");
+
  document.getElementById("historyTeacher").innerHTML='<option value="">אלע מלמדים</option>'+opts;
+
  filterAbsenceTeachers();
+
 }
+
 function filterAbsenceTeachers(){
+
  const grade=document.getElementById("absenceGrade").value;
+
  const list=teachers.filter(t=>!grade||String(t.grade_id)===grade);
+
  document.getElementById("absenceTeacher").innerHTML='<option value="">קלויב א מלמד</option>'+list.map(t=>`<option value="${t.id}">${escapeHtml(t.full_name)}</option>`).join("");
+
  showSelectedBalance();
+
 }
+
 function showSelectedBalance(){
+
  const id=document.getElementById("absenceTeacher").value;
+
  const b=getBalance(id),el=document.getElementById("balanceNotice");
+
  if(!b){el.classList.add("hidden");return;}
+
  el.classList.remove("hidden");
+
  el.innerHTML=`וויקאציע געבליבן: <b>${formatMinutes(b.vacation_remaining_minutes)}</b> | אונס געבליבן: <b>${formatMinutes(b.sick_remaining_minutes)}</b>`;
+
 }
+
 function updateAbsenceType(){
+
  if(getAbsenceType()==="bus_rabbi"){
+
   const el=document.getElementById("balanceNotice");
+
   el.textContent="באס רבי חסר גייט נישט אראפ פון וויקאציע אדער אונס.";
+
   el.classList.remove("hidden");
+
  }else showSelectedBalance();
+
 }
+
 async function getDayHours(gradeId,date){
+
  const weekday=dateObj(date).getDay();
+
  const {data,error}=await db.from("grade_daily_hours").select("hours").eq("grade_id",gradeId).eq("weekday",weekday).maybeSingle();
+
  if(error||!data)return null;
+
  return Number(data.hours);
+
 }
+
 async function setAllDay(){
+
  const checked=document.getElementById("allDay").checked;
+
  const h=document.getElementById("teacherHours");
+
  const m=document.getElementById("teacherMinutes");
+
  h.disabled=checked;
+
  m.disabled=checked;
+
  if(!checked){h.value="";m.value="";return;}
+
  const grade=document.getElementById("absenceGrade").value;
+
  const dates=selectedAbsenceDates.length?selectedAbsenceDates:[];
+
  if(!grade||!dates.length){
+
   message("absenceMessage","ערשט קלויב א כיתה און כאטש איין דאטום.","error");
+
   document.getElementById("allDay").checked=false;
+
   h.disabled=false;m.disabled=false;
+
   return;
+
  }
+
  const dayValues=[];
+
  for(const date of dates){
+
   const hours=await getDayHours(grade,date);
+
   if(hours===null){
+
    message("absenceMessage","מען האט נישט געפונען די שעות פאר איינעם פון די אויסגעקליבענע טעג.","error");
+
    document.getElementById("allDay").checked=false;
+
    h.disabled=false;m.disabled=false;
+
    return;
+
   }
+
   dayValues.push(Math.round(hours*60));
+
  }
+
  const total=dayValues[0];
+
  h.value=Math.floor(total/60);
+
  m.value=total%60;
+
  if(dayValues.some(v=>v!==total)){
+
   message("absenceMessage","די שעות אין די באקס ווייזן דעם ערשטן טאג. ביים איינגעבן וועט דער סיסטעם אויטאמאטיש רעכענען די ריכטיגע שעות פאר יעדן אויסגעקליבענעם טאג.","notice");
+
  }
+
 }
+
 function calculatePay(){
+
  const mins=minutesFromInputs("subHours","subMinutes");
+
  const pay=document.getElementById("noPayment").checked?0:(mins/60)*25;
+
  document.getElementById("payDisplay").textContent=formatMoney(pay);
+
 }
+
 async function saveAbsence(){
+
  const dates=[...selectedAbsenceDates].sort();
+
  const gradeId=Number(document.getElementById("absenceGrade").value);
+
  const teacherId=Number(document.getElementById("absenceTeacher").value);
+
  const type=getAbsenceType();
+
  const teacherMins=minutesFromInputs("teacherHours","teacherMinutes");
+
  const subMins=minutesFromInputs("subHours","subMinutes");
+
  const subName=document.getElementById("substituteName").value.trim();
+
  const extra=Number(document.getElementById("extraPay").value||0);
+
  const reason=document.getElementById("extraReason").value.trim();
+
  const noPayment=document.getElementById("noPayment").checked;
+
  const allDay=document.getElementById("allDay").checked;
+
  
+
  if(!dates.length||!gradeId||!teacherId||!type||!teacherMins||!subName){
+
   message("absenceMessage","מוזן אויסקלויבן דאטום, כיתה, מלמד, סארט חסר, געפעלטע צייט און ממלא מקום.","error");
+
   return;
+
  }
+
  if(allDay&&(document.getElementById("teacherHours").value===""||document.getElementById("teacherMinutes").value==="")){
+
   message("absenceMessage","מען האט נישט געקענט רעכענען די שעות פון כל היום.","error");
+
   return;
+
  }
+
  if(!noPayment&&subMins<=0){
+
   message("absenceMessage","מוזן אריינלייגן וויפיל צייט דער ממלא מקום איז געווען.","error");
+
   return;
+
  }
+
  if(extra<0){
+
   message("absenceMessage","די צוגעלייגטע באצאלונג קען נישט זיין ווייניגער ווי נול.","error");
+
   return;
+
  }
+
  if(extra>0&&!reason){
+
   message("absenceMessage","מוזן שרייבן א סיבה אין הערות פאר די צוגעלייגטע באצאלונג.","error");
+
   return;
+
  }
+
  const teacherMinuteValue=Number(document.getElementById("teacherMinutes").value||0);
+
  const subMinuteValue=Number(document.getElementById("subMinutes").value||0);
+
  if(teacherMinuteValue>59||subMinuteValue>59||teacherMinuteValue<0||subMinuteValue<0){
+
   message("absenceMessage","מינוטן מוזן זיין צווישן 0 און 59.","error");
+
   return;
+
  }
+
  const pay=noPayment?0:(subMins/60)*25;
+
  const payloads=[];
+
  for(const date of dates){
+
   let minutesForThisDate=teacherMins;
+
   if(allDay){
+
    const dayHours=await getDayHours(gradeId,date);
+
    if(dayHours===null){
+
     message("absenceMessage","מען האט נישט געקענט רעכענען די שעות פאר "+date,"error");
+
     return;
+
    }
+
    minutesForThisDate=Math.round(dayHours*60);
+
   }
+
   payloads.push({
+
    teacher_id:teacherId,
+
    grade_id:gradeId,
+
    absence_date:date,
+
    absence_type:type,
+
    substitute_name:subName,
+
    teacher_hours:minutesForThisDate/60,
+
    substitute_hours:subMins/60,
+
    all_day:allDay,
+
    no_payment:noPayment,
+
    pay_amount:pay,
+
    extra_pay:extra,
+
    extra_pay_reason:reason||null,
+
    approval_status:extra>0?"pending":"not_required",
+
    created_by:currentUser.id,
+
    days_used:0,
+
    absence_minutes:(type==="vacation"||type==="sick")?minutesForThisDate:0
+
   });
+
  }
+
  if((type==="vacation"||type==="sick")){
+
   const totalRequested=payloads.reduce((sum,p)=>sum+p.absence_minutes,0);
+
   const b=getBalance(teacherId);
+
   if(!b){message("absenceMessage","דער באלאנס איז נישט בנמצא. פרוביר נאכאמאל.","error");return;}
+
   const remaining=type==="vacation"?b.vacation_remaining_minutes:b.sick_remaining_minutes;
+
   if(totalRequested>remaining){
+
    message("absenceMessage","דער מלמד האט נישט גענוג איבערגעבליבענע שעות פאר אלע אויסגעקליבענע טעג.","error");
+
    return;
+
   }
+
  }
+
  const {error}=await db.from("absences").insert(payloads);
+
  if(error){
+
   message("absenceMessage","עס איז נישט געלונגען: "+error.message,"error");
+
   return;
+
  }
+
  message("absenceMessage","דער חסר איז אריינגעגעבן געווארן פאר אלע אויסגעקליבענע טעג.","success");
+
  selectedAbsenceDates=[];
+
  document.getElementById("absenceDate").dataset.iso="";
+
  document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
+
  document.getElementById("substituteName").value="";
+
  document.getElementById("teacherHours").disabled=false;
+
  document.getElementById("teacherMinutes").disabled=false;
+
  document.getElementById("allDay").checked=false;
+
  document.getElementById("teacherHours").value="";
+
  document.getElementById("teacherMinutes").value="";
+
  document.getElementById("subHours").value="";
+
  document.getElementById("subMinutes").value="";
+
  document.getElementById("extraPay").value=0;
+
  document.getElementById("extraReason").value="";
+
  document.getElementById("noPayment").checked=false;
+
  calculatePay();
+
  await loadBalances();
+
  await loadAbsences();
+
  renderOverview();
+
  renderTeachers();
+
  showSelectedBalance();
+
 }
+
  
+
 function getExpenseType(){
+
  return document.querySelector('input[name="expenseType"]:checked')?.value||"";
+
 }
+
 function expenseTypeLabel(t){
+
  return ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי",bochen:"בוחן",prep_shabbat:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה"})[t]||t||"—";
+
 }
+
 function expenseStatusLabel(s){
+
  return ({pending:"ווארט אויף אפראוועל",approved:"באשטעטיגט",rejected:"אפגעזאגט"})[s]||s||"—";
+
 }
+
 async function loadExpenseGrades(){
+
  const el=document.getElementById("expenseGrade");
+
  if(!el)return;
+
  let available=grades;
+
  if(!["admin","management"].includes(currentProfile?.role)){
+
   const {data,error}=await db.from("manager_grade_assignments").select("grade_id").eq("user_id",currentUser.id);
+
   if(error){message("expenseMessage","מען האט נישט געקענט לייענען די צוגעטיילטע כיתות: "+error.message,"error");return;}
+
   const ids=(data||[]).map(x=>String(x.grade_id));
+
   available=grades.filter(g=>ids.includes(String(g.id)));
+
  }
+
  el.innerHTML='<option value="">קלויב א כיתה</option>'+available.map(g=>`<option value="${g.id}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
+
  if(available.length===1)el.value=String(available[0].id);
+
 }
+
 function updateExpenseType(){
+
  const type=getExpenseType();
+
  if(calendarTarget==="expenseDate"&&!document.getElementById("calendar-expenseDate").classList.contains("hidden"))renderCalendar();
+
  const quantityField=document.getElementById("expenseQuantityField");
+
  const amountInput=document.getElementById("expenseAmount");
+
  const fixed=document.getElementById("expenseFixedNotice");
+
  const description=document.getElementById("expenseDescriptionField");
+
  const grade=document.getElementById("expenseGradeField");
+
  quantityField.classList.toggle("hidden",type!=="bochen");
+
  grade.classList.remove("hidden");
+
  description.classList.toggle("hidden",type!=="driver"&&type!=="other"&&type!=="bus_rabbi");
+
  fixed.classList.add("hidden");
+
  amountInput.disabled=false;
+
  if(type==="bochen"){
+
   document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים";
+
   document.getElementById("expenseQuantity").value=1;
+
   amountInput.value="30.00";amountInput.disabled=true;
+
   fixed.textContent="בוחן: $30 פאר יעדע כיתה / בוחן.";
+
   fixed.classList.remove("hidden");
+
  }else if(type==="prep_shabbat"){
+
   amountInput.value="250.00";amountInput.disabled=true;
+
   fixed.textContent="הכנה לשבת: $250. נאר פרייטאג קען מען אויסקלויבן.";
+
   fixed.classList.remove("hidden");
+
  }else{
+
   if(type!=="")amountInput.value="";
+
  }
+
  const descriptionLabel=document.querySelector('#page-expenses #expenseDescriptionField label');
+
  if(descriptionLabel)descriptionLabel.textContent=type==="bochen"?"נאמען פונעם בוחן":type==="driver"?"נאמען פונעם דרייווער":"פרטים / וואספארא הוצאה";
+
  const descriptionInput=document.getElementById("expenseDescription");
+
  if(descriptionInput)descriptionInput.placeholder=type==="bochen"?"שרייב דעם נאמען פונעם בוחן":type==="driver"?"שרייב דעם נאמען פונעם דרייווער":"שרייב וואספארא הוצאה";
+
  updateExpenseAmount();
+
 }
+
 function updateExpenseAmount(){
+
  const type=getExpenseType();
+
  if(type==="bochen"){
+
   const q=Math.max(0,Number(document.getElementById("expenseQuantity").value||0));
+
   document.getElementById("expenseAmount").value=(q*30).toFixed(2);
+
  }
+
 }
+
 async function saveExpense(){
+
  const type=getExpenseType();
+
  const date=document.getElementById("expenseDate").dataset.iso||"";
+
  const gradeValue=document.getElementById("expenseGrade").value;
+
  const quantity=type==="bochen"?Number(document.getElementById("expenseQuantity").value||0):null;
+
  const amount=type==="bochen"?quantity*30:(type==="prep_shabbat"?250:Number(document.getElementById("expenseAmount").value||0));
+
  const description=document.getElementById("expenseDescription").value.trim();
+
  const notes=document.getElementById("expenseNotes").value.trim();
+
  if(!type||!date){message("expenseMessage","קלויב א סארט און א דאטום.","error");return;}
+
  if(!gradeValue&&!["admin","management"].includes(currentProfile.role)){message("expenseMessage","מוזן אויסקלויבן א כיתה פאר די בקשה.","error");return;}
+
  if(type==="bochen"&&(!Number.isInteger(quantity)||quantity<1)){message("expenseMessage","לייג אריין וויפיל כיתות / בוחנים.","error");return;}
+
  if(!Number.isFinite(amount)||amount<=0){message("expenseMessage","לייג אריין א ריכטיגן סכום גרעסער פון נול.","error");return;}
+
  if((type==="bochen"||type==="driver"||type==="other")&&!description){
+
   const prompt=type==="bochen"?"מוזן שרייבן דעם נאמען פונעם בוחן.":type==="driver"?"מוזן שרייבן דעם נאמען פונעם דרייווער.":"שרייב וואספארא הוצאה.";
+
   message("expenseMessage",prompt,"error");return;
+
  }
+
  if(type==="prep_shabbat"&&dateObj(date).getDay()!==5){message("expenseMessage","הכנה לשבת קען מען איינגעבן נאר פאר פרייטאג.","error");return;}
+
  const payload={
+
   grade_id:gradeValue?Number(gradeValue):null,
+
   expense_date:date,
+
   expense_type:type,
+
   amount,
+
   quantity,
+
   notes:notes||null,
+
   approval_status:"pending",
+
   created_by:currentUser.id,
+
   expense_description:description||null,
+
   friday_only:type==="prep_shabbat"
+
  };
+
  const {error}=await db.from("expenses").insert(payload);
+
  if(error){message("expenseMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
+
  message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוועל.","success");
+
  document.getElementById("expenseDate").dataset.iso="";
+
  document.getElementById("expenseDate").value="";
+
  document.getElementById("expenseDescription").value="";
+
  document.getElementById("expenseNotes").value="";
+
  document.getElementById("expenseAmount").value="";
+
  document.getElementById("expenseQuantity").value="1";
+
  document.querySelectorAll('input[name="expenseType"]').forEach(x=>x.checked=false);
+
  updateExpenseType();
+
  await loadExpenses();
+
 }
+
 async function loadExpenses(){
+
  const tbody=document.getElementById("expensesTable");
+
  if(!tbody||!currentProfile)return;
+
  let q=db.from("expenses").select("*, grades(name)").order("expense_date",{ascending:false}).limit(500);
+
  const status=document.getElementById("expenseStatusFilter")?.value||"";
+
  if(status)q=q.eq("approval_status",status);
+
  const {data,error}=await q;
+
  if(error){tbody.innerHTML=`<tr><td colspan="8">${escapeHtml(error.message)}</td></tr>`;return;}
+
  const canApprove=["admin","management"].includes(currentProfile.role);
+
  document.getElementById("expenseActionsHead").textContent=canApprove?"באשטעטיגונג":"";
+
  tbody.innerHTML=(data||[]).map(e=>{
+
   const actions=canApprove&&e.approval_status==="pending"
+
    ?`<button type="button" onclick="reviewExpense(${e.id},'approved')">באשטעטיגן</button> <button type="button" class="secondary" onclick="reviewExpense(${e.id},'rejected')">אפזאגן</button>`
+
    :"";
+
   const details=[e.expense_description,e.quantity?`כמות: ${e.quantity}`:""].filter(Boolean).join(" – ");
+
   return `<tr>
+
    <td>${escapeHtml(e.expense_date||"—")}</td>
+
    <td>${escapeHtml(gradeLabel(e.grades?.name||"—"))}</td>
+
    <td>${escapeHtml(expenseTypeLabel(e.expense_type))}</td>
+
    <td>${escapeHtml(details||"—")}</td>
+
    <td>${formatMoney(e.amount)}</td>
+
    <td>${escapeHtml(expenseStatusLabel(e.approval_status))}</td>
+
    <td>${escapeHtml(e.notes||e.approval_notes||"—")}</td>
+
    <td>${actions}</td>
+
   </tr>`;
+
  }).join("")||'<tr><td colspan="8">נאך נישטא קיין הוצאות / בקשות.</td></tr>';
+
 }
+
 async function reviewExpense(id,status){
+
  if(!["admin","management"].includes(currentProfile?.role))return;
+
  const note=status==="rejected"?prompt("שרייב א סיבה פארן אפזאגן (אויב נויטיג):"):"";
+
  const update={approval_status:status,approved_by:currentUser.id,approved_at:new Date().toISOString(),approval_notes:note||null};
+
  const {error}=await db.from("expenses").update(update).eq("id",id).eq("approval_status","pending");
+
  if(error){alert("עס איז נישט געלונגען: "+error.message);return;}
+
  await loadExpenses();
+
 }
+
  
+
 function renderOverview(){
+
  document.getElementById("teacherCount").textContent=teachers.length;
+
  document.getElementById("absenceCount").textContent=absences.length;
+
  document.getElementById("recentAbsences").innerHTML=absences.slice(0,8).map(a=>
+
   `<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
+
  ).join("")||"עס זענען נאך נישטא קיין חסר־רעקארדס.";
+
 }
+
 async function loadHistory(){
+
  let q=db.from("absences").select("*, teachers(full_name)").order("absence_date",{ascending:false}).limit(500);
+
  const teacher=document.getElementById("historyTeacher").value;
+
  const from=document.getElementById("historyFrom").dataset.iso;
+
  const to=document.getElementById("historyTo").dataset.iso;
+
  if(teacher)q=q.eq("teacher_id",teacher);
+
  if(from)q=q.gte("absence_date",from);
+
  if(to)q=q.lte("absence_date",to);
+
  const {data,error}=await q;
+
  if(error){
+
   document.getElementById("historyTable").innerHTML=`<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
+
   return;
+
  }
+
  document.getElementById("historyTable").innerHTML=(data||[]).map(a=>{
+
   const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type;
+
   const status={approved:"באשטעטיגט",pending:"ווארט אויף אפראוועל",not_required:"נישט נויטיג"}[a.approval_status]||a.approval_status;
+
   return `<tr>
+
    <td>${escapeHtml(a.absence_date)}</td>
+
    <td>${escapeHtml(a.teachers?.full_name||"—")}</td>
+
    <td>${escapeHtml(type)}</td>
+
    <td>${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</td>
+
    <td>${escapeHtml(a.substitute_name||"—")}</td>
+
    <td>${formatMoney(Number(a.pay_amount||0)+Number(a.extra_pay||0))}</td>
+
    <td>${escapeHtml(status)}</td>
+
   </tr>`;
+
  }).join("")||'<tr><td colspan="7">נישטא קיין רעזולטאטן.</td></tr>';
+
 }
+
 document.getElementById("absenceGrade").addEventListener("change",()=>{
+
  filterAbsenceTeachers();
+
  if(document.getElementById("allDay").checked)setAllDay();
+
 });
+
 document.getElementById("absenceDate").dataset.iso="";
+
 document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
+
  
+
 (async()=>{
+
  const {data}=await db.auth.getSession();
+
  if(data?.session){
+
   currentUser=data.session.user;
+
   await startApp();
+
  }
+
 })();
+
+ 
 
 // Unified חסר / הוצאות selector: one horizontal row, matching the supplied reference image.
+
 (function setupUnifiedEntry(){
+
  const init=()=>{
+
   const absencePage=document.getElementById('page-absence');
+
   const expensePage=document.getElementById('page-expenses');
+
   if(!absencePage||!expensePage||absencePage.dataset.unifiedReady==='1')return;
+
   const absencePanel=absencePage.querySelector(':scope > .panel');
+
   const expensePanels=[...expensePage.querySelectorAll(':scope > .panel')];
+
   const expenseFormPanel=expensePanels[0];
+
   const expenseHistoryPanel=expensePanels[1];
+
   if(!absencePanel||!expenseFormPanel)return;
+
   absencePage.dataset.unifiedReady='1';
+
   const selector=document.createElement('div');
+
   selector.innerHTML=`<div class="unified-choice-caption">סארט — קלויבט וואס מען וויל איינגעבן</div>
+
    <div class="unified-choice-wrap" id="unifiedEntryChoices">
+
     <button type="button" data-kind="vacation">וויקאציע</button>
+
     <button type="button" data-kind="sick">אונס</button>
+
     <button type="button" data-kind="bus_rabbi">באס רבי</button>
+
     <button type="button" data-kind="bochen">בוחן</button>
+
     <button type="button" data-kind="prep_shabbat">הכנה לשבת</button>
+
     <button type="button" data-kind="driver">דרייווער</button>
+
     <button type="button" data-kind="other">אנדערע הוצאה</button>
+
    </div>`;
+
   absencePage.insertBefore(selector,absencePanel);
+
   absencePage.insertBefore(expenseFormPanel,absencePanel.nextSibling);
+
   if(expenseHistoryPanel)absencePage.appendChild(expenseHistoryPanel);
+
   expensePage.style.display='none';
+
   // Hide the duplicate legacy radio selectors; the horizontal row above is the only selector.
+
   document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field')?.classList.add('hidden');
+
   document.querySelector('#page-expenses input[name="expenseType"]')?.closest('.field')?.classList.add('hidden');
+
   // Remove the old separate expenses navigation item.
+
   document.querySelectorAll('nav button').forEach(b=>{if((b.getAttribute('onclick')||'').includes("showPage('expenses'"))b.remove();});
+
   function choose(kind){
+
    selector.querySelectorAll('button[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));
+
    const isAbsence=['vacation','sick','bus_rabbi'].includes(kind);
+
    absencePanel.classList.toggle('hidden',!isAbsence);
+
    expenseFormPanel.classList.toggle('hidden',isAbsence);
+
    const absRadio=document.querySelector(`#page-absence input[name="absenceType"][value="${kind}"]`);
+
    const expRadio=document.querySelector(`#page-expenses input[name="expenseType"][value="${kind}"]`);
+
    if(absRadio){absRadio.checked=true;updateAbsenceType();}
+
    if(expRadio){expRadio.checked=true;updateExpenseType();}
+
   }
+
   selector.querySelector('#unifiedEntryChoices').addEventListener('click',e=>{
+
    const button=e.target.closest('button[data-kind]');if(button)choose(button.dataset.kind);
+
   });
+
   // Start with the absence form visible; no type is preselected.
+
   expenseFormPanel.classList.add('hidden');
+
   // Expense history remains on the same unified page, below both entry forms.
+
   if(expenseHistoryPanel)expenseHistoryPanel.classList.remove('hidden');
+
  };
+
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+
 })();
 
+ 
+
 </script>
+
 </body>
+
 </html>
