@@ -182,7 +182,6 @@
           </button>
         </nav>
 
-        <!-- ערשטע טעב: אלע מלמדים -->
         <section id="allTeachersTab" class="teacher-tab-panel">
           <h3>אלע מלמדים</h3>
 
@@ -236,7 +235,6 @@
           </div>
         </section>
 
-        <!-- צווייטע טעב: צולייגן איין מלמד -->
         <section id="addTeacherTab" class="teacher-tab-panel hidden">
           <div class="form-panel">
             <h3>צולייגן א נייעם מלמד</h3>
@@ -269,7 +267,6 @@
           </div>
         </section>
 
-        <!-- דריטע טעב: א גאנצע ליסטע -->
         <section id="bulkTeacherTab" class="teacher-tab-panel hidden">
           <div class="form-panel">
             <h3>צולייגן א גאנצע ליסטע פון מלמדים</h3>
@@ -284,10 +281,33 @@
           </div>
         </section>
 
-        <!-- חסר־היסטאריע: באזונדער פון די דריי טעבס -->
+        <!-- מלמד'ס חסר־היסטאריע -->
         <section id="teacherHistorySection" class="form-panel">
           <h3>מלמד'ס חסר־היסטאריע</h3>
-          <p class="muted">דא וועלן מיר ווייזן די חסר־היסטאריע פון יעדן מלמד.</p>
+          <p class="muted">קלייב אויס א מלמד כדי צו זען זיינע פריערדיגע חסר־טעג.</p>
+
+          <label for="teacherHistorySelect">אויסקלויבן א מלמד</label>
+          <select id="teacherHistorySelect">
+            <option value="">קלייב אויס א מלמד</option>
+          </select>
+
+          <p id="teacherHistoryMessage" class="status"></p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>דאטום</th>
+                  <th>סארט חסר</th>
+                  <th>טעג גענוצט</th>
+                  <th>סטאטוס</th>
+                </tr>
+              </thead>
+              <tbody id="teacherHistoryRows">
+                <tr><td colspan="4">קלייב אויס א מלמד צו זען זיין היסטאריע.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </section>
 
@@ -452,7 +472,7 @@
     (data || []).forEach(grade => {
       gradesMap[String(grade.id)] = grade.name;
 
-      [ $("teacherGrade"), $("editTeacherGrade") ].forEach(select => {
+      [$("teacherGrade"), $("editTeacherGrade")].forEach(select => {
         const option = document.createElement("option");
         option.value = grade.id;
         option.textContent = grade.name;
@@ -466,6 +486,17 @@
     });
 
     return true;
+  }
+
+  function roleDisplayName(role) {
+    const names = {
+      admin: "אדמיניסטראטאר",
+      management: "הנהלה",
+      manager: "מנהל",
+      deputy_manager: "מנהל"
+    };
+
+    return names[role] || "";
   }
 
   async function loadDashboard() {
@@ -489,8 +520,8 @@
 
     currentRole = profile.role || "";
 
-    $("welcome").textContent = "שלום " + (profile.full_name || "");
-    $("roleText").textContent = "רשות: " + currentRole;
+    $("welcome").textContent = "ברוכים הבאים";
+    $("roleText").textContent = roleDisplayName(currentRole);
 
     const isAdmin = currentRole === "admin";
 
@@ -522,6 +553,85 @@
     await loadTables();
   }
 
+  function loadTeacherHistoryOptions() {
+    const select = $("teacherHistorySelect");
+    const previousValue = select.value;
+
+    select.innerHTML = '<option value="">קלייב אויס א מלמד</option>';
+
+    allTeachersData.forEach(teacher => {
+      const option = document.createElement("option");
+      option.value = teacher.id;
+      option.textContent = teacher.full_name || "אן נאמען";
+      select.appendChild(option);
+    });
+
+    if (previousValue && allTeachersData.some(t => String(t.id) === previousValue)) {
+      select.value = previousValue;
+      loadTeacherHistory();
+    } else {
+      $("teacherHistoryRows").innerHTML =
+        '<tr><td colspan="4">קלייב אויס א מלמד צו זען זיין היסטאריע.</td></tr>';
+      showMessage("teacherHistoryMessage", "");
+    }
+  }
+
+  async function loadTeacherHistory() {
+    const teacherId = $("teacherHistorySelect").value;
+    $("teacherHistoryRows").innerHTML = "";
+
+    if (!teacherId) {
+      $("teacherHistoryRows").innerHTML =
+        '<tr><td colspan="4">קלייב אויס א מלמד צו זען זיין היסטאריע.</td></tr>';
+      showMessage("teacherHistoryMessage", "");
+      return;
+    }
+
+    showMessage("teacherHistoryMessage", "מען לאודט די חסר־היסטאריע...");
+
+    const { data, error } = await db
+      .from("absences")
+      .select("absence_date, absence_type, approval_status, days_used")
+      .eq("teacher_id", Number(teacherId))
+      .order("absence_date", { ascending: false });
+
+    if (error) {
+      console.error("Teacher history loading error:", error);
+      $("teacherHistoryRows").innerHTML =
+        '<tr><td colspan="4">מען האט נישט געקענט לאודן די היסטאריע.</td></tr>';
+      showMessage("teacherHistoryMessage", "טעות ביים לאודן: " + error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      $("teacherHistoryRows").innerHTML =
+        '<tr><td colspan="4">דער מלמד האט דערווייל נישט קיין חסר־רעקארדס.</td></tr>';
+      showMessage("teacherHistoryMessage", "");
+      return;
+    }
+
+    data.forEach(record => {
+      const tr = document.createElement("tr");
+
+      const dateCell = document.createElement("td");
+      const typeCell = document.createElement("td");
+      const daysCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+
+      dateCell.textContent = record.absence_date || "—";
+      typeCell.textContent = record.absence_type || "—";
+      daysCell.textContent = record.days_used ?? "—";
+      statusCell.textContent = record.approval_status || "—";
+
+      tr.append(dateCell, typeCell, daysCell, statusCell);
+      $("teacherHistoryRows").appendChild(tr);
+    });
+
+    showMessage("teacherHistoryMessage", "געפונען " + data.length + " חסר־רעקארדס.", true);
+  }
+
+  $("teacherHistorySelect").addEventListener("change", loadTeacherHistory);
+
   async function loadTables() {
     const { data: teachers, error: tError } = await db
       .from("teachers")
@@ -537,6 +647,7 @@
     } else {
       allTeachersData = teachers || [];
       filterTeachers();
+      loadTeacherHistoryOptions();
     }
 
     const { data: absences, error: aError } = await db
@@ -553,11 +664,20 @@
     } else {
       absences.forEach(a => {
         const tr = document.createElement("tr");
-        [a.teacher_id, a.absence_date, a.absence_type, a.approval_status].forEach(v => {
+        const teacher = allTeachersData.find(t => String(t.id) === String(a.teacher_id));
+        const values = [
+          teacher ? teacher.full_name : a.teacher_id,
+          a.absence_date,
+          a.absence_type,
+          a.approval_status
+        ];
+
+        values.forEach(v => {
           const td = document.createElement("td");
           td.textContent = v ?? "";
           tr.appendChild(td);
         });
+
         $("absenceRows").appendChild(tr);
       });
     }
@@ -586,7 +706,6 @@
     }
   }
 
-  // צולייגן איין מלמד
   $("addTeacherForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -643,7 +762,6 @@
     await refreshTeacherData();
   });
 
-  // צולייגן א גאנצע Excel ליסטע
   $("bulkImportBtn").addEventListener("click", async () => {
     if (currentRole !== "admin") {
       showMessage("bulkMessage", "נאר דער אדמיניסטראטאר קען צולייגן מלמדים.");
@@ -769,7 +887,6 @@
     await refreshTeacherData();
   });
 
-  // עפענען דעם טוישן־מלמד פארעם
   function openEditTeacher(teacher) {
     if (currentRole !== "admin") return;
 
@@ -782,7 +899,6 @@
     $("editTeacherPanel").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // אויפהיטן ענדערונגען
   $("editTeacherForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
