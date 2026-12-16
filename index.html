@@ -203,7 +203,7 @@ footer{text-align:center;color:var(--muted);padding:25px}
       <div class="absence-types">
         <label class="type-option">
           <input type="radio" name="absenceType" value="regular" checked onchange="updateAbsenceType()">
-          <br>געווענליך
+          <br>געווענליך<br><small class="muted">נארמאלער חסר</small>
         </label>
         <label class="type-option">
           <input type="radio" name="absenceType" value="vacation" onchange="updateAbsenceType()">
@@ -327,6 +327,8 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentProfile=null;
 let grades=[],teachers=[],balances=[],absences=[];
 let calendarTarget=null,calendarStart=null;
+let selectedAbsenceDates=[];
+let calendarSelectedDates=[];
 let parshaBySaturday={};
 
 const gradeLabel=n=>n==="Nursery"?"נורסערי":n;
@@ -361,6 +363,51 @@ function isoDate(d){
 function hebrewDate(s){
  return new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{day:"numeric",month:"long"}).format(dateObj(s));
 }
+function hebrewDayLetter(s){
+ const parts=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"}).formatToParts(dateObj(s));
+ const day=Number(parts.find(p=>p.type==="day")?.value||0);
+ return hebrewNumeral(day);
+}
+function hebrewNumeral(n){
+ const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"];
+ const tens=["","י","כ","ל"];
+ if(n<=0||n>30)return String(n);
+ if(n===15)return "ט״ו";
+ if(n===16)return "ט״ז";
+ let out="";
+ if(n>=20)out+=tens[Math.floor(n/10)];
+ if(n%10)out+=ones[n%10];
+ if(out.length===1)return out+"׳";
+ return out.slice(0,-1)+"״"+out.slice(-1);
+}
+const parshaYiddish={
+"Bereshit":"בראשית","Noach":"נח","Lech-Lecha":"לך לך","Vayera":"וירא",
+"Chayei Sara":"חיי שרה","Toldot":"תולדות","Vayetzei":"ויצא","Vayishlach":"וישלח",
+"Vayeshev":"וישב","Miketz":"מקץ","Vayigash":"ויגש","Vayechi":"ויחי",
+"Shemot":"שמות","Vaera":"וארא","Bo":"בא","Beshalach":"בשלח","Yitro":"יתרו",
+"Mishpatim":"משפטים","Terumah":"תרומה","Tetzaveh":"תצוה","Ki Tisa":"כי תשא",
+"Vayakhel":"ויקהל","Pekudei":"פקודי","Vayikra":"ויקרא","Tzav":"צו",
+"Shemini":"שמיני","Tazria":"תזריע","Metzora":"מצורע","Achrei Mot":"אחרי מות",
+"Kedoshim":"קדושים","Emor":"אמור","Behar":"בהר","Bechukotai":"בחוקותי",
+"Bamidbar":"במדבר","Naso":"נשא","Beha'alotcha":"בהעלותך","Shelach":"שלח",
+"Korach":"קרח","Chukat":"חקת","Balak":"בלק","Pinchas":"פינחס",
+"Matot":"מטות","Masei":"מסעי","Devarim":"דברים","Vaetchanan":"ואתחנן",
+"Eikev":"עקב","Re'eh":"ראה","Shoftim":"שופטים","Ki Teitzei":"כי תצא",
+"Ki Tavo":"כי תבוא","Nitzavim":"נצבים","Vayeilech":"וילך",
+"Haazinu":"האזינו","Vezot Haberakhah":"וזאת הברכה",
+"Matot-Masei":"מטות־מסעי","Nitzavim-Vayeilech":"נצבים־וילך",
+"Vayakhel-Pekudei":"ויקהל־פקודי","Tazria-Metzora":"תזריע־מצורע",
+"Achrei Mot-Kedoshim":"אחרי מות־קדושים","Behar-Bechukotai":"בהר־בחוקותי",
+"Chukat-Balak":"חקת־בלק"
+};
+function translateParsha(name){
+ const clean=String(name||"").replace(/^Parashat\\s+/i,"").trim();
+ return parshaYiddish[clean]||clean;
+}
+function shortDateLabel(s){
+ const parsha=parshaForDay(s);
+ return `${hebrewDayLetter(s)}${parsha?" "+translateParsha(parsha):""}`;
+}
 function getSunday(d){
  const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(12,0,0,0);return x;
 }
@@ -392,7 +439,12 @@ function parshaForDay(dateString){
 async function openCalendar(id){
  calendarTarget=id;
  const input=document.getElementById(id);
- const selected=input.dataset.iso||today();
+ if(id==="absenceDate"){
+  calendarSelectedDates=[...selectedAbsenceDates];
+ }else{
+  calendarSelectedDates=input.dataset.iso?[input.dataset.iso]:[];
+ }
+ const selected=(calendarSelectedDates[0]||input.dataset.iso||today());
  const d=dateObj(selected);
  calendarStart=getSunday(d);
  calendarStart.setDate(calendarStart.getDate()-7);
@@ -417,30 +469,54 @@ async function renderCalendar(){
  for(let i=0;i<14;i++){
   const d=new Date(calendarStart);d.setDate(d.getDate()+i);
   const s=isoDate(d);
-  const selected=document.getElementById(calendarTarget).dataset.iso===s;
+  const selected=calendarSelectedDates.includes(s);
   const parsha=parshaForDay(s);
   const cls=["calendar-day",selected?"selected":"",s===today()?"today":""].join(" ");
-  html+=`<button class="${cls}" onclick="chooseCalendarDate('${s}')">
+  html+=`<button class="${cls}" onclick="toggleCalendarDate('${s}')">
    <span class="hebrew">${escapeHtml(hebrewDate(s))}</span>
    <span class="weekday">${weekdays[d.getDay()]}</span>
-   ${parsha?`<span class="parsha">${escapeHtml(parsha)}</span>`:""}
+   ${parsha?`<span class="parsha">${escapeHtml(translateParsha(parsha))}</span>`:""}
    <span class="gregorian">${d.getDate()}</span>
   </button>`;
  }
- html+='</div><div class="calendar-help">קלויב א טאג. דער אידישער דאטום שטייט קליין, און דער וואכנטאג און פרשה שטייען גרויס.</div>';
+ html+='</div><div class="row" style="margin-top:12px"><button onclick="confirmCalendarDates()">נעם די אויסגעקליבענע דאטן</button><button class="secondary" onclick="clearCalendarDates()">אויסמעקן אויסוואל</button></div>';
  box.innerHTML=html;
+}
+function toggleCalendarDate(s){
+ if(calendarSelectedDates.includes(s)){
+  calendarSelectedDates=calendarSelectedDates.filter(x=>x!==s);
+ }else{
+  calendarSelectedDates.push(s);
+  calendarSelectedDates.sort();
+ }
+ renderCalendar();
+}
+function clearCalendarDates(){
+ calendarSelectedDates=[];
+ renderCalendar();
+}
+function confirmCalendarDates(){
+ if(!calendarSelectedDates.length){
+  alert("קלויב כאטש איין טאג.");
+  return;
+ }
+ const input=document.getElementById(calendarTarget);
+ if(calendarTarget==="absenceDate"){
+  selectedAbsenceDates=[...calendarSelectedDates].sort();
+  input.dataset.iso=selectedAbsenceDates[0]||"";
+  input.value=selectedAbsenceDates.map(shortDateLabel).join(", ");
+  if(document.getElementById("allDay").checked)setAllDay();
+ }else{
+  const chosen=calendarSelectedDates[0];
+  input.dataset.iso=chosen;
+  input.value=shortDateLabel(chosen);
+  if(calendarTarget==="historyFrom"||calendarTarget==="historyTo")loadHistory();
+ }
+ document.getElementById("calendar-"+calendarTarget).classList.add("hidden");
 }
 async function moveCalendar(n){
  calendarStart.setDate(calendarStart.getDate()+n);
  await renderCalendar();
-}
-function chooseCalendarDate(s){
- const input=document.getElementById(calendarTarget);
- input.dataset.iso=s;
- input.value=`${weekdays[dateObj(s).getDay()]} – ${hebrewDate(s)} (${s})`;
- document.getElementById("calendar-"+calendarTarget).classList.add("hidden");
- if(calendarTarget==="absenceDate"&&document.getElementById("allDay").checked)setAllDay();
- if(calendarTarget==="historyFrom"||calendarTarget==="historyTo")loadHistory();
 }
 document.addEventListener("click",e=>{
  if(!e.target.closest(".date-wrap")){
@@ -596,24 +672,30 @@ async function setAllDay(){
  m.disabled=checked;
  if(!checked){h.value="";m.value="";return;}
  const grade=document.getElementById("absenceGrade").value;
- const date=document.getElementById("absenceDate").dataset.iso;
- if(!grade||!date){
-  message("absenceMessage","ערשט קלויב א כיתה און דאטום.","error");
+ const dates=selectedAbsenceDates.length?selectedAbsenceDates:[];
+ if(!grade||!dates.length){
+  message("absenceMessage","ערשט קלויב א כיתה און כאטש איין דאטום.","error");
   document.getElementById("allDay").checked=false;
   h.disabled=false;m.disabled=false;
   return;
  }
- const hours=await getDayHours(grade,date);
- if(hours===null){
-  message("absenceMessage","מען האט נישט געפונען די שעות פאר דעם טאג.","error");
-  document.getElementById("allDay").checked=false;
-  h.disabled=false;m.disabled=false;
-  return;
+ const dayValues=[];
+ for(const date of dates){
+  const hours=await getDayHours(grade,date);
+  if(hours===null){
+   message("absenceMessage","מען האט נישט געפונען די שעות פאר איינעם פון די אויסגעקליבענע טעג.","error");
+   document.getElementById("allDay").checked=false;
+   h.disabled=false;m.disabled=false;
+   return;
+  }
+  dayValues.push(Math.round(hours*60));
  }
- const whole=Math.floor(hours);
- const mins=Math.round((hours-whole)*60);
- h.value=whole;
- m.value=mins;
+ const total=dayValues[0];
+ h.value=Math.floor(total/60);
+ m.value=total%60;
+ if(dayValues.some(v=>v!==total)){
+  message("absenceMessage","די שעות אין די באקס ווייזן דעם ערשטן טאג. ביים איינגעבן וועט דער סיסטעם אויטאמאטיש רעכענען די ריכטיגע שעות פאר יעדן אויסגעקליבענעם טאג.","notice");
+ }
 }
 function calculatePay(){
  const mins=minutesFromInputs("subHours","subMinutes");
@@ -621,7 +703,7 @@ function calculatePay(){
  document.getElementById("payDisplay").textContent=formatMoney(pay);
 }
 async function saveAbsence(){
- const date=document.getElementById("absenceDate").dataset.iso;
+ const dates=[...selectedAbsenceDates].sort();
  const gradeId=Number(document.getElementById("absenceGrade").value);
  const teacherId=Number(document.getElementById("absenceTeacher").value);
  const type=getAbsenceType();
@@ -633,8 +715,8 @@ async function saveAbsence(){
  const noPayment=document.getElementById("noPayment").checked;
  const allDay=document.getElementById("allDay").checked;
 
- if(!date||!gradeId||!teacherId||!teacherMins||!subName){
-  message("absenceMessage","מוזן אויספילן דאטום, כיתה, מלמד, געפעלטע צייט און ממלא מקום.","error");
+ if(!dates.length||!gradeId||!teacherId||!teacherMins||!subName){
+  message("absenceMessage","מוזן אויספילן דאטום (איין אדער מער), כיתה, מלמד, געפעלטע צייט און ממלא מקום.","error");
   return;
  }
  if(allDay&&(document.getElementById("teacherHours").value===""||document.getElementById("teacherMinutes").value==="")){
@@ -659,40 +741,56 @@ async function saveAbsence(){
   message("absenceMessage","מינוטן מוזן זיין צווישן 0 און 59.","error");
   return;
  }
- if(type==="vacation"||type==="sick"){
+ const pay=noPayment?0:(subMins/60)*25;
+ const payloads=[];
+ for(const date of dates){
+  let minutesForThisDate=teacherMins;
+  if(allDay){
+   const dayHours=await getDayHours(gradeId,date);
+   if(dayHours===null){
+    message("absenceMessage","מען האט נישט געקענט רעכענען די שעות פאר "+date,"error");
+    return;
+   }
+   minutesForThisDate=Math.round(dayHours*60);
+  }
+  payloads.push({
+   teacher_id:teacherId,
+   grade_id:gradeId,
+   absence_date:date,
+   absence_type:type,
+   substitute_name:subName,
+   teacher_hours:minutesForThisDate/60,
+   substitute_hours:subMins/60,
+   all_day:allDay,
+   no_payment:noPayment,
+   pay_amount:pay,
+   extra_pay:extra,
+   extra_pay_reason:reason||null,
+   approval_status:extra>0?"pending":"not_required",
+   created_by:currentUser.id,
+   days_used:0,
+   absence_minutes:(type==="vacation"||type==="sick")?minutesForThisDate:0
+  });
+ }
+ if((type==="vacation"||type==="sick")){
+  const totalRequested=payloads.reduce((sum,p)=>sum+p.absence_minutes,0);
   const b=getBalance(teacherId);
   if(!b){message("absenceMessage","דער באלאנס איז נישט בנמצא. פרוביר נאכאמאל.","error");return;}
   const remaining=type==="vacation"?b.vacation_remaining_minutes:b.sick_remaining_minutes;
-  if(teacherMins>remaining){
-   message("absenceMessage","דער מלמד האט נישט גענוג איבערגעבליבענע שעות פאר דעם חסר.","error");
+  if(totalRequested>remaining){
+   message("absenceMessage","דער מלמד האט נישט גענוג איבערגעבליבענע שעות פאר אלע אויסגעקליבענע טעג.","error");
    return;
   }
  }
- const pay=noPayment?0:(subMins/60)*25;
- const payload={
-  teacher_id:teacherId,
-  grade_id:gradeId,
-  absence_date:date,
-  absence_type:type,
-  substitute_name:subName,
-  teacher_hours:teacherMins/60,
-  substitute_hours:subMins/60,
-  all_day:allDay,
-  no_payment:noPayment,
-  pay_amount:pay,
-  extra_pay:extra,
-  extra_pay_reason:reason||null,
-  approval_status:extra>0?"pending":"not_required",
-  created_by:currentUser.id,
-  days_used:0,
-  absence_minutes:(type==="vacation"||type==="sick")?teacherMins:0
- };
- const {error}=await db.from("absences").insert(payload);
+ const {error}=await db.from("absences").insert(payloads);
  if(error){
   message("absenceMessage","עס איז נישט געלונגען: "+error.message,"error");
   return;
  }
- message("absenceMessage","דער חסר איז אריינגעגעבן געווארן.","success");
+ message("absenceMessage","דער חסר איז אריינגעגעבן געווארן פאר אלע אויסגעקליבענע טעג.","success");
+ selectedAbsenceDates=[];
+ document.getElementById("absenceDate").dataset.iso="";
+ document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
  document.getElementById("substituteName").value="";
  document.getElementById("teacherHours").disabled=false;
  document.getElementById("teacherMinutes").disabled=false;
@@ -749,8 +847,8 @@ document.getElementById("absenceGrade").addEventListener("change",()=>{
  filterAbsenceTeachers();
  if(document.getElementById("allDay").checked)setAllDay();
 });
-document.getElementById("absenceDate").dataset.iso=today();
-document.getElementById("absenceDate").value="קלויב א דאטום";
+document.getElementById("absenceDate").dataset.iso="";
+document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
 
 (async()=>{
  const {data}=await db.auth.getSession();
