@@ -197,6 +197,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;z-
 header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#13263e 0%,#203b58 54%,#294b63 100%);color:#fff;padding:27px clamp(20px,5vw,72px);min-height:116px;box-shadow:0 5px 22px #13263e24;border-bottom:3px solid var(--gold)}
 header:before{content:"";position:absolute;z-index:-1;left:-65px;top:-130px;width:330px;height:330px;border:1px solid #d8bd8a55;border-radius:50%;box-shadow:0 0 0 14px #d8bd8a0c,0 0 0 34px #d8bd8a0a,0 0 0 58px #d8bd8a08}
 header:after{content:"✦  ✧  ✦";position:absolute;left:clamp(20px,5vw,72px);bottom:17px;color:#d5b77f;font-size:13px;letter-spacing:8px;opacity:.8}
+header .brand-title{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
 header h1{font-family:'Frank Ruhl Libre','Heebo',serif;font-size:clamp(27px,3vw,39px);font-weight:700;letter-spacing:.2px;margin:0 0 3px;text-shadow:0 2px 12px #0002}
 header small{display:block;margin-top:6px;color:#e3d9c7;font-size:13px;letter-spacing:.35px}
 header button{background:#f4eee3;color:#203750;border:1px solid #d5bd91;border-radius:30px;padding:10px 20px;font-weight:700;box-shadow:0 3px 10px #0002}
@@ -275,6 +276,7 @@ header{min-height:158px;padding:34px clamp(22px,6vw,88px);display:flex;align-ite
 header:before{left:auto;right:clamp(12px,8vw,130px);top:-195px;width:430px;height:430px;border:1px solid rgba(224,197,148,.42);box-shadow:0 0 0 12px rgba(224,197,148,.055),0 0 0 34px rgba(224,197,148,.045),0 0 0 62px rgba(224,197,148,.035),0 0 0 94px rgba(224,197,148,.025)}
 header:after{content:"✦  ✧  ✦  ✧  ✦";left:auto;right:clamp(22px,6vw,88px);bottom:18px;letter-spacing:10px;color:#dfc391}
 header>div:first-child{position:relative;z-index:1;padding-right:22px;border-right:2px solid rgba(210,178,121,.78)}
+header .brand-title{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
 header h1{font-family:'Noto Serif Hebrew','Frank Ruhl Libre',serif;font-size:clamp(30px,3.5vw,46px);line-height:1.2;letter-spacing:0;text-shadow:0 3px 20px rgba(0,0,0,.22)}
 header small{font-size:14px;letter-spacing:.15px;color:#e8ddc9}
 #userArea{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border:1px solid rgba(231,211,175,.28);border-radius:40px;background:rgba(255,255,255,.08);backdrop-filter:blur(8px);color:#fff}
@@ -327,13 +329,15 @@ tbody tr:hover{background:#f3eee4}
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Noto+Serif+Hebrew:wght@400;500;600;700&display=swap');
 :root{--navy:#20364f;--blue:#365d7d;--gold:#b99a63;--bg:#f5f6f7;--line:#e1e5e9;--muted:#6c7885;--ink:#263747}
 html{font-size:14px}body{font-family:'Heebo',Arial,sans-serif;background:linear-gradient(135deg,#f4f6f8,#eef1f4);color:var(--ink);font-size:14px;line-height:1.45}
-header{min-height:0;padding:13px 22px;background:linear-gradient(110deg,#1c3047,#294967);border-bottom:3px solid var(--gold);box-shadow:0 3px 12px #172b461c;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{position:relative;min-height:0;padding:13px 22px;background:linear-gradient(110deg,#1c3047,#294967);border-bottom:3px solid var(--gold);box-shadow:0 3px 12px #172b461c;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .brand-title{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
 header h1{font-family:'Noto Serif Hebrew','Heebo',serif;font-size:21px;line-height:1.3;margin:0;color:#fff;font-weight:700;letter-spacing:0}
-header small{display:block;margin-top:2px;color:#d9e0e7;font-size:11px}
-#userArea{gap:9px;align-items:center;font-size:12px;color:#fff}header button{padding:5px 11px!important;font-size:12px!important;border-radius:6px!important}
+header small{display:none}
+#userArea{position:relative;z-index:1;gap:9px;align-items:center;font-size:12px;color:#fff}header button{padding:5px 11px!important;font-size:12px!important;border-radius:6px!important}
 nav{position:relative;top:auto;z-index:3;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:7px 12px;background:#fff;border-bottom:1px solid #dce2e8;box-shadow:0 2px 7px #1b34400a}
-nav button{min-height:32px;padding:6px 13px;border-radius:6px;font-size:12px;font-weight:600;box-shadow:none;border:1px solid transparent;background:transparent;color:#42566b}
-nav button:hover{transform:none;box-shadow:none;background:#f2f5f7}nav button.active{background:#203b57;color:#fff;border-color:#b99a63;box-shadow:0 2px 5px #20364f20}
+nav button{min-height:29px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;box-shadow:none;border:1px solid transparent;background:transparent;color:#42566b}
+nav button:hover{transform:none;box-shadow:none;background:#f2f5f7}nav button.primary-tab{min-height:32px;padding:6px 14px;font-size:12px;font-weight:800;border-color:#b99a63;background:#f7f4ed;color:#203b57}
+nav button.active{background:#203b57;color:#fff;border-color:#b99a63;box-shadow:0 2px 5px #20364f20}
 main{width:min(100% - 28px,1050px);margin:14px auto 28px}
 .panel{padding:13px 15px;margin:0 0 12px;border:1px solid #e0e5e9;border-radius:8px;background:#fff;box-shadow:0 2px 8px #1c30470a}
 h2{font-family:'Noto Serif Hebrew','Heebo',serif;font-size:17px;line-height:1.4;color:#203b57;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #e9e4d9}
@@ -348,7 +352,26 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 .unified-choice-wrap{gap:5px}.unified-choice-wrap button{min-width:0;padding:7px 11px;border-radius:6px;font-size:12px;box-shadow:none}.unified-choice-wrap button.active{background:#edf2f5;border:1px solid #b99a63;color:#203b57;box-shadow:none}
 #loginBox{width:min(360px,calc(100% - 28px));margin:35px auto}#loginBox .panel{padding:20px}#loginBox h2{font-size:19px}#loginBox button{min-height:36px}
 .muted{font-size:12px;color:#74818d}
-@media(max-width:700px){header{padding:11px 13px;min-height:0;flex-direction:row;align-items:center}header h1{font-size:17px}header small{font-size:10px}#userArea{align-self:center;gap:5px}nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px}nav button{flex:0 0 auto;padding:6px 10px;font-size:11px}main{width:calc(100% - 18px);margin:10px auto 20px}.panel{padding:11px;border-radius:7px}h2{font-size:16px;margin-bottom:8px}.stat{padding:8px}.stat strong{font-size:19px}input,select,textarea{font-size:13px;min-height:33px}.row{gap:7px}}
+@media(max-width:700px){header{padding:11px 13px;min-height:0;flex-direction:row;align-items:center}header .brand-title{position:static;transform:none;flex:1;text-align:center;white-space:normal}header h1{font-size:17px}header small{display:none}#userArea{align-self:center;gap:5px}nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px}nav button{flex:0 0 auto;padding:6px 10px;font-size:11px}main{width:calc(100% - 18px);margin:10px auto 20px}.panel{padding:11px;border-radius:7px}h2{font-size:16px;margin-bottom:8px}.stat{padding:8px}.stat strong{font-size:19px}input,select,textarea{font-size:13px;min-height:33px}.row{gap:7px}}
+</style>
+
+
+<style id="absence-form-clarity-updates">
+/* Clear time entry, prominent unpaid option, and conditional extra-pay controls */
+#page-absence .no-payment-choice{display:inline-flex;align-items:center;gap:7px;background:#fff4f1;border:1px solid #d98b7e;border-right:3px solid #b8473b;border-radius:6px;padding:4px 9px;margin:8px 0;font-weight:700;width:auto}
+#page-absence .no-payment-choice label{color:#8d2f27;font-size:12px;line-height:1.3}
+#page-absence .no-payment-choice input{width:15px;height:15px;accent-color:#a83228;margin:0}
+#page-absence .general-absence-notes{margin:10px 0 12px}
+#page-absence .general-absence-notes textarea{min-height:54px}
+#page-absence .extra-pay-box{background:#f8f5ee;border:1px solid #e5dac8;border-radius:8px;padding:9px 11px;margin:10px 0}
+#page-absence .extra-pay-toggle{margin:0;align-items:center}
+#page-absence .extra-pay-toggle label{color:#263e57;font-weight:700;line-height:1.6}
+#page-absence .extra-pay-toggle input{width:19px;height:19px;accent-color:#294966}
+#page-absence #basePayForExtra{color:#1f6848;font-size:16px;white-space:nowrap}
+#page-absence #extraPayFields{border-top:1px solid #e5dac8;margin-top:12px;padding-top:12px}
+#page-absence #extraPayFields .field{margin-bottom:10px}
+#page-absence #extraPayFields textarea{min-height:55px}
+#page-absence .check label{cursor:pointer}
 </style>
 
 <style type="text/css" nonce="">.redacted {
@@ -359,12 +382,8 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <header>
 
-<div>
-
+<div class="brand-title">
 <h1>מוסדות סאטמאר – קרית יואל</h1>
-
-<small>סיסטעם פאר הנהלה און מנהלים</small>
-
 </div>
 
 <div id="userArea" class="hidden">
@@ -415,13 +434,13 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <nav>
 
-<button class="active" onclick="showPage('overview',this)">איבערבליק</button>
+<button class="active primary-tab" onclick="showPage('absence',this)">מלמד-ממלא מקום אינפארמאציע</button>
+
+<button onclick="showPage('overview',this)">איבערבליק</button>
 
 <button onclick="showPage('teachers',this)">מלמדים</button>
 
-<button onclick="showPage('absence',this)">חסר</button>
-
-<button onclick="showPage('history',this)">מלמדים'ס חסר־היסטאריע</button>
+<button onclick="showPage('history',this)">היסטאריע פון מלמד-ממלא מקום אינפארמאציע</button>
 
 <button onclick="showPage('expenses',this)">הוצאות / בקשות</button>
 
@@ -431,7 +450,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <main>
 
-<section id="page-overview" class="page">
+<section id="page-overview" class="page hidden">
 
 <div class="panel">
 
@@ -441,7 +460,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="stat">אלע מלמדים<strong id="teacherCount">—</strong></div>
 
-<div class="stat">חסר־רעקארדס<strong id="absenceCount">—</strong></div>
+<div class="stat">רעקארדס פון מלמד פעלט<strong id="absenceCount">—</strong></div>
 
 <div class="stat">אייער רשות<strong id="roleName">—</strong></div>
 
@@ -451,7 +470,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="panel">
 
-<h2>לעצטע חסר</h2>
+<h2>לעצטע מלמד פעלט</h2>
 
 <div id="recentAbsences" class="muted">לאדט...</div>
 
@@ -543,7 +562,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <h2>מלמד'ס באלאנס</h2>
 
-<p class="muted">דער באלאנס ווערט גערעכנט לויט די כיתה'ס שעות און באשטעטיגטע חסר.</p>
+<p class="muted">דער באלאנס ווערט גערעכנט לויט די כיתה'ס שעות און באשטעטיגטע מלמד פעלט.</p>
 
 <div id="balanceDetails">קלויב א מלמד פון דער ליסטע אויבן.</div>
 
@@ -553,11 +572,11 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 
 
-<section id="page-absence" class="page hidden">
+<section id="page-absence" class="page">
 
 <div class="panel">
 
-<h2>אריינגעבן חסר</h2>
+<h2>מלמד-ממלא מקום אינפארמאציע</h2>
 
 <div class="grid">
 
@@ -601,7 +620,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="field">
 
-<label>סארט חסר</label>
+<label>סארט מלמד פעלט</label>
 
 <div class="absence-types">
 
@@ -643,17 +662,17 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="field">
 
-<label>שעה</label>
+<label>וויפיל שעה?</label>
 
-<input id="teacherHours" type="number" min="0" step="1" placeholder="">
+<input id="teacherHours" type="number" min="0" step="1" placeholder="וויפיל שעה">
 
 </div>
 
 <div class="field">
 
-<label>מינוטן</label>
+<label>וויפיל מינוט?</label>
 
-<input id="teacherMinutes" type="number" min="0" max="59" step="1" placeholder="">
+<input id="teacherMinutes" type="number" min="0" max="59" step="1" placeholder="וויפיל מינוט">
 
 </div>
 
@@ -663,7 +682,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <input id="allDay" type="checkbox" onchange="setAllDay()">
 
-<label for="allDay">כל היום – רעכענען לויט די כיתה'ס שעות</label>
+<label for="allDay">כל היום</label>
 
 </div>
 
@@ -683,23 +702,23 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="field">
 
-<label>שעה</label>
+<label>וויפיל שעה?</label>
 
-<input id="subHours" type="number" min="0" step="1" placeholder="" oninput="calculatePay()">
+<input id="subHours" type="number" min="0" step="1" placeholder="וויפיל שעה" oninput="calculatePay()">
 
 </div>
 
 <div class="field">
 
-<label>מינוטן</label>
+<label>וויפיל מינוט?</label>
 
-<input id="subMinutes" type="number" min="0" max="59" step="1" placeholder="" oninput="calculatePay()">
-
-</div>
+<input id="subMinutes" type="number" min="0" max="59" step="1" placeholder="וויפיל מינוט" oninput="calculatePay()">
 
 </div>
 
-<div class="check">
+</div>
+
+<div class="check no-payment-choice">
 
 <input id="noPayment" type="checkbox" onchange="calculatePay()">
 
@@ -717,25 +736,32 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 
 
-<div class="field">
-
-<label>צוגעלייגטע באצאלונג (אויב ס'איז דא)</label>
-
-<p class="hint">מען מוז שרייבן א סיבה פאר צוגעלייגטע באצאלונג.</p>
-
-<input id="extraPay" type="number" min="0" step="0.01" value="0">
-
+<div class="field general-absence-notes">
+<label for="absenceNotes">הערות</label>
+<textarea id="absenceNotes" placeholder="הערות, אויב עס איז דא"></textarea>
 </div>
 
-<div class="field">
+<div class="extra-pay-box">
 
+<div class="check extra-pay-toggle">
+<input id="extraPayEnabled" type="checkbox" onchange="toggleExtraPay()">
+<label for="extraPayEnabled">ווילט איר געבן פאר די ממלא מקום מער ווי <strong id="basePayForExtra">$0.00</strong>?</label>
+</div>
+
+<div id="extraPayFields" class="hidden">
+<div class="field">
+<label>וויפיל צוגעבן?</label>
+<input id="extraPay" type="number" min="0.01" step="0.01" placeholder="סכום צוגעלייגטע באצאלונג">
+</div>
+<div class="field">
 <label>הערות</label>
-
-<textarea id="extraReason"></textarea>
-
+<p class="hint">מען מוז שרייבן א סיבה פארוואס מען גיט צוגעלייגטע באצאלונג.</p>
+<textarea id="extraReason" placeholder="שרייבט די סיבה"></textarea>
+</div>
+</div>
 </div>
 
-<button onclick="saveAbsence()">איינגעבן חסר</button>
+<button onclick="saveAbsence()">אריינגעבן די מלמד-ממלא מקום</button>
 
 <div id="absenceMessage"></div>
 
@@ -749,7 +775,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #20364f20}button.se
 
 <div class="panel">
 
-<h2>מלמדים'ס חסר־היסטאריע</h2>
+<h2>היסטאריע פון מלמד פעלט</h2>
 
 <div class="grid">
 
@@ -1518,6 +1544,7 @@ document.getElementById("roleName").textContent=roleLabel(profile.role);
 if(profile.role!=="admin")document.getElementById("addTeacherPanel").classList.add("hidden");
 
 await loadAll();
+showPage("absence",document.querySelector('nav button[onclick*="showPage(\'absence\'"]'));
 
 }
 
@@ -1729,7 +1756,7 @@ if(getAbsenceType()==="bus_rabbi"){
 
 const el=document.getElementById("balanceNotice");
 
-el.textContent="באס רבי חסר גייט נישט אראפ פון וויקאציע אדער אונס.";
+el.textContent="באס רבי מלמד פעלט גייט נישט אראפ פון וויקאציע אדער אונס.";
 
 el.classList.remove("hidden");
 
@@ -1822,7 +1849,18 @@ const mins=minutesFromInputs("subHours","subMinutes");
 const pay=document.getElementById("noPayment").checked?0:(mins/60)*25;
 
 document.getElementById("payDisplay").textContent=formatMoney(pay);
+const basePay=document.getElementById("basePayForExtra");
+if(basePay)basePay.textContent=formatMoney(pay);
 
+}
+
+function toggleExtraPay(){
+const enabled=document.getElementById("extraPayEnabled").checked;
+document.getElementById("extraPayFields").classList.toggle("hidden",!enabled);
+if(!enabled){
+document.getElementById("extraPay").value="";
+document.getElementById("extraReason").value="";
+}
 }
 
 async function saveAbsence(){
@@ -1841,9 +1879,11 @@ const subMins=minutesFromInputs("subHours","subMinutes");
 
 const subName=document.getElementById("substituteName").value.trim();
 
-const extra=Number(document.getElementById("extraPay").value||0);
+const extraEnabled=document.getElementById("extraPayEnabled").checked;
+const extra=extraEnabled?Number(document.getElementById("extraPay").value||0):0;
 
 const reason=document.getElementById("extraReason").value.trim();
+const absenceNotes=document.getElementById("absenceNotes").value.trim();
 
 const noPayment=document.getElementById("noPayment").checked;
 
@@ -1851,12 +1891,14 @@ const allDay=document.getElementById("allDay").checked;
 
 
 
-if(!dates.length||!gradeId||!teacherId||!type||!teacherMins||!subName){
+const teacherHoursValue=document.getElementById("teacherHours").value.trim();
+const teacherMinutesValue=document.getElementById("teacherMinutes").value.trim();
+const subHoursValue=document.getElementById("subHours").value.trim();
+const subMinutesValue=document.getElementById("subMinutes").value.trim();
 
-message("absenceMessage","מוזן אויסקלויבן דאטום, כיתה, מלמד, סארט חסר, געפעלטע צייט און ממלא מקום.","error");
-
+if(!dates.length||!gradeId||!teacherId||!type||!subName||(!allDay&&(!teacherHoursValue||!teacherMinutesValue))||!subHoursValue||!subMinutesValue||teacherMins<=0){
+message("absenceMessage","מען מוז אויספילן אלע נויטיגע פעלדער: דאטום, כיתה, מלמד, סארט, געפעלטע שעה און מינוט, און ממלא מקום'ס שעה און מינוט.","error");
 return;
-
 }
 
 if(allDay&&(document.getElementById("teacherHours").value===""||document.getElementById("teacherMinutes").value==="")){
@@ -1875,20 +1917,14 @@ return;
 
 }
 
-if(extra<0){
-
-message("absenceMessage","די צוגעלייגטע באצאלונג קען נישט זיין ווייניגער ווי נול.","error");
-
+if(extraEnabled&&(!Number.isFinite(extra)||extra<=0)){
+message("absenceMessage","מען מוז אריינשרייבן וויפיל צוגעבן.","error");
 return;
-
 }
 
-if(extra>0&&!reason){
-
-message("absenceMessage","מוזן שרייבן א סיבה אין הערות פאר די צוגעלייגטע באצאלונג.","error");
-
+if(extraEnabled&&!reason){
+message("absenceMessage","מען מוז שרייבן א סיבה אין הערות פאר די צוגעלייגטע באצאלונג.","error");
 return;
-
 }
 
 const teacherMinuteValue=Number(document.getElementById("teacherMinutes").value||0);
@@ -1952,6 +1988,7 @@ pay_amount:pay,
 extra_pay:extra,
 
 extra_pay_reason:reason||null,
+notes:absenceNotes||null,
 
 approval_status:extra>0?"pending":"not_required",
 
@@ -1995,7 +2032,7 @@ return;
 
 }
 
-message("absenceMessage","דער חסר איז אריינגעגעבן געווארן פאר אלע אויסגעקליבענע טעג.","success");
+message("absenceMessage","דער מלמד פעלט איז אריינגעגעבן געווארן פאר אלע אויסגעקליבענע טעג.","success");
 
 selectedAbsenceDates=[];
 
@@ -2019,9 +2056,11 @@ document.getElementById("subHours").value="";
 
 document.getElementById("subMinutes").value="";
 
-document.getElementById("extraPay").value=0;
-
+document.getElementById("extraPay").value="";
 document.getElementById("extraReason").value="";
+document.getElementById("absenceNotes").value="";
+document.getElementById("extraPayEnabled").checked=false;
+toggleExtraPay();
 
 document.getElementById("noPayment").checked=false;
 
@@ -2333,7 +2372,7 @@ document.getElementById("recentAbsences").innerHTML=absences.slice(0,8).map(a=>
 
 `<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
 
-).join("")||"עס זענען נאך נישטא קיין חסר־רעקארדס.";
+).join("")||"עס זענען נאך נישטא קיין רעקארדס פון מלמד פעלט.";
 
 }
 
@@ -2421,7 +2460,7 @@ await startApp();
 
 
 
-// Unified חסר / הוצאות selector: one horizontal row, matching the supplied reference image.
+// Unified מלמד פעלט / הוצאות selector: one horizontal row, matching the supplied reference image.
 
 (function setupUnifiedEntry(){
 
@@ -2515,7 +2554,9 @@ const button=e.target.closest('button[data-kind]');if(button)choose(button.datas
 
 });
 
-// Start with the absence form visible; no type is preselected.
+// Default selection on login: אונס. Users can switch to another type.
+
+choose('sick');
 
 expenseFormPanel.classList.add('hidden');
 
