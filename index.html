@@ -960,8 +960,6 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 
 <button class="active primary-tab" onclick="showPage('absence',this)">מלמד-ממלא מקום אינפארמאציע</button>
 
-<button onclick="showPage('overview',this)">איבערבליק</button>
-
 <button onclick="showPage('teachers',this)">מלמדים</button>
 
 <button onclick="showPage('history',this)">היסטאריע פון מלמד-ממלא מקום אינפארמאציע</button>
@@ -975,33 +973,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 
 <main>
 
-<section id="page-overview" class="page hidden">
 
-<div class="panel">
-
-<h2>איבערבליק</h2>
-
-<div class="grid">
-
-<div class="stat">אלע מלמדים<strong id="teacherCount">—</strong></div>
-
-<div class="stat">רעקארדס פון מלמד פעלט<strong id="absenceCount">—</strong></div>
-
-<div class="stat">אייער רשות<strong id="roleName">—</strong></div>
-
-</div>
-
-</div>
-
-<div class="panel">
-
-<h2>לעצטע מלמד פעלט</h2>
-
-<div id="recentAbsences" class="muted">לאדט...</div>
-
-</div>
-
-</section>
 
 
 
@@ -1568,10 +1540,6 @@ const SUPABASE_KEY="sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 
-
-// A recovery link creates a temporary authenticated session. Do not open the portal
-// behind the login screen while the user is choosing a new password.
-let passwordRecoveryActive = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery";
 
 let currentUser=null,currentProfile=null;
 
@@ -2179,20 +2147,10 @@ async function saveNewPassword(){
   message("loginMessage","דער פעסווארד איז געטוישט געווארן. יעצט קענסטו אריינלאגן מיט דיין נייעם פעסווארד.","notice");
 }
 
-function showPasswordRecoveryScreen(){
-  passwordRecoveryActive=true;
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("userArea").classList.add("hidden");
-  document.getElementById("passwordResetBox").classList.remove("hidden");
-}
-
-// If the URL already contains a recovery token, show the password form immediately.
-if(passwordRecoveryActive) showPasswordRecoveryScreen();
-
 db.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"){
-    showPasswordRecoveryScreen();
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("passwordResetBox").classList.remove("hidden");
   }
 });
 
@@ -2205,7 +2163,6 @@ location.reload();
 }
 
 async function startApp(){
-  if(passwordRecoveryActive) return;
   const {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
   if(error){
     message("loginMessage","מ'האט נישט געקענט לייענען דעם באנוצער־פראפיל: "+error.message,"error");
@@ -3369,7 +3326,7 @@ document.getElementById("absenceDate").value="קלויב איין אדער מע�
 
 const {data}=await db.auth.getSession();
 
-if(data?.session && !passwordRecoveryActive){
+if(data?.session){
 
 currentUser=data.session.user;
 
@@ -3407,9 +3364,7 @@ absencePage.dataset.unifiedReady='1';
 
 const selector=document.createElement('div');
 
-selector.innerHTML=`<div class="unified-choice-caption">סארט — קלויבט וואס מען וויל איינגעבן</div>
-
-<div class="unified-choice-wrap" id="unifiedEntryChoices">
+selector.innerHTML=`<div class="unified-choice-wrap" id="unifiedEntryChoices">
 
 <button type="button" data-kind="vacation">וויקאציע</button>
 
