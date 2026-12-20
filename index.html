@@ -926,10 +926,30 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 
 <button onclick="login()" style="width:100%">אריינלאגן</button>
 
+<div style="text-align:center;margin-top:13px">
+  <button type="button" class="secondary" onclick="sendPasswordReset()" style="background:transparent;border:0;color:#397b58;text-decoration:underline;box-shadow:none;padding:5px 8px;min-height:0">פארגעסן פעסווארד?</button>
+</div>
+
 <div id="loginMessage"></div>
 
 </div>
 
+</section>
+
+<section id="passwordResetBox" class="hidden" style="max-width:510px;margin:35px auto 70px">
+  <div class="panel">
+    <h2>שטעלן א נייעם פעסווארד</h2>
+    <div class="field">
+      <label for="newPassword">נייער פעסווארד</label>
+      <input id="newPassword" type="password" autocomplete="new-password" minlength="8">
+    </div>
+    <div class="field">
+      <label for="confirmNewPassword">נאכאמאל דעם פעסווארד</label>
+      <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8">
+    </div>
+    <button type="button" onclick="saveNewPassword()" style="width:100%">היטן נייעם פעסווארד</button>
+    <div id="passwordResetMessage"></div>
+  </div>
 </section>
 
 
@@ -2125,6 +2145,42 @@ currentUser=data.user;
 await startApp();
 
 }
+
+async function sendPasswordReset(){
+  const email=document.getElementById("email").value.trim();
+  if(!email){
+    message("loginMessage","שרייב אריין דיין אימעיל אדרעס אויבן, און דרוק נאכאמאל אויף „פארגעסן פעסווארד?“","error");
+    document.getElementById("email").focus();
+    return;
+  }
+  message("loginMessage","מ'שיקט א פעסווארד־צוריקשטעל אימעיל...");
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error){message("loginMessage","דער אימעיל האט זיך נישט געשיקט: "+error.message,"error");return;}
+  message("loginMessage","אויב דער אימעיל אדרעס איז רעגיסטרירט, וועט קומען א לינק צו שטעלן א נייעם פעסווארד. קוק אויך אין Spam.","notice");
+}
+
+async function saveNewPassword(){
+  const password=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmNewPassword").value;
+  if(password.length<8){message("passwordResetMessage","דער פעסווארד דארף האבן כאטש 8 צייכנס.","error");return;}
+  if(password!==confirm){message("passwordResetMessage","די צוויי פעסווארדס שטימען נישט.","error");return;}
+  message("passwordResetMessage","מ'זיכט צו טוישן דעם פעסווארד...");
+  const {error}=await db.auth.updateUser({password});
+  if(error){message("passwordResetMessage","דער פעסווארד האט זיך נישט געטוישט: "+error.message,"error");return;}
+  await db.auth.signOut();
+  document.getElementById("passwordResetBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("password").value="";
+  message("loginMessage","דער פעסווארד איז געטוישט געווארן. יעצט קענסטו אריינלאגן מיט דיין נייעם פעסווארד.","notice");
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("passwordResetBox").classList.remove("hidden");
+  }
+});
 
 async function logout(){
 
