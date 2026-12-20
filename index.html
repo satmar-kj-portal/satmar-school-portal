@@ -1569,6 +1569,10 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 
 
+// A recovery link creates a temporary authenticated session. Do not open the portal
+// behind the login screen while the user is choosing a new password.
+let passwordRecoveryActive = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery";
+
 let currentUser=null,currentProfile=null;
 
 let grades=[],teachers=[],balances=[],absences=[];
@@ -2175,10 +2179,20 @@ async function saveNewPassword(){
   message("loginMessage","דער פעסווארד איז געטוישט געווארן. יעצט קענסטו אריינלאגן מיט דיין נייעם פעסווארד.","notice");
 }
 
+function showPasswordRecoveryScreen(){
+  passwordRecoveryActive=true;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("userArea").classList.add("hidden");
+  document.getElementById("passwordResetBox").classList.remove("hidden");
+}
+
+// If the URL already contains a recovery token, show the password form immediately.
+if(passwordRecoveryActive) showPasswordRecoveryScreen();
+
 db.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"){
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("passwordResetBox").classList.remove("hidden");
+    showPasswordRecoveryScreen();
   }
 });
 
@@ -2191,6 +2205,7 @@ location.reload();
 }
 
 async function startApp(){
+  if(passwordRecoveryActive) return;
   const {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
   if(error){
     message("loginMessage","מ'האט נישט געקענט לייענען דעם באנוצער־פראפיל: "+error.message,"error");
@@ -3354,7 +3369,7 @@ document.getElementById("absenceDate").value="קלויב איין אדער מע�
 
 const {data}=await db.auth.getSession();
 
-if(data?.session){
+if(data?.session && !passwordRecoveryActive){
 
 currentUser=data.session.user;
 
