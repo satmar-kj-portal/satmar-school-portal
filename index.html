@@ -1170,9 +1170,9 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 const SUPABASE_URL="https://hdgeaolixwoajtfoekri.supabase.co";
 const SUPABASE_KEY="sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-async function sendRequestConfirmation(requestType, requestDate){
+async function sendRequestConfirmation(requestType, requestDate, requestTable, requestIds){
   const { data, error } = await db.functions.invoke("send-request-confirmation", {
-    body: { requestType, requestDate }
+    body: { requestType, requestDate, requestTable, requestIds }
   });
   if(error) throw error;
   if(data?.success !== true) throw new Error(data?.error || "Email confirmation failed");
@@ -2111,7 +2111,7 @@ message("absenceMessage","דער מלמד האט נישט גענוג איבער�
 return;
 }
 }
-const {error}=await db.from("absences").insert(payloads);
+const {data:savedAbsences,error}=await db.from("absences").insert(payloads).select("id");
 if(error){
 message("absenceMessage","עס איז נישט געלונגען: "+error.message,"error");
 return;
@@ -2119,10 +2119,10 @@ return;
 const absenceTypeLabel = ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "אפוועזנדקייט";
 let emailWarning="";
 try {
-  await sendRequestConfirmation(absenceTypeLabel, dates.map(d=>approvalDateLabel(d)).join(", "));
+  await sendRequestConfirmation(absenceTypeLabel, dates.map(d=>approvalDateLabel(d)).join(", "), "absences", (savedAbsences||[]).map(row=>row.id));
 } catch(emailError) {
   console.error("Request confirmation email failed:", emailError);
-  emailWarning=" די בקשה איז געראטעוועט געווארן, אבער דער באשטעטיגונג־אימעיל האט נישט געקענט ארויסגיין.";
+  emailWarning=" די בקשה איז געראטעוועט געווארן, אבער מען האט נישט געקענט באשטעטיגן אז אלע אימעילס זענען ארויסגעגאנגען.";
 }
 const totalTeacherMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.teacher_hours||0)*60),0);
 const totalSubMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.substitute_hours||0)*60),0);
@@ -2261,15 +2261,15 @@ async function saveExpense(){
     expense_description:description||null,
     friday_only:type==="prep_shabbat"
   };
-  const {error}=await db.from("expenses").insert(payload);
+  const {data:savedExpenses,error}=await db.from("expenses").insert(payload).select("id");
   if(error){message("expenseMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
   const expenseTypeLabel = ({bochen:"בוחן",prep_shabbat:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה",vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "הוצאה";
   try {
-    await sendRequestConfirmation(expenseTypeLabel, approvalDateLabel(date));
+    await sendRequestConfirmation(expenseTypeLabel, approvalDateLabel(date), "expenses", (savedExpenses||[]).map(row=>row.id));
     message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל.","success");
   } catch(emailError) {
     console.error("Request confirmation email failed:", emailError);
-    message("expenseMessage","די בקשה איז אריינגעגעבן געווארן, אבער דער באשטעטיגונג אימעיל האט נישט געקענט ארויסגיין.","error");
+    message("expenseMessage","די בקשה איז געראטעוועט געווארן, אבער מען האט נישט געקענט באשטעטיגן אז אלע אימעילס זענען ארויסגעגאנגען.","notice");
   }
   document.getElementById("expenseDate").dataset.iso="";
   document.getElementById("expenseDate").value="";
