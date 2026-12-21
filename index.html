@@ -796,7 +796,23 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
   color: red !important;
 }</style><style type="text/css" nonce="">.redacted {
   color: red !important;
-}</style><style type="text/css" nonce="">.redacted {
+}</style><style id="email-review-panel-style">
+#emailReviewPanel{border-color:#95b6a0!important;scroll-margin-top:14px}
+.email-review-heading,.email-review-title,.email-review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.email-review-heading h2{margin:0!important}
+.email-review-card{border:1px solid #d9e6db;border-radius:10px;padding:14px;margin:14px 0;background:#fff}
+.email-review-title{padding-bottom:10px;border-bottom:1px solid #d9e6db;margin-bottom:10px;font-size:16px;color:#315b3e}
+.email-review-state{font-size:13px;background:#edf4ee;color:#42654b;padding:5px 9px;border-radius:6px}
+.email-review-state[data-state="pending"]{background:#fff5df;color:#77540d}
+.email-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px;margin-bottom:14px}
+.email-review-field{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #e8eee9;padding:8px 0;min-width:0;text-align:right}
+.email-review-field strong{font-size:13px;color:#607466}
+.email-review-field span{white-space:pre-wrap;overflow-wrap:anywhere}
+.email-review-toolbar{margin-top:12px}
+#emailReviewMessage:not(:empty){margin:12px 0}
+@media(max-width:540px){.email-review-grid{grid-template-columns:1fr}.email-review-card button{width:100%}}
+</style>
+<style type="text/css" nonce="">.redacted {
   color: red !important;
 }</style></head>
 <body>
@@ -1121,6 +1137,14 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 </section>
 <section class="page hidden" id="page-approvals">
+  <div class="panel hidden" id="emailReviewPanel">
+    <div class="email-review-heading">
+      <h2>בקשה פונעם אימעיל</h2>
+      <button type="button" class="secondary" onclick="closeEmailReview()">צוריק צו אלע בקשות</button>
+    </div>
+    <div id="emailReviewMessage" role="status" aria-live="polite"></div>
+    <div id="emailReviewBody"></div>
+  </div>
   <div class="panel">
     <h2>ווארט אויף אפראוויל</h2>
     <div class="notice">דא זעט די הנהלה אלע איינגאבעס וואס ווארטן אויף באשטעטיגונג. נאכן באשטעטיגן אדער אפזאגן ווערן זיי אפדעיטעד אין דער היסטאריע.</div>
@@ -1620,6 +1644,174 @@ async function logout(){
 await db.auth.signOut();
 location.reload();
 }
+let emailReviewRefs=[];
+let emailReviewRows=[];
+let emailReviewBusy=false;
+function parseEmailReview(search){
+  const raw=new URLSearchParams(search).get("review");
+  if(raw===null)return null;
+  const parts=raw.split(",");
+  if(!parts.length||parts.length>31)return [];
+  const idPattern=/^(?:[0-9]{1,20}|[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12})$/;
+  const seen=new Set(),refs=[];
+  for(const part of parts){
+    const [table,id,...extra]=part.split(":");
+    if(extra.length||!["absences","expenses"].includes(table)||!idPattern.test(id||""))return [];
+    const key=table+":"+id;
+    if(!seen.has(key)){seen.add(key);refs.push({key,table,id});}
+  }
+  return refs;
+}
+function closeEmailReview(){
+  const panel=document.getElementById("emailReviewPanel");
+  panel?.classList.add("hidden");
+  emailReviewRefs=[];emailReviewRows=[];
+  const url=new URL(window.location.href);
+  url.searchParams.delete("review");
+  window.history.replaceState(null,"",url.href);
+}
+function emailReviewStatus(value){
+  return ({pending:"ווארט אויף אפראוויל",approved:"באשטעטיגט",rejected:"אפגעזאגט",not_required:"נישט נויטיג"})[value]||"—";
+}
+function emailReviewField(label,value){
+  return `<div class="email-review-field"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value??"—")}</span></div>`;
+}
+function emailReviewCard(record,names){
+  const r=record.row;
+  const isAbs=record.table==="absences";
+  const teacher=teachers.find(t=>String(t.id)===String(r.teacher_id))?.full_name||"—";
+  const date=isAbs?r.absence_date:r.expense_date;
+  const type=expenseTypeLabel(isAbs?r.absence_type:r.expense_type);
+  const fields=[
+    ["אריינגעגעבן דורך",names[String(r.created_by)]||"—"],
+    ["דאטום",approvalDateLabel(date)+" ("+date+")"],
+    ["כיתה",gradeName(r.grade_id)||"—"],
+    ["סארט בקשה",type],
+  ];
+  if(isAbs){
+    fields.push(
+      ["מלמד",teacher],
+      ["מלמד'ס געפעלטע צייט",formatMinutes(Math.round(Number(r.teacher_hours||0)*60))],
+      ["כל היום (מלמד)",r.all_day?"יא":"ניין"],
+      ["ממלא מקום",r.substitute_name||"—"],
+      ["ממלא מקום צייט",formatMinutes(Math.round(Number(r.substitute_hours||0)*60))],
+      ["געווענליכע באצאלונג",formatMoney(r.pay_amount)],
+      ["צוגעלייגטע באצאלונג",formatMoney(r.extra_pay)],
+      ["נישט באצאלן",r.no_payment?"יא":"ניין"],
+      ["סיבה פאר צוגעלייגטע באצאלונג",r.extra_pay_reason||"—"],
+      ["סך הכל באצאלונג",formatMoney(Number(r.pay_amount||0)+Number(r.extra_pay||0))]
+    );
+  }else{
+    fields.push(["פרטים / נאמען",r.expense_description||"—"]);
+    if(r.quantity!=null)fields.push(["כמות",String(r.quantity)]);
+    fields.push(["סכום",formatMoney(r.amount)]);
+  }
+  fields.push(["הערות",r.notes||"—"]);
+  return `<article class="email-review-card">
+    <div class="email-review-title"><strong>${escapeHtml(type)} · ${escapeHtml(approvalDateLabel(date))}</strong><span class="email-review-state" data-state="${escapeHtml(r.approval_status||"")}">${escapeHtml(emailReviewStatus(r.approval_status))}</span></div>
+    <div class="email-review-grid">${fields.map(x=>emailReviewField(x[0],x[1])).join("")}</div>
+    ${r.approval_status==="pending"?`<button type="button" data-email-review-approve="${escapeHtml(record.key)}">באשטעטיגן די בקשה</button>`:""}
+  </article>`;
+}
+async function loadEmailReviewRows(){
+  if(!isGlobalRole())return {records:[],missing:emailReviewRefs.length,errors:["נישטא קיין צוטריט."]};
+  const wanted=new Map(emailReviewRefs.map(r=>[r.key,r]));
+  const result=[];
+  const errors=[];
+  for(const table of ["absences","expenses"]){
+    const ids=emailReviewRefs.filter(r=>r.table===table).map(r=>r.id);
+    if(!ids.length)continue;
+    const {data,error}=await db.from(table).select("*").in("id",ids);
+    if(error){errors.push("מען האט נישט געקענט לאדן די בקשה.");continue;}
+    for(const row of data||[]){
+      const key=table+":"+row.id;
+      if(wanted.has(key))result.push({...wanted.get(key),row});
+    }
+  }
+  result.sort((a,b)=>String(a.row.absence_date||a.row.expense_date).localeCompare(String(b.row.absence_date||b.row.expense_date)));
+  return {records:result,missing:Math.max(0,emailReviewRefs.length-result.length),errors};
+}
+async function renderEmailReview(){
+  const panel=document.getElementById("emailReviewPanel");
+  const body=document.getElementById("emailReviewBody");
+  if(!panel||!body||!isGlobalRole()||!emailReviewRefs.length)return;
+  panel.classList.remove("hidden");
+  body.textContent="לאדט די בקשה...";
+  const result=await loadEmailReviewRows();
+  emailReviewRows=result.records;
+  if(!emailReviewRefs.length||!isGlobalRole())return;
+  const dates=emailReviewRows.map(x=>x.row.absence_date||x.row.expense_date).filter(Boolean);
+  await loadParshaForDates(dates);
+  const names=await getRequestSubmitterNames(emailReviewRows.map(x=>x.row));
+  const pending=emailReviewRows.filter(x=>x.row.approval_status==="pending");
+  const warning=result.missing||result.errors.length
+    ?'<div class="notice">טייל בקשות זענען נישט בנמצא אדער מען האט זיי נישט געקענט לאדן.</div>':"";
+  body.innerHTML=warning+
+    (pending.length>1?`<div class="email-review-toolbar"><button type="button" data-email-review-all>באשטעטיגן אלע ${pending.length} ווארטנדיגע בקשות</button></div>`:"")+
+    (emailReviewRows.length?emailReviewRows.map(r=>emailReviewCard(r,names)).join(""):"<div class='notice'>די בקשה איז נישט בנמצא.</div>");
+}
+async function approveEmailReview(keys){
+  // Opening the link only reads data; this function runs on an explicit button click.
+  if(!isGlobalRole()||emailReviewBusy)return;
+  const selected=emailReviewRows.filter(r=>keys.includes(r.key)&&r.row.approval_status==="pending");
+  if(!selected.length)return;
+  if(selected.length>1&&!confirm("באשטעטיגן "+selected.length+" ווארטנדיגע בקשות?"))return;
+  emailReviewBusy=true;
+  const body=document.getElementById("emailReviewBody");
+  const status=document.getElementById("emailReviewMessage");
+  body?.querySelectorAll("button").forEach(b=>b.disabled=true);
+  let successCount=0,errorCount=0;
+  try{
+    for(const table of ["absences","expenses"]){
+      const ids=selected.filter(r=>r.table===table).map(r=>r.id);
+      if(!ids.length)continue;
+      const update=table==="expenses"
+        ?{approval_status:"approved",approved_by:currentUser.id,approved_at:new Date().toISOString()}
+        :{approval_status:"approved"};
+      // Only rows still pending can change status; Supabase RLS must authorize the update.
+      const {data,error}=await db.from(table).update(update).in("id",ids)
+        .eq("approval_status","pending").select("id");
+      if(error){errorCount+=ids.length;console.error("Approval update failed",error);}
+      else{const updated=(data||[]).length;successCount+=updated;errorCount+=ids.length-updated;}
+    }
+    if(status){
+      status.textContent=successCount
+        ?successCount+" בקשה"+(successCount===1?" איז":"ס זענען")+" באשטעטיגט געווארן."
+        :"קיין בקשה איז נישט געביטן געווארן.";
+      if(errorCount)status.textContent+=" "+errorCount+" בקשה(ס) זענען נישט באשטעטיגט געווארן; זע דעם איצטיגן סטאטוס.";
+      status.className=errorCount?"notice":"success";
+    }
+    await Promise.all([loadAbsences(),loadHistory(),loadExpenses()]);
+    renderOverview();
+    await loadPendingApprovals();
+  }catch(error){
+    console.error("Approval failed",error);
+    if(status){status.className="error";status.textContent="מען האט נישט געקענט באשטעטיגן די גאנצע אויסוואל. קוק דעם איצטיגן סטאטוס.";}
+  }finally{
+    emailReviewBusy=false;
+    await renderEmailReview();
+  }
+}
+async function openEmailReview(refs){
+  if(!refs.length||!isGlobalRole())return;
+  emailReviewRefs=refs;
+  const status=document.getElementById("emailReviewMessage");
+  if(status)status.textContent="";
+  showPage("approvals",document.getElementById("approvalNavButton"));
+  const panel=document.getElementById("emailReviewPanel");
+  const body=document.getElementById("emailReviewBody");
+  if(!panel||!body)return;
+  panel.classList.remove("hidden");
+  body.onclick=event=>{
+    const all=event.target.closest("[data-email-review-all]");
+    if(all){void approveEmailReview(emailReviewRows.filter(r=>r.row.approval_status==="pending").map(r=>r.key));return;}
+    const button=event.target.closest("[data-email-review-approve]");
+    if(button)void approveEmailReview([button.dataset.emailReviewApprove]);
+  };
+  await renderEmailReview();
+  panel.scrollIntoView({block:"start",behavior:"auto"});
+}
+
 async function startApp(){
   const {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
   if(error){
@@ -1639,7 +1831,17 @@ async function startApp(){
   const approvalButton=document.getElementById("approvalNavButton");
   if(approvalButton&&["admin","management"].includes(profile.role))approvalButton.classList.remove("hidden");
   await loadAll();
-  showPage("absence",document.querySelector('nav button[onclick*="absence"]'));
+  const reviewRefs=parseEmailReview(window.location.search);
+  if(reviewRefs?.length&&isGlobalRole()){
+    await openEmailReview(reviewRefs);
+  }else{
+    showPage("absence",document.querySelector('nav button[onclick*="absence"]'));
+    if(reviewRefs!==null){
+      message("absenceMessage",!isGlobalRole()
+        ?"צו עפענען די בקשה דארף מען אריינלאגן אלס אדמין אדער הנהלה."
+        :"דער לינק צו דער בקשה איז נישט גילטיג.","notice");
+    }
+  }
 }
 function showPage(name,button){
   if(name==="user-invites"&&currentProfile?.role!=="admin")name="absence";
