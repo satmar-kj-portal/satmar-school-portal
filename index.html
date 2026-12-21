@@ -2173,7 +2173,8 @@ async function startApp(){
   document.getElementById("app").classList.remove("hidden");
   document.getElementById("userArea").classList.remove("hidden");
   document.getElementById("userName").textContent=profile.full_name||currentUser.email;
-  document.getElementById("roleName").textContent=roleLabel(profile.role);
+  const roleNameEl=document.getElementById("roleName");
+  if(roleNameEl)roleNameEl.textContent=roleLabel(profile.role);
   if(profile.role!=="admin")document.getElementById("addTeacherPanel").classList.add("hidden");
   const approvalButton=document.getElementById("approvalNavButton");
   if(approvalButton&&["admin","management"].includes(profile.role))approvalButton.classList.remove("hidden");
@@ -3110,17 +3111,16 @@ async function reviewExpense(id,status){
 
 
 function renderOverview(){
-
-document.getElementById("teacherCount").textContent=teachers.length;
-
-document.getElementById("absenceCount").textContent=absences.length;
-
-document.getElementById("recentAbsences").innerHTML=absences.slice(0,8).map(a=>
-
-`<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
-
-).join("")||"עס זענען נאך נישטא קיין רעקארדס פון מלמד פעלט.";
-
+  const teacherCountEl=document.getElementById("teacherCount");
+  const absenceCountEl=document.getElementById("absenceCount");
+  const recentAbsencesEl=document.getElementById("recentAbsences");
+  if(teacherCountEl)teacherCountEl.textContent=teachers.length;
+  if(absenceCountEl)absenceCountEl.textContent=absences.length;
+  if(recentAbsencesEl){
+    recentAbsencesEl.innerHTML=absences.slice(0,8).map(a=>
+      `<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
+    ).join("")||"עס זענען נאך נישטא קיין רעקארדס פון מלמד פעלט.";
+  }
 }
 
 async function reviewAbsence(id,status){
