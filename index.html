@@ -1589,6 +1589,15 @@ const SUPABASE_KEY="sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
 
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+async function sendRequestConfirmation(requestType, requestDate){
+  const { data, error } = await db.functions.invoke("send-request-confirmation", {
+    body: { requestType, requestDate }
+  });
+  if(error) throw error;
+  if(data?.success !== true) throw new Error(data?.error || "Email confirmation failed");
+  return true;
+}
+
 
 
 let currentUser=null,currentProfile=null;
@@ -2848,6 +2857,14 @@ return;
 
 }
 
+const absenceTypeLabel = ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "אפוועזנדקייט";
+try {
+  await sendRequestConfirmation(absenceTypeLabel, dates.map(d=>approvalDateLabel(d)).join(", "));
+} catch(emailError) {
+  console.error("Request confirmation email failed:", emailError);
+  message("absenceMessage","די בקשה איז אריינגעגעבן געווארן, אבער דער באשטעטיגונג אימעיל האט נישט געקענט ארויסגיין.","error");
+}
+
 const totalTeacherMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.teacher_hours||0)*60),0);
 const totalSubMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.substitute_hours||0)*60),0);
 const totalPayment=payloads.reduce((sum,p)=>sum+Number(p.pay_amount||0)+Number(p.extra_pay||0),0);
@@ -3074,7 +3091,14 @@ async function saveExpense(){
   };
   const {error}=await db.from("expenses").insert(payload);
   if(error){message("expenseMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
-  message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל.","success");
+  const expenseTypeLabel = ({bochen:"בוחן",prep_shabbat:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה",vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "הוצאה";
+  try {
+    await sendRequestConfirmation(expenseTypeLabel, approvalDateLabel(date));
+    message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל.","success");
+  } catch(emailError) {
+    console.error("Request confirmation email failed:", emailError);
+    message("expenseMessage","די בקשה איז אריינגעגעבן געווארן, אבער דער באשטעטיגונג אימעיל האט נישט געקענט ארויסגיין.","error");
+  }
   document.getElementById("expenseDate").dataset.iso="";
   document.getElementById("expenseDate").value="";
   document.getElementById("expenseDescription").value="";
