@@ -2329,7 +2329,7 @@ try {
 const totalTeacherMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.teacher_hours||0)*60),0);
 const totalSubMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.substitute_hours||0)*60),0);
 const totalPayment=payloads.reduce((sum,p)=>sum+Number(p.pay_amount||0)+Number(p.extra_pay||0),0);
-message("absenceMessage",`די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן פאר ${dates.length} ${dates.length===1?"טאג":"טעג"}. סך הכל מלמד: ${formatMinutes(totalTeacherMinutes)}; ממלא מקום: ${formatMinutes(totalSubMinutes)}; באצאלונג: ${formatMoney(totalPayment)}.${emailWarning}`,emailWarning?"notice":"success");
+message("absenceMessage",`די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן${emailWarning}`,emailWarning?"notice":"success");
 selectedAbsenceDates=[];
 updateAbsenceHoursSummary();
 document.getElementById("absenceDate").dataset.iso="";
