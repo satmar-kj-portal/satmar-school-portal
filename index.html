@@ -1366,7 +1366,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 
 <table>
 
-<thead><tr><th>דאטום</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>ממלא מקום צייט</th><th>באצאלונג</th><th>סטאטוס</th><th id="historyAdminActionsHead"></th></tr></thead>
+<thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>ממלא מקום צייט</th><th>באצאלונג</th><th>סטאטוס</th><th id="historyAdminActionsHead"></th></tr></thead>
 
 <tbody id="historyTable"><tr><td colspan="8">לאדט...</td></tr></tbody>
 
@@ -1508,15 +1508,16 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 
 </div>
 
+<div class="history-toolbar"><button type="button" class="secondary" onclick="downloadExpenseRequestsCsv()">דאונלאוד הוצאות / בקשות (Excel)</button></div>
 <div class="notice" id="expenseHistoryTotals">לאדט...</div>
 
 <div class="table-wrap">
 
 <table>
 
-<thead><tr><th>דאטום</th><th>כיתה</th><th>סארט</th><th>פרטים</th><th>סכום</th><th>סטאטוס</th><th>הערות</th><th id="expenseActionsHead">באשטעטיגונג</th></tr></thead>
+<thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>כיתה</th><th>סארט</th><th>פרטים</th><th>סכום</th><th>סטאטוס</th><th>הערות</th><th id="expenseActionsHead">באשטעטיגונג</th></tr></thead>
 
-<tbody id="expensesTable"><tr><td colspan="8">לאדט...</td></tr></tbody>
+<tbody id="expensesTable"><tr><td colspan="9">לאדט...</td></tr></tbody>
 
 </table>
 
@@ -3135,6 +3136,16 @@ async function deleteHistoryRequest(source,id){
   alert("די בקשה איז אויסגעמעקט געווארן.");
 }
 
+async function getRequestSubmitterNames(rows){
+  const ids=[...new Set((rows||[]).map(row=>row.created_by).filter(Boolean).map(String))];
+  const names={};
+  if(!ids.length)return names;
+  const {data,error}=await db.from("profiles").select("id,full_name").in("id",ids);
+  if(error){console.warn("Could not load request submitter names",error);return names;}
+  (data||[]).forEach(profile=>names[String(profile.id)]=profile.full_name||"—");
+  return names;
+}
+
 async function loadExpenses(){
   const tbody=document.getElementById("expensesTable");
   if(!tbody||!currentProfile)return null;
@@ -3149,7 +3160,7 @@ async function loadExpenses(){
   if(expenseResult.error)errors.push("הוצאות: "+expenseResult.error.message);
   if(absenceResult.error)errors.push("וויקאציע / אונס / באס רבי: "+absenceResult.error.message);
   if(expenseResult.error&&absenceResult.error){
-    tbody.innerHTML=`<tr><td colspan="8">${escapeHtml(errors.join(" | "))}</td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="9">${escapeHtml(errors.join(" | "))}</td></tr>`;
     if(totals)totals.textContent="די הוצאות / בקשות היסטאריע האט נישט געקענט געלאדנט ווערן.";
     console.error("loadExpenses history failed",expenseResult.error,absenceResult.error);
     return null;
@@ -3175,6 +3186,8 @@ async function loadExpenses(){
   if(status)rows=rows.filter(row=>row.approval_status===status);
   rows.sort((a,b)=>String(b._historyDate||"").localeCompare(String(a._historyDate||"")));
   await loadParshaForDates(rows.map(row=>row._historyDate).filter(Boolean));
+  const submitterNames=await getRequestSubmitterNames(rows);
+  window.expenseRequestExportRows=rows.map(row=>({...row,_submittedBy:submitterNames[String(row.created_by)]||"—"}));
   const totalAmount=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
   const warning=errors.length?" · ⚠ טיילווייזע ליסטע: "+errors.join(" | "):"";
   if(totals)totals.textContent=`${rows.length} איינגאבעס · סך הכל סכומים: ${formatMoney(totalAmount)}${warning}`;
@@ -3194,6 +3207,7 @@ async function loadExpenses(){
     const details=[row.expense_description,row.quantity?`כמות: ${row.quantity}`:""].filter(Boolean).join(" – ");
     return `<tr>
       <td>${escapeHtml(approvalDateLabel(row._historyDate))}</td>
+      <td>${escapeHtml(submitterNames[String(row.created_by)]||"—")}</td>
       <td>${escapeHtml(gradeLabel(grade))}</td>
       <td>${escapeHtml(expenseTypeLabel(row.expense_type))}</td>
       <td>${escapeHtml(details||"—")}</td>
@@ -3202,7 +3216,7 @@ async function loadExpenses(){
       <td>${escapeHtml(row.notes||row.approval_notes||"—")}</td>
       <td>${actions}</td>
     </tr>`;
-  }).join("")||'<tr><td colspan="8">נאך נישטא קיין הוצאות / בקשות. וויקאציע, אונס און באס רבי פון דער מלמד־ממלא מקום איינגאבע ווערן אויך געוויזן דא.</td></tr>';
+  }).join("")||'<tr><td colspan="9">נאך נישטא קיין הוצאות / בקשות. וויקאציע, אונס און באס רבי פון דער מלמד־ממלא מקום איינגאבע ווערן אויך געוויזן דא.</td></tr>';
   tbody.onclick=async event=>{
     const absenceButton=event.target.closest("[data-review-absence]");
     if(absenceButton){await reviewAbsence(absenceButton.dataset.reviewAbsence,absenceButton.dataset.status);return;}
@@ -3212,6 +3226,23 @@ async function loadExpenses(){
     if(deleteButton)await deleteHistoryRequest(deleteButton.dataset.deleteSource,deleteButton.dataset.deleteId);
   };
   return rows;
+}
+
+function downloadExpenseRequestsCsv(){
+  const rows=window.expenseRequestExportRows||[];
+  if(!rows.length){alert("עס זענען נישטא קיין הוצאות / בקשות צום דאונלאודן.");return;}
+  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","כיתה","סארט","פרטים","כמות","סכום","סטאטוס","הערות"];
+  const data=rows.map(row=>[
+    approvalDateLabel(row._historyDate),row._historyDate,row._submittedBy||"—",
+    gradeLabel(grades.find(g=>String(g.id)===String(row.grade_id))?.name||"—"),
+    expenseTypeLabel(row.expense_type),row.expense_description||"",row.quantity??"",
+    formatMoney(row.amount),expenseStatusLabel(row.approval_status),row.notes||row.approval_notes||""
+  ]);
+  const csv="\uFEFF"+[headers,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);const link=document.createElement("a");
+  link.href=url;link.download=`הוצאות-און-בקשות-${today()}.csv`;
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 async function reviewExpense(id,status){
@@ -3352,12 +3383,12 @@ function downloadHistoryCsv(){
     alert("עס זענען נישטא קיין היסטאריע־רעקארדס צום דאונלאודן.");
     return;
   }
-  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","באצאלונג","צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
+  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","באצאלונג","צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
   const rows=historyExportRows.map(a=>{
     const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
     const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type||"—";
     const status={approved:"באשטעטיגט",pending:"ווארט אויף אפראוויל",not_required:"נישט נויטיג",rejected:"אפגעזאגט"}[a.approval_status]||a.approval_status||"—";
-    return [approvalDateLabel(a.absence_date),a.absence_date,teacherName,gradeName(a.grade_id)||"—",type,
+    return [approvalDateLabel(a.absence_date),a.absence_date,a._submittedBy||"—",teacherName,gradeName(a.grade_id)||"—",type,
       formatMinutes(Math.round(Number(a.teacher_hours||0)*60)),a.substitute_name||"—",
       formatMinutes(Math.round(Number(a.substitute_hours||0)*60)),formatMoney(Number(a.pay_amount||0)+Number(a.extra_pay||0)),
       formatMoney(a.extra_pay||0),a.no_payment?"יא":"ניין",status,a.notes||"",a.extra_pay_reason||""];
@@ -3392,12 +3423,13 @@ async function loadHistory(){
   const body=document.getElementById("historyTable");
   const totals=document.getElementById("historyTotals");
   if(error){
-    if(body)body.innerHTML=`<tr><td colspan="9">${escapeHtml(error.message)}</td></tr>`;
+    if(body)body.innerHTML=`<tr><td colspan="10">${escapeHtml(error.message)}</td></tr>`;
     if(totals)totals.textContent="די היסטאריע האט נישט געקענט געלאדנט ווערן.";
     return;
   }
   const rows=data||[];
-  historyExportRows=rows;
+  const submitterNames=await getRequestSubmitterNames(rows);
+  historyExportRows=rows.map(row=>({...row,_submittedBy:submitterNames[String(row.created_by)]||"—"}));
   await loadParshaForDates(rows.map(a=>a.absence_date));
   const totalTeacherMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.teacher_hours||0)*60),0);
   const totalSubMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.substitute_hours||0)*60),0);
@@ -3415,6 +3447,7 @@ async function loadHistory(){
       const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
       return `<tr>
         <td>${escapeHtml(approvalDateLabel(a.absence_date))}</td>
+        <td>${escapeHtml(submitterNames[String(a.created_by)]||"—")}</td>
         <td>${escapeHtml(teacherName)}</td>
         <td>${escapeHtml(type)}</td>
         <td>${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</td>
@@ -3424,7 +3457,7 @@ async function loadHistory(){
         <td>${escapeHtml(status)}</td>
         <td>${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
       </tr>`;
-    }).join("")||'<tr><td colspan="9">נישטא קיין רעזולטאטן.</td></tr>';
+    }).join("")||'<tr><td colspan="10">נישטא קיין רעזולטאטן.</td></tr>';
     body.onclick=async event=>{
       const button=event.target.closest("[data-delete-source]");
       if(button)await deleteHistoryRequest(button.dataset.deleteSource,button.dataset.deleteId);
