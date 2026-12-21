@@ -1180,6 +1180,25 @@ async function sendRequestConfirmation(requestType, requestDate){
 }
 let currentUser=null,currentProfile=null;
 let grades=[],teachers=[],balances=[],absences=[];
+let assignedGradeIds=[];
+function isGlobalRole(){
+  return ["admin","management"].includes(currentProfile?.role);
+}
+function canAccessGrade(gradeId){
+  return isGlobalRole() || (gradeId != null && assignedGradeIds.some(id=>String(id)===String(gradeId)));
+}
+function scopeToIds(query,column,ids){
+  if(isGlobalRole())return query;
+  if(ids.length)return query.in(column,ids);
+  // A contradictory predicate returns no rows when no classes are assigned.
+  return query.is(column,null).not(column,"is",null);
+}
+function scopeToGrades(query,column="grade_id"){
+  return scopeToIds(query,column,assignedGradeIds);
+}
+function filterGradeRows(rows){
+  return (rows||[]).filter(row=>canAccessGrade(row.grade_id));
+}
 let historyExportRows=[];
 let currentSchoolYearStart="";
 let calendarTarget=null,calendarStart=null;
@@ -1188,7 +1207,7 @@ let calendarSelectedDates=[];
 let parshaBySaturday={};
 const gradeLabel=n=>n==="Nursery"?"נורסערי":n;
 const gradeName=id=>gradeLabel(grades.find(g=>g.id==id)?.name||"");
-const roleLabel=r=>({admin:"אדמיניסטראטאר",management:"הנהלה",manager:"מנהל",deputy_manager:"מנהל"}[r]||r||"");
+const roleLabel=r=>({admin:"אדמיניסטראטאר",management:"הנהלה",manager:"מנהל",deputy_manager:"סגן מנהל"}[r]||r||"");
 const weekdays=["זונטאג","מאנטאג","דינסטאג","מיטוואך","דאנערשטאג","פרייטאג","שבת"];
 function escapeHtml(v){
 return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1647,32 +1666,55 @@ async function loadAll(){
   await loadPendingApprovals();
 }
 async function loadGrades(){
-const {data,error}=await db.from("grades").select("*").order("id");
-if(error){console.error(error);return;}
-grades=data||[];
+assignedGradeIds=[];
+grades=[];
+if(!isGlobalRole() && ["manager","deputy_manager"].includes(currentProfile?.role)){
+  const {data,error}=await db.from("manager_grade_assignments").select("grade_id").eq("user_id",currentUser.id);
+  if(error){
+    console.error("Grade assignments:",error);
+    message("absenceMessage","מען האט נישט געקענט לייענען די צוגעטיילטע כיתות.","error");
+  }else{
+    assignedGradeIds=[...new Set((data||[]).map(row=>row.grade_id).filter(id=>id!=null))];
+  }
+}
+if(isGlobalRole() || assignedGradeIds.length){
+  const {data,error}=await scopeToGrades(db.from("grades").select("*"),"id").order("id");
+  if(error)console.error("Grades:",error);
+  else grades=(data||[]).filter(g=>canAccessGrade(g.id));
+}
+if(!isGlobalRole() && !grades.length){
+  message("absenceMessage","עס זענען נישטא קיין כיתות צו וועלכע דו האסט צוטריט. ווענד זיך צום אדמין.","error");
+}
 ["newTeacherGrade","absenceGrade","teacherGradeFilter"].forEach(id=>{
 const el=document.getElementById(id);
 if(!el)return;
-const first=id==="teacherGradeFilter"?'<option value="">אלע כיתות</option>':'<option value="">קלויב א כיתה</option>';
-el.innerHTML=first+grades.map(g=>`<option value="${g.id}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
+const first=id==="teacherGradeFilter"
+  ?`<option value="">${isGlobalRole()?"אלע כיתות":"אלע צוגעטיילטע כיתות"}</option>`
+  :'<option value="">קלויב א כיתה</option>';
+el.innerHTML=first+grades.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
+if(id==="absenceGrade"&&!isGlobalRole()&&grades.length===1)el.value=String(grades[0].id);
 });
 }
 async function loadTeachers(){
-const {data,error}=await db.from("teachers").select("*").order("full_name");
+teachers=[];
+const {data,error}=await scopeToGrades(db.from("teachers").select("*")).order("full_name");
 if(error){console.error(error);return;}
-teachers=data||[];
+teachers=filterGradeRows(data);
 }
 async function loadBalances(){
-  const {data,error}=await db.from("teacher_balances_minutes").select("*");
+  balances=[];
+  const teacherIds=teachers.map(t=>t.id);
+  const {data,error}=await scopeToIds(db.from("teacher_balances_minutes").select("*"),"teacher_id",teacherIds);
   if(error){console.error("Balance view:",error);return;}
-  balances=data||[];
+  const allowedTeachers=new Set(teacherIds.map(String));
+  balances=(data||[]).filter(b=>isGlobalRole()||allowedTeachers.has(String(b.teacher_id)));
   currentSchoolYearStart=await getSchoolYearStart(today());
   if(!currentSchoolYearStart){
     console.warn("Could not locate the current Parshas Bereishis school-year start; showing the database balance view as-is.");
     return;
   }
-  const {data:yearRows,error:yearError}=await db.from("absences")
-    .select("teacher_id,absence_date,absence_type,absence_minutes,teacher_hours,approval_status")
+  const {data:yearRows,error:yearError}=await scopeToGrades(db.from("absences")
+    .select("teacher_id,absence_date,absence_type,absence_minutes,teacher_hours,approval_status"))
     .gte("absence_date",currentSchoolYearStart)
     .lte("absence_date",today())
     .in("absence_type",["vacation","sick"])
@@ -1705,12 +1747,12 @@ async function loadBalances(){
   });
 }
 async function loadAbsences(){
-const {data,error}=await db.from("absences").select("*, teachers(full_name)").order("absence_date",{ascending:false}).limit(100);
+const {data,error}=await scopeToGrades(db.from("absences").select("*, teachers(full_name)")).order("absence_date",{ascending:false}).limit(100);
 if(error){
-const fallback=await db.from("absences").select("*").order("absence_date",{ascending:false}).limit(100);
-absences=fallback.data||[];
+const fallback=await scopeToGrades(db.from("absences").select("*")).order("absence_date",{ascending:false}).limit(100);
+absences=filterGradeRows(fallback.data);
 console.error(error);
-}else absences=data||[];
+}else absences=filterGradeRows(data);
 }
 function renderTeachers(){
   const search=(document.getElementById("teacherSearch")?.value||"").trim().toLocaleLowerCase();
@@ -1805,6 +1847,7 @@ el.classList.remove("hidden");
 }else showSelectedBalance();
 }
 async function getDayHours(gradeId,date){
+if(!canAccessGrade(gradeId))return null;
 const weekday=dateObj(date).getDay();
 const {data,error}=await db.from("grade_daily_hours").select("hours").eq("grade_id",gradeId).eq("weekday",weekday).maybeSingle();
 if(error||!data)return null;
@@ -1944,6 +1987,12 @@ async function saveAbsence(){
 const dates=[...selectedAbsenceDates].sort();
 const gradeId=Number(document.getElementById("absenceGrade").value);
 const teacherId=Number(document.getElementById("absenceTeacher").value);
+if(gradeId&&(!canAccessGrade(gradeId)||!grades.some(g=>String(g.id)===String(gradeId)))){
+  message("absenceMessage","דו האסט נישט קיין צוטריט צו דער כיתה.","error");return;
+}
+if(teacherId&&!teachers.some(t=>String(t.id)===String(teacherId)&&String(t.grade_id)===String(gradeId))){
+  message("absenceMessage","דער אויסגעקליבענער מלמד באלאנגט נישט צו דער כיתה.","error");return;
+}
 const type=getAbsenceType();
 const teacherMins=minutesFromInputs("teacherHours","teacherMinutes");
 const subMins=minutesFromInputs("subHours","subMinutes");
@@ -2068,16 +2117,17 @@ message("absenceMessage","עס איז נישט געלונגען: "+error.message
 return;
 }
 const absenceTypeLabel = ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "אפוועזנדקייט";
+let emailWarning="";
 try {
   await sendRequestConfirmation(absenceTypeLabel, dates.map(d=>approvalDateLabel(d)).join(", "));
 } catch(emailError) {
   console.error("Request confirmation email failed:", emailError);
-  message("absenceMessage","די בקשה איז אריינגעגעבן געווארן, אבער דער באשטעטיגונג אימעיל האט נישט געקענט ארויסגיין.","error");
+  emailWarning=" די בקשה איז געראטעוועט געווארן, אבער דער באשטעטיגונג־אימעיל האט נישט געקענט ארויסגיין.";
 }
 const totalTeacherMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.teacher_hours||0)*60),0);
 const totalSubMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.substitute_hours||0)*60),0);
 const totalPayment=payloads.reduce((sum,p)=>sum+Number(p.pay_amount||0)+Number(p.extra_pay||0),0);
-message("absenceMessage",`דער מלמד פעלט איז אריינגעגעבן געווארן פאר ${dates.length} ${dates.length===1?"טאג":"טעג"}. סך הכל מלמד: ${formatMinutes(totalTeacherMinutes)}; ממלא מקום: ${formatMinutes(totalSubMinutes)}; באצאלונג: ${formatMoney(totalPayment)}.`,"success");
+message("absenceMessage",`די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן פאר ${dates.length} ${dates.length===1?"טאג":"טעג"}. סך הכל מלמד: ${formatMinutes(totalTeacherMinutes)}; ממלא מקום: ${formatMinutes(totalSubMinutes)}; באצאלונג: ${formatMoney(totalPayment)}.${emailWarning}`,emailWarning?"notice":"success");
 selectedAbsenceDates=[];
 updateAbsenceHoursSummary();
 document.getElementById("absenceDate").dataset.iso="";
@@ -2124,15 +2174,11 @@ return ({pending:"ווארט אויף אפראוועל",approved:"באשטעטי
 async function loadExpenseGrades(){
 const el=document.getElementById("expenseGrade");
 if(!el)return;
-let available=grades;
-if(!["admin","management"].includes(currentProfile?.role)){
-const {data,error}=await db.from("manager_grade_assignments").select("grade_id").eq("user_id",currentUser.id);
-if(error){message("expenseMessage","מען האט נישט געקענט לייענען די צוגעטיילטע כיתות: "+error.message,"error");return;}
-const ids=(data||[]).map(x=>String(x.grade_id));
-available=grades.filter(g=>ids.includes(String(g.id)));
-}
+const previous=el.value;
+const available=grades.filter(g=>canAccessGrade(g.id));
 el.innerHTML='<option value="">קלויב א כיתה</option>'+available.map(g=>`<option value="${g.id}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
-if(available.length===1)el.value=String(available[0].id);
+if(available.some(g=>String(g.id)===previous))el.value=previous;
+else if(available.length===1)el.value=String(available[0].id);
 }
 function updateExpenseType(){
 const type=getExpenseType();
@@ -2179,6 +2225,9 @@ async function saveExpense(){
   const type=getExpenseType();
   const date=document.getElementById("expenseDate").dataset.iso||"";
   const gradeValue=document.getElementById("expenseGrade").value;
+  if((gradeValue && (!canAccessGrade(gradeValue)||!grades.some(g=>String(g.id)===String(gradeValue)))) || (!gradeValue&&!isGlobalRole())){
+    message("expenseMessage","קלויב אויס א כיתה צו וועלכע דו האסט צוטריט.","error");return;
+  }
   const quantity=type==="bochen"?Number(document.getElementById("expenseQuantity").value||0):null;
   const amount=type==="bochen"?quantity*30:(type==="prep_shabbat"?250:Number(document.getElementById("expenseAmount").value||0));
   const description=document.getElementById("expenseDescription").value.trim();
@@ -2295,8 +2344,8 @@ async function loadExpenses(){
   const status=document.getElementById("expenseStatusFilter")?.value||"";
   const totals=document.getElementById("expenseHistoryTotals");
   const [expenseResult,absenceResult]=await Promise.all([
-    db.from("expenses").select("*").order("expense_date",{ascending:false}).limit(500),
-    db.from("absences").select("*").in("absence_type",["vacation","sick","bus_rabbi"])
+    scopeToGrades(db.from("expenses").select("*")).order("expense_date",{ascending:false}).limit(500),
+    scopeToGrades(db.from("absences").select("*")).in("absence_type",["vacation","sick","bus_rabbi"])
       .order("absence_date",{ascending:false}).limit(500)
   ]);
   const errors=[];
@@ -2308,8 +2357,8 @@ async function loadExpenses(){
     console.error("loadExpenses history failed",expenseResult.error,absenceResult.error);
     return null;
   }
-  const expenseRows=(expenseResult.data||[]).map(row=>({...row,_historySource:"expense",_historyDate:row.expense_date}));
-  const absenceRows=(absenceResult.data||[]).map(row=>{
+  const expenseRows=filterGradeRows(expenseResult.data).map(row=>({...row,_historySource:"expense",_historyDate:row.expense_date}));
+  const absenceRows=filterGradeRows(absenceResult.data).map(row=>{
     const teacher=teachers.find(t=>String(t.id)===String(row.teacher_id))?.full_name||"—";
     const detail=[
       `מלמד: ${teacher}`,
@@ -2533,7 +2582,7 @@ async function loadHistory(){
   const from=document.getElementById("historyFrom")?.dataset.iso||"";
   const to=document.getElementById("historyTo")?.dataset.iso||"";
   const buildQuery=(withTeacher)=>{
-    let q=db.from("absences").select(withTeacher?"*, teachers(full_name)":"*")
+    let q=scopeToGrades(db.from("absences").select(withTeacher?"*, teachers(full_name)":"*"))
       .order("absence_date",{ascending:false}).limit(500);
     if(teacher)q=q.eq("teacher_id",teacher);
     if(from)q=q.gte("absence_date",from);
@@ -2553,7 +2602,7 @@ async function loadHistory(){
     if(totals)totals.textContent="די היסטאריע האט נישט געקענט געלאדנט ווערן.";
     return;
   }
-  const rows=data||[];
+  const rows=filterGradeRows(data);
   const submitterNames=await getRequestSubmitterNames(rows);
   historyExportRows=rows.map(row=>({...row,_submittedBy:submitterNames[String(row.created_by)]||"—"}));
   await loadParshaForDates(rows.map(a=>a.absence_date));
