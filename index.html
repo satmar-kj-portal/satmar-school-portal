@@ -1670,6 +1670,18 @@ function closeEmailReview(){
   url.searchParams.delete("review");
   window.history.replaceState(null,"",url.href);
 }
+// The ordinary substitute amount is not conditional on approval of extra pay.
+function approvedExtraPay(row){
+  return row.approval_status==="approved"?Math.max(0,Number(row.extra_pay)||0):0;
+}
+function payableAbsence(row){
+  return Math.max(0,Number(row.pay_amount)||0)+approvedExtraPay(row);
+}
+function absenceApprovalStatus(row){
+  if(row.approval_status==="rejected"&&Number(row.extra_pay||0)>0&&!row.no_payment)
+    return "צוגעלייגטע באצאלונג אפגעזאגט";
+  return emailReviewStatus(row.approval_status);
+}
 function emailReviewStatus(value){
   return ({pending:"ווארט אויף אפראוויל",approved:"באשטעטיגט",rejected:"אפגעזאגט",not_required:"נישט נויטיג"})[value]||"—";
 }
@@ -1696,10 +1708,10 @@ function emailReviewCard(record,names){
       ["ממלא מקום",r.substitute_name||"—"],
       ["ממלא מקום צייט",formatMinutes(Math.round(Number(r.substitute_hours||0)*60))],
       ["געווענליכע באצאלונג",formatMoney(r.pay_amount)],
-      ["צוגעלייגטע באצאלונג",formatMoney(r.extra_pay)],
+      ["געבעטן צוגעלייגטע באצאלונג",formatMoney(r.extra_pay)],
       ["נישט באצאלן",r.no_payment?"יא":"ניין"],
       ["סיבה פאר צוגעלייגטע באצאלונג",r.extra_pay_reason||"—"],
-      ["סך הכל באצאלונג",formatMoney(Number(r.pay_amount||0)+Number(r.extra_pay||0))]
+      ["סך הכל באצאלונג יעצט",formatMoney(payableAbsence(r))]
     );
   }else{
     fields.push(["פרטים / נאמען",r.expense_description||"—"]);
@@ -1708,9 +1720,9 @@ function emailReviewCard(record,names){
   }
   fields.push(["הערות",r.notes||"—"]);
   return `<article class="email-review-card">
-    <div class="email-review-title"><strong>${escapeHtml(type)} · ${escapeHtml(approvalDateLabel(date))}</strong><span class="email-review-state" data-state="${escapeHtml(r.approval_status||"")}">${escapeHtml(emailReviewStatus(r.approval_status))}</span></div>
+    <div class="email-review-title"><strong>${escapeHtml(type)} · ${escapeHtml(approvalDateLabel(date))}</strong><span class="email-review-state" data-state="${escapeHtml(r.approval_status||"")}">${escapeHtml(isAbs?absenceApprovalStatus(r):emailReviewStatus(r.approval_status))}</span></div>
     <div class="email-review-grid">${fields.map(x=>emailReviewField(x[0],x[1])).join("")}</div>
-    ${r.approval_status==="pending"?`<button type="button" data-email-review-approve="${escapeHtml(record.key)}">באשטעטיגן די בקשה</button>`:""}
+    ${r.approval_status==="pending"?`<button type="button" data-email-review-approve="${escapeHtml(record.key)}">באשטעטיגן</button> <button type="button" class="secondary" data-email-review-reject="${escapeHtml(record.key)}">אפזאגן</button>`:""}
   </article>`;
 }
 async function loadEmailReviewRows(){
@@ -1750,12 +1762,12 @@ async function renderEmailReview(){
     (pending.length>1?`<div class="email-review-toolbar"><button type="button" data-email-review-all>באשטעטיגן אלע ${pending.length} ווארטנדיגע בקשות</button></div>`:"")+
     (emailReviewRows.length?emailReviewRows.map(r=>emailReviewCard(r,names)).join(""):"<div class='notice'>די בקשה איז נישט בנמצא.</div>");
 }
-async function approveEmailReview(keys){
+async function approveEmailReview(keys,decision="approved"){
   // Opening the link only reads data; this function runs on an explicit button click.
-  if(!isGlobalRole()||emailReviewBusy)return;
+  if(!isGlobalRole()||emailReviewBusy||!["approved","rejected"].includes(decision))return;
   const selected=emailReviewRows.filter(r=>keys.includes(r.key)&&r.row.approval_status==="pending");
   if(!selected.length)return;
-  if(selected.length>1&&!confirm("באשטעטיגן "+selected.length+" ווארטנדיגע בקשות?"))return;
+  if((selected.length>1||decision==="rejected")&&!confirm((decision==="approved"?"באשטעטיגן ":"אפזאגן ")+selected.length+" ווארטנדיגע בקשות?"))return;
   emailReviewBusy=true;
   const body=document.getElementById("emailReviewBody");
   const status=document.getElementById("emailReviewMessage");
@@ -1766,8 +1778,8 @@ async function approveEmailReview(keys){
       const ids=selected.filter(r=>r.table===table).map(r=>r.id);
       if(!ids.length)continue;
       const update=table==="expenses"
-        ?{approval_status:"approved",approved_by:currentUser.id,approved_at:new Date().toISOString()}
-        :{approval_status:"approved"};
+        ?{approval_status:decision,approved_by:currentUser.id,approved_at:new Date().toISOString()}
+        :{approval_status:decision};
       // Only rows still pending can change status; Supabase RLS must authorize the update.
       const {data,error}=await db.from(table).update(update).in("id",ids)
         .eq("approval_status","pending").select("id");
@@ -1776,9 +1788,9 @@ async function approveEmailReview(keys){
     }
     if(status){
       status.textContent=successCount
-        ?successCount+" בקשה"+(successCount===1?" איז":"ס זענען")+" באשטעטיגט געווארן."
+        ?successCount+" בקשה"+(successCount===1?" איז":"ס זענען")+(decision==="approved"?" באשטעטיגט געווארן.":" אפגעזאגט געווארן.")
         :"קיין בקשה איז נישט געביטן געווארן.";
-      if(errorCount)status.textContent+=" "+errorCount+" בקשה(ס) זענען נישט באשטעטיגט געווארן; זע דעם איצטיגן סטאטוס.";
+      if(errorCount)status.textContent+=" "+errorCount+" בקשה(ס) זענען נישט געביטן געווארן; זע דעם איצטיגן סטאטוס.";
       status.className=errorCount?"notice":"success";
     }
     await Promise.all([loadAbsences(),loadHistory(),loadExpenses()]);
@@ -1805,6 +1817,8 @@ async function openEmailReview(refs){
   body.onclick=event=>{
     const all=event.target.closest("[data-email-review-all]");
     if(all){void approveEmailReview(emailReviewRows.filter(r=>r.row.approval_status==="pending").map(r=>r.key));return;}
+    const rejected=event.target.closest("[data-email-review-reject]");
+    if(rejected){void approveEmailReview([rejected.dataset.emailReviewReject],"rejected");return;}
     const button=event.target.closest("[data-email-review-approve]");
     if(button)void approveEmailReview([button.dataset.emailReviewApprove]);
   };
@@ -1916,7 +1930,7 @@ async function loadBalances(){
     return;
   }
   const {data:yearRows,error:yearError}=await scopeToGrades(db.from("absences")
-    .select("teacher_id,absence_date,absence_type,absence_minutes,teacher_hours,approval_status"))
+    .select("teacher_id,absence_date,absence_type,absence_minutes,teacher_hours,approval_status,extra_pay,no_payment"))
     .gte("absence_date",currentSchoolYearStart)
     .lte("absence_date",today())
     .in("absence_type",["vacation","sick"])
@@ -1927,7 +1941,7 @@ async function loadBalances(){
   }
   const usedByTeacher={};
   (yearRows||[]).forEach(row=>{
-    if(row.approval_status==="rejected")return;
+    if(row.approval_status==="rejected"&&!row.no_payment&&Number(row.extra_pay||0)<=0)return;
     const id=String(row.teacher_id);
     if(!usedByTeacher[id])usedByTeacher[id]={vacation:0,sick:0};
     const minutes=Math.round(Number(row.absence_minutes||0)||Number(row.teacher_hours||0)*60);
@@ -2601,7 +2615,7 @@ async function loadExpenses(){
       row.extra_pay_reason?"סיבה פאר צוגעלייגטע באצאלונג: "+row.extra_pay_reason:""
     ].filter(Boolean).join(" · ");
     return {...row,_historySource:"absence",_historyDate:row.absence_date,
-      expense_date:row.absence_date,expense_type:row.absence_type,amount:Number(row.pay_amount||0)+Number(row.extra_pay||0),
+      expense_date:row.absence_date,expense_type:row.absence_type,amount:payableAbsence(row),
       expense_description:detail,notes};
   });
   let rows=[...expenseRows,...absenceRows];
@@ -2634,7 +2648,7 @@ async function loadExpenses(){
       <td>${escapeHtml(expenseTypeLabel(row.expense_type))}</td>
       <td>${escapeHtml(details||"—")}</td>
       <td>${formatMoney(row.amount)}</td>
-      <td>${escapeHtml(expenseStatusLabel(row.approval_status))}</td>
+      <td>${escapeHtml(row._historySource==="absence"?absenceApprovalStatus(row):expenseStatusLabel(row.approval_status))}</td>
       <td>${escapeHtml(row.notes||row.approval_notes||"—")}</td>
       <td>${actions}</td>
     </tr>`;
@@ -2657,7 +2671,7 @@ function downloadExpenseRequestsCsv(){
     approvalDateLabel(row._historyDate),row._historyDate,row._submittedBy||"—",
     gradeLabel(grades.find(g=>String(g.id)===String(row.grade_id))?.name||"—"),
     expenseTypeLabel(row.expense_type),row.expense_description||"",row.quantity??"",
-    formatMoney(row.amount),expenseStatusLabel(row.approval_status),row.notes||row.approval_notes||""
+    formatMoney(row.amount),row._historySource==="absence"?absenceApprovalStatus(row):expenseStatusLabel(row.approval_status),row.notes||row.approval_notes||""
   ]);
   const csv="\uFEFF"+[headers,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
@@ -2789,14 +2803,14 @@ function downloadHistoryCsv(){
     alert("עס זענען נישטא קיין היסטאריע־רעקארדס צום דאונלאודן.");
     return;
   }
-  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","באצאלונג","צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
+  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","באצאלונג יעצט","געבעטן צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
   const rows=historyExportRows.map(a=>{
     const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
     const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type||"—";
-    const status={approved:"באשטעטיגט",pending:"ווארט אויף אפראוויל",not_required:"נישט נויטיג",rejected:"אפגעזאגט"}[a.approval_status]||a.approval_status||"—";
+    const status=absenceApprovalStatus(a);
     return [approvalDateLabel(a.absence_date),a.absence_date,a._submittedBy||"—",teacherName,gradeName(a.grade_id)||"—",type,
       formatMinutes(Math.round(Number(a.teacher_hours||0)*60)),a.substitute_name||"—",
-      formatMinutes(Math.round(Number(a.substitute_hours||0)*60)),formatMoney(Number(a.pay_amount||0)+Number(a.extra_pay||0)),
+      formatMinutes(Math.round(Number(a.substitute_hours||0)*60)),formatMoney(payableAbsence(a)),
       formatMoney(a.extra_pay||0),a.no_payment?"יא":"ניין",status,a.notes||"",a.extra_pay_reason||""];
   });
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
@@ -2838,7 +2852,7 @@ async function loadHistory(){
   await loadParshaForDates(rows.map(a=>a.absence_date));
   const totalTeacherMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.teacher_hours||0)*60),0);
   const totalSubMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.substitute_hours||0)*60),0);
-  const totalPay=rows.reduce((sum,a)=>sum+Number(a.pay_amount||0)+Number(a.extra_pay||0),0);
+  const totalPay=rows.reduce((sum,a)=>sum+payableAbsence(a),0);
   if(totals){
     totals.textContent=`${rows.length} רעקארדס · מלמד פעלט: ${formatMinutes(totalTeacherMinutes)} · ממלא מקום: ${formatMinutes(totalSubMinutes)} · סך הכל באצאלונג: ${formatMoney(totalPay)}`;
   }
@@ -2848,7 +2862,7 @@ async function loadHistory(){
     if(adminHead)adminHead.textContent=isAdmin?"אדמין":"";
     body.innerHTML=rows.map(a=>{
       const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type;
-      const status={approved:"באשטעטיגט",pending:"ווארט אויף אפראוויל",not_required:"נישט נויטיג",rejected:"אפגעזאגט"}[a.approval_status]||a.approval_status;
+      const status=absenceApprovalStatus(a);
       const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
       return `<tr>
         <td>${escapeHtml(approvalDateLabel(a.absence_date))}</td>
@@ -2858,7 +2872,7 @@ async function loadHistory(){
         <td>${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</td>
         <td>${escapeHtml(a.substitute_name||"—")}</td>
         <td>${formatMinutes(Math.round(Number(a.substitute_hours||0)*60))}</td>
-        <td>${formatMoney(Number(a.pay_amount||0)+Number(a.extra_pay||0))}</td>
+        <td>${formatMoney(payableAbsence(a))}</td>
         <td>${escapeHtml(status)}</td>
         <td>${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
       </tr>`;
