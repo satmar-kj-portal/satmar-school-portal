@@ -935,7 +935,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <select id="absenceGrade" onchange="filterAbsenceTeachers(); if(document.getElementById('allDay').checked)setAllDay(); if(document.getElementById('subAllDay').checked)setSubAllDay(); updateAbsenceHoursSummary();"></select>
 </div>
 <div class="field">
-<label>מלמד וואס האט געפעלט</label>
+<label id="absenceTeacherLabel">מלמד וואס האט געפעלט</label>
 <select id="absenceTeacher" onchange="showSelectedBalance()">
 <option value="">קלויב א מלמד</option>
 </select>
@@ -959,8 +959,8 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 </div>
 <div id="balanceNotice" class="notice hidden"></div>
-<h3>שעות וואס דער מלמד האט געפעלט</h3>
-<div class="row">
+<h3 class="hour-only">שעות וואס דער מלמד האט געפעלט</h3>
+<div class="row hour-only">
 <div class="field">
 <label>וויפיל שעה?</label>
 <input id="teacherHours" type="number" min="0" step="1" placeholder="וויפיל שעה" oninput="updateAbsenceHoursSummary()">
@@ -970,22 +970,35 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <input id="teacherMinutes" type="number" min="0" max="59" step="1" placeholder="וויפיל מינוט" oninput="updateAbsenceHoursSummary()">
 </div>
 </div>
-<div class="check">
+<div class="check hour-only">
 <input id="allDay" type="checkbox" onchange="setAllDay()">
 <label for="allDay">כל היום</label>
 </div>
-<div id="teacherAllDaySummary" class="all-day-summary hidden" aria-live="polite"></div>
+<div id="teacherAllDaySummary" class="all-day-summary hidden hour-only" aria-live="polite"></div>
 <h3>דער נאמען פון דעם ממלא מקום</h3>
 <div class="field">
 <input id="substituteName" placeholder="נאמען פון ממלא מקום">
 </div>
-<h3>שעות וואס דער ממלא מקום איז געווען</h3>
-<div class="check">
+<div id="busTripFields" class="hidden">
+<div class="grid">
+<div class="field">
+<label for="busTripCount">וויפיל טריפס פער טאג?</label>
+<input id="busTripCount" type="number" min="1" step="1" placeholder="צאל טריפס" oninput="calculateBusTripPay()">
+</div>
+<div class="field">
+<label for="busTripRate">וויפיל געלט פער טריפ ($)?</label>
+<input id="busTripRate" type="number" min="0.01" step="0.01" placeholder="0.00" oninput="calculateBusTripPay()">
+</div>
+</div>
+<div class="notice"><span id="busTripCalculation"></span><strong id="busTripTotal">$0.00</strong></div>
+</div>
+<h3 class="hour-only">שעות וואס דער ממלא מקום איז געווען</h3>
+<div class="check hour-only">
 <input id="subAllDay" type="checkbox" onchange="setSubAllDay()">
 <label for="subAllDay">כל היום</label>
 </div>
-<div id="subAllDaySummary" class="all-day-summary hidden" aria-live="polite"></div>
-<div class="row">
+<div id="subAllDaySummary" class="all-day-summary hidden hour-only" aria-live="polite"></div>
+<div class="row hour-only">
 <div class="field">
 <label>וויפיל שעה?</label>
 <input id="subHours" type="number" min="0" step="1" placeholder="וויפיל שעה" oninput="calculatePay();updateAbsenceHoursSummary()">
@@ -995,11 +1008,11 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <input id="subMinutes" type="number" min="0" max="59" step="1" placeholder="וויפיל מינוט" oninput="calculatePay();updateAbsenceHoursSummary()">
 </div>
 </div>
-<div class="check no-payment-choice">
+<div class="check no-payment-choice hour-only">
 <input id="noPayment" type="checkbox" onchange="calculatePay()">
 <label for="noPayment">נישט באצאלן</label>
 </div>
-<div class="notice">
+<div class="notice hour-only">
 באצאלונג פאר ממלא מקום: $25 א שעה.
 <strong id="payDisplay">$0.00</strong>
 </div>
@@ -1007,7 +1020,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <label for="absenceNotes">הערות</label>
 <textarea id="absenceNotes" placeholder="הערות, אויב עס איז דא"></textarea>
 </div>
-<div class="extra-pay-box">
+<div class="extra-pay-box hour-only">
 <div class="check extra-pay-toggle">
 <input id="extraPayEnabled" type="checkbox" onchange="toggleExtraPay()">
 <label for="extraPayEnabled">ווילט איר געבן פאר די ממלא מקום מער ווי <strong id="basePayForExtra">$0.00</strong>?</label>
@@ -1057,7 +1070,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <div class="notice history-totals" id="historyTotals">לאדט...</div>
 <div class="table-wrap">
 <table>
-<thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>ממלא מקום צייט</th><th>באצאלונג</th><th>סטאטוס</th><th id="historyAdminActionsHead"></th></tr></thead>
+<thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>ממלא מקום צייט / טריפס</th><th>באצאלונג</th><th>סטאטוס</th><th id="historyAdminActionsHead"></th></tr></thead>
 <tbody id="historyTable"><tr><td colspan="8">לאדט...</td></tr></tbody>
 </table>
 </div>
@@ -1095,7 +1108,6 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00" oninput="updateExpenseAmount()">
 </div>
 </div>
-<div class="notice hidden" id="expenseFixedNotice"></div>
 <div class="field" id="expenseDescriptionField">
 <label>פרטים</label>
 <input id="expenseDescription" placeholder="שרייב די פרטים">
@@ -1662,6 +1674,12 @@ function closeEmailReview(){
   window.history.replaceState(null,"",url.href);
 }
 // The ordinary substitute amount is not conditional on approval of extra pay.
+function isBusTripRow(row){
+  return row.absence_type==="bus_rabbi"&&row.bus_trip_count!=null&&row.bus_trip_rate!=null;
+}
+function busTripSummary(row){
+  return `${Number(row.bus_trip_count)} טריפס × ${formatMoney(row.bus_trip_rate)}`;
+}
 function approvedExtraPay(row){
   return row.approval_status==="approved"?Math.max(0,Number(row.extra_pay)||0):0;
 }
@@ -1691,7 +1709,10 @@ function emailReviewCard(record,names){
     ["כיתה",gradeName(r.grade_id)||"—"],
     ["סארט בקשה",type],
   ];
-  if(isAbs){
+  if(isAbs&&isBusTripRow(r)){
+    fields.push(["מלמד",teacher],["ממלא מקום",r.substitute_name||"—"],["טריפס",String(r.bus_trip_count)],
+      ["באצאלונג פער טריפ",formatMoney(r.bus_trip_rate)],["סך הכל באצאלונג",formatMoney(payableAbsence(r))]);
+  }else if(isAbs){
     fields.push(
       ["מלמד",teacher],
       ["מלמד'ס געפעלטע צייט",formatMinutes(Math.round(Number(r.teacher_hours||0)*60))],
@@ -1705,7 +1726,7 @@ function emailReviewCard(record,names){
       ["סך הכל באצאלונג יעצט",formatMoney(payableAbsence(r))]
     );
   }else{
-    fields.push(["פרטים / נאמען",r.expense_description||"—"]);
+    fields.push(["נאמען",r.expense_description||"—"]);
     if(r.quantity!=null)fields.push(["כמות",String(r.quantity)]);
     fields.push(["סכום",formatMoney(r.amount)]);
   }
@@ -2042,16 +2063,35 @@ showSelectedBalance();
 function showSelectedBalance(){
 const id=document.getElementById("absenceTeacher").value;
 const b=getBalance(id),el=document.getElementById("balanceNotice");
+if(getAbsenceType()==="bus_rabbi"){el.classList.add("hidden");el.textContent="";return;}
 if(!b){el.classList.add("hidden");return;}
 el.classList.remove("hidden");
 el.innerHTML=`וויקאציע געבליבן: <b>${formatMinutes(b.vacation_remaining_minutes)}</b> | אונס געבליבן: <b>${formatMinutes(b.sick_remaining_minutes)}</b>`;
 }
 function updateAbsenceType(){
-if(getAbsenceType()==="bus_rabbi"){
-const el=document.getElementById("balanceNotice");
-el.textContent="באס רבי מלמד פעלט גייט נישט אראפ פון וויקאציע אדער אונס.";
-el.classList.remove("hidden");
-}else showSelectedBalance();
+const isBus=getAbsenceType()==="bus_rabbi";
+document.getElementById("teacherHours").closest(".panel").classList.toggle("bus-trip-mode",isBus);
+document.getElementById("busTripFields").classList.toggle("hidden",!isBus);
+document.getElementById("absenceTeacherLabel").textContent=isBus?"מלמד":"מלמד וואס האט געפעלט";
+if(isBus){
+  // Cancel any in-flight all-day lookups and prevent hidden values affecting trip payments.
+  ["allDay","subAllDay"].forEach(id=>{
+    fullDayRequestTokens[id]++;
+    fullDayCalculatedTotals[id]=null;
+    document.getElementById(id).checked=false;
+    setAllDaySummary(id,"");
+  });
+  ["teacherHours","teacherMinutes","subHours","subMinutes"].forEach(id=>{
+    const el=document.getElementById(id);
+    el.value="";el.disabled=false;setInvalidField(id,false);
+  });
+  document.getElementById("noPayment").checked=false;
+  document.getElementById("extraPayEnabled").checked=false;
+  toggleExtraPay();
+}
+showSelectedBalance();
+updateAbsenceHoursSummary();
+calculatePay();
 }
 async function getDayHours(gradeId,date){
 if(!canAccessGrade(gradeId))return null;
@@ -2121,6 +2161,7 @@ async function applyFullDayHours(checkboxId,hoursId,minutesId,noticeText){
 }
 function updateAbsenceHoursSummary(){
   const box=document.getElementById("absenceHoursSummary");
+  if(getAbsenceType()==="bus_rabbi"){if(box){box.classList.add("hidden");box.textContent="";}calculateBusTripPay();return;}
   const dates=[...new Set(selectedAbsenceDates)].sort();
   if(box){
     if(!dates.length){box.classList.add("hidden");box.textContent="";}
@@ -2144,6 +2185,7 @@ function updateAbsenceHoursSummary(){
   updateSubstituteHoursWarning();
 }
 function updateSubstituteHoursWarning(){
+  if(getAbsenceType()==="bus_rabbi")return;
   const subHours=document.getElementById("subHours");
   if(!subHours)return;
   const row=subHours.closest(".row");
@@ -2152,7 +2194,7 @@ function updateSubstituteHoursWarning(){
   if(!warning){
     warning=document.createElement("div");
     warning.id="subHoursMismatchMessage";
-    warning.className="sub-hours-mismatch-message hidden";
+    warning.className="sub-hours-mismatch-message hidden hour-only";
     warning.setAttribute("role","alert");
     row.insertAdjacentElement("afterend",warning);
   }
@@ -2175,7 +2217,26 @@ async function setAllDay(){
 async function setSubAllDay(){
   return applyFullDayHours("subAllDay","subHours","subMinutes","די שעות ווערן צוזאמענגערעכנט פאר אלע טעג.");
 }
+function busTripInput(){
+  const count=Number(document.getElementById("busTripCount").value);
+  const rate=Number(document.getElementById("busTripRate").value);
+  const cents=Math.round(rate*100);
+  const dates=[...new Set(selectedAbsenceDates)].sort();
+  const validCount=Number.isInteger(count)&&count>0&&count<=2147483647;
+  const validRate=Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(cents)&&Math.abs(rate*100-cents)<0.000001&&cents<=999999999999;
+  const totalCents=count*cents*dates.length;
+  return {count,rate:cents/100,dates,totalTrips:count*dates.length,totalCents,validCount,validRate,
+    validTotal:Number.isSafeInteger(totalCents),valid:validCount&&validRate&&Number.isSafeInteger(totalCents)&&dates.length>0};
+}
+function calculateBusTripPay(){
+  const info=busTripInput();
+  document.getElementById("busTripCalculation").textContent=info.valid
+    ? `${info.totalTrips} טריפס × ${formatMoney(info.rate)} · סך הכל: `
+    : "סך הכל באצאלונג: ";
+  document.getElementById("busTripTotal").textContent=formatMoney(info.valid?info.totalCents/100:0);
+}
 function calculatePay(){
+if(getAbsenceType()==="bus_rabbi"){calculateBusTripPay();return;}
 const mins=minutesFromInputs("subHours","subMinutes");
 const pay=document.getElementById("noPayment").checked?0:(mins/60)*25;
 document.getElementById("payDisplay").textContent=formatMoney(pay);
@@ -2212,6 +2273,43 @@ async function withPortalSubmissionLock(action,messageId,submitButton){
 async function saveAbsence(){
   return withPortalSubmissionLock(saveAbsenceImpl,"absenceMessage",document.querySelector(".absence-submit-btn"));
 }
+async function saveBusTrips(gradeId,teacherId){
+  const info=busTripInput();
+  const subName=document.getElementById("substituteName").value.trim();
+  const notes=document.getElementById("absenceNotes").value.trim();
+  const ids=["absenceDate","absenceGrade","absenceTeacher","substituteName","busTripCount","busTripRate"];
+  ids.forEach(id=>setInvalidField(id,false));
+  const missing=[["absenceDate",!info.dates.length],["absenceGrade",!gradeId],["absenceTeacher",!teacherId],
+    ["substituteName",!subName],["busTripCount",!info.validCount||!info.validTotal],["busTripRate",!info.validRate]];
+  missing.forEach(([id,bad])=>{if(bad)setInvalidField(id,true);});
+  if(missing.some(([,bad])=>bad)||!info.valid){
+    message("absenceMessage","די רויטע פעלדער דארפן אויסגעפילט ווערן. טריפס מוזן זיין גאנצע נומערן.","error");return;
+  }
+  const payloads=info.dates.map(date=>({
+    grade_id:gradeId,teacher_id:teacherId,absence_date:date,absence_type:"bus_rabbi",
+    substitute_name:subName,bus_trip_count:info.count,bus_trip_rate:info.rate,
+    teacher_hours:0,substitute_hours:0,all_day:false,no_payment:false,
+    pay_amount:Math.round(info.rate*100)*info.count/100,extra_pay:0,extra_pay_reason:null,
+    notes:notes||null,approval_status:"not_required",created_by:currentUser.id,days_used:0,absence_minutes:0
+  }));
+  const {data,error}=await db.from("absences").insert(payloads).select("id,approval_status,pay_amount");
+  if(error){message("absenceMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
+  const confirmed=data?.length===payloads.length&&data.every(row=>row.approval_status==="not_required");
+  message("absenceMessage",confirmed?"די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן":"די איינגאבע איז געראטעוועט געווארן. קוק דעם סטאטוס אין די היסטאריע.",confirmed?"success":"notice");
+  selectedAbsenceDates=[];
+  calendarSelectedDates=[];
+  document.getElementById("absenceDate").dataset.iso="";
+  document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
+  ["substituteName","absenceNotes","busTripCount","busTripRate"].forEach(id=>document.getElementById(id).value="");
+  calculateBusTripPay();
+  await loadBalances();
+  await loadAbsences();
+  await loadExpenses();
+  renderOverview();
+  await loadPendingApprovals();
+  renderTeachers();
+  showSelectedBalance();
+}
 async function saveAbsenceImpl(){
 const dates=[...selectedAbsenceDates].sort();
 const gradeId=Number(document.getElementById("absenceGrade").value);
@@ -2223,6 +2321,7 @@ if(teacherId&&!teachers.some(t=>String(t.id)===String(teacherId)&&String(t.grade
   message("absenceMessage","דער אויסגעקליבענער מלמד באלאנגט נישט צו דער כיתה.","error");return;
 }
 const type=getAbsenceType();
+if(type==="bus_rabbi"){await saveBusTrips(gradeId,teacherId);return;}
 const teacherMins=minutesFromInputs("teacherHours","teacherMinutes");
 const subMins=minutesFromInputs("subHours","subMinutes");
 const subName=document.getElementById("substituteName").value.trim();
@@ -2418,21 +2517,19 @@ const expenseReveal=document.getElementById("expenseReveal");
 if(expenseReveal)expenseReveal.classList.toggle("is-open",!!type);
 const quantityField=document.getElementById("expenseQuantityField");
 const amountInput=document.getElementById("expenseAmount");
-const fixed=document.getElementById("expenseFixedNotice");
 const description=document.getElementById("expenseDescriptionField");
 const grade=document.getElementById("expenseGradeField");
 const isBochen=type==="bochen";
 quantityField.classList.toggle("hidden",!isBochen);
 grade.classList.remove("hidden");
-description.classList.toggle("hidden",!isBochen);
-fixed.classList.toggle("hidden",!isBochen);
+description.classList.remove("hidden");
 amountInput.disabled=isBochen;
 const descriptionInput=document.getElementById("expenseDescription");
 const descriptionLabel=document.querySelector('#expenseDescriptionField label');
-if(descriptionLabel)descriptionLabel.textContent="נאמען פונעם בוחן";
+if(descriptionLabel)descriptionLabel.textContent=isBochen?"נאמען פונעם בוחן":"נאמען פון דעם וואס מען דארף באצאלן";
 if(descriptionInput){
-  descriptionInput.placeholder="שרייב דעם נאמען פונעם בוחן";
-  if(!isBochen)descriptionInput.value="";
+  descriptionInput.placeholder=isBochen?"שרייב דעם נאמען פונעם בוחן":"שרייב דעם נאמען";
+  if(descriptionInput.dataset.entryType!==type){descriptionInput.value="";descriptionInput.dataset.entryType=type;}
 }
 const notesLabel=document.getElementById("expenseNotesLabel");
 const notesInput=document.getElementById("expenseNotes");
@@ -2442,7 +2539,6 @@ if(isBochen){
   document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים";
   document.getElementById("expenseQuantity").value=1;
   amountInput.value="30.00";
-  fixed.textContent="בוחן: $30 פאר יעדע כיתה / בוחן. נישט נויטיג קיין אפראוויל.";
 }else{
   amountInput.value="";
 }
@@ -2467,7 +2563,7 @@ async function saveExpenseImpl(){
   }
   const quantity=type==="bochen"?Number(document.getElementById("expenseQuantity").value||0):1;
   const amount=type==="bochen"?quantity*30:Number(document.getElementById("expenseAmount").value||0);
-  const description=type==="bochen"?document.getElementById("expenseDescription").value.trim():"";
+  const description=document.getElementById("expenseDescription").value.trim();
   const notes=document.getElementById("expenseNotes").value.trim();
   ["expenseDate","expenseGrade","expenseQuantity","expenseAmount","expenseDescription","expenseNotes"].forEach(id=>setInvalidField(id,false));
   document.getElementById("unifiedEntryChoices")?.classList.remove("field-invalid-wrap");
@@ -2479,12 +2575,12 @@ async function saveExpenseImpl(){
   if(!gradeValue&&!["admin","management"].includes(currentProfile.role))setInvalidField("expenseGrade",true);
   if(type==="bochen"&&(!Number.isInteger(quantity)||quantity<1))setInvalidField("expenseQuantity",true);
   if(type==="other"&&(!Number.isFinite(amount)||amount<=0))setInvalidField("expenseAmount",true);
-  if(type==="bochen"&&!description)setInvalidField("expenseDescription",true);
+  if(!description)setInvalidField("expenseDescription",true);
   if(type==="other"&&!notes)setInvalidField("expenseNotes",true);
   if(!type||!date||(!gradeValue&&!["admin","management"].includes(currentProfile.role))||
      (type==="bochen"&&(!Number.isInteger(quantity)||quantity<1))||
      (!Number.isFinite(amount)||amount<=0)||
-     (type==="bochen"&&!description)||(type==="other"&&!notes)){
+     !description||(type==="other"&&!notes)){
     message("expenseMessage","די רויטע פעלדער דארפן אויסגעפילט ווערן.","error");return;
   }
   const fixedRate=type==="bochen";
@@ -2604,8 +2700,9 @@ async function loadExpenses(){
     const detail=[
       `מלמד: ${teacher}`,
       `ממלא מקום: ${row.substitute_name||"—"}`,
-      `געפעלטע צייט: ${formatMinutes(Math.round(Number(row.teacher_hours||0)*60))}`,
-      `ממלא מקום צייט: ${formatMinutes(Math.round(Number(row.substitute_hours||0)*60))}`
+      ...(isBusTripRow(row)?[busTripSummary(row)]:[
+        `געפעלטע צייט: ${formatMinutes(Math.round(Number(row.teacher_hours||0)*60))}`,
+        `ממלא מקום צייט: ${formatMinutes(Math.round(Number(row.substitute_hours||0)*60))}`])
     ].join(" · ");
     const notes=[
       row.no_payment&&row.notes?"סיבה פאר נישט באצאלן: "+row.notes:row.notes,
@@ -2695,7 +2792,7 @@ function renderOverview(){
   if(absenceCountEl)absenceCountEl.textContent=absences.length;
   if(recentAbsencesEl){
     recentAbsencesEl.innerHTML=absences.slice(0,8).map(a=>
-      `<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
+      `<div class="notice">${escapeHtml(a.absence_date)} – ${escapeHtml(a.teachers?.full_name||"מלמד")} – ${isBusTripRow(a)?escapeHtml(busTripSummary(a)):formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</div>`
     ).join("")||"עס זענען נאך נישטא קיין רעקארדס פון מלמד פעלט.";
   }
 }
@@ -2761,7 +2858,7 @@ async function loadPendingApprovals(){
       <td>${escapeHtml(gradeName(a.grades,a.grade_id))}</td>
       <td>${escapeHtml(teacher)}</td>
       <td>${escapeHtml(a.substitute_name||"—")}</td>
-      <td>${formatMinutes(Math.round(Number(a.substitute_hours||0)*60))} · ${formatMoney(amount)}</td>
+      <td>${isBusTripRow(a)?escapeHtml(busTripSummary(a)):formatMinutes(Math.round(Number(a.substitute_hours||0)*60))} · ${formatMoney(amount)}</td>
       <td class="approval-reason">${reasonLines.join("")}</td>
       <td><div class="approval-actions"><button type="button" data-review-absence="${escapeHtml(a.id)}" data-status="approved">באשטעטיגן</button> <button type="button" class="secondary" data-review-absence="${escapeHtml(a.id)}" data-status="rejected">אפזאגן</button></div></td>
     </tr>`;
@@ -2800,14 +2897,15 @@ function downloadHistoryCsv(){
     alert("עס זענען נישטא קיין היסטאריע־רעקארדס צום דאונלאודן.");
     return;
   }
-  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","באצאלונג יעצט","געבעטן צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
+  const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","מלמד","כיתה","סארט","מלמד געפעלטע צייט","ממלא מקום","ממלא מקום צייט","צאל טריפס","באצאלונג פער טריפ","באצאלונג יעצט","געבעטן צוגעלייגטע באצאלונג","נישט באצאלן","סטאטוס","הערות","סיבה פאר צוגעלייגטע באצאלונג"];
   const rows=historyExportRows.map(a=>{
     const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
     const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type||"—";
     const status=absenceApprovalStatus(a);
     return [approvalDateLabel(a.absence_date),a.absence_date,a._submittedBy||"—",teacherName,gradeName(a.grade_id)||"—",type,
-      formatMinutes(Math.round(Number(a.teacher_hours||0)*60)),a.substitute_name||"—",
-      formatMinutes(Math.round(Number(a.substitute_hours||0)*60)),formatMoney(payableAbsence(a)),
+      isBusTripRow(a)?"":formatMinutes(Math.round(Number(a.teacher_hours||0)*60)),a.substitute_name||"—",
+      isBusTripRow(a)?"":formatMinutes(Math.round(Number(a.substitute_hours||0)*60)),
+      isBusTripRow(a)?a.bus_trip_count:"",isBusTripRow(a)?formatMoney(a.bus_trip_rate):"",formatMoney(payableAbsence(a)),
       formatMoney(a.extra_pay||0),a.no_payment?"יא":"ניין",status,a.notes||"",a.extra_pay_reason||""];
   });
   const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
@@ -2850,8 +2948,9 @@ async function loadHistory(){
   const totalTeacherMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.teacher_hours||0)*60),0);
   const totalSubMinutes=rows.reduce((sum,a)=>sum+Math.round(Number(a.substitute_hours||0)*60),0);
   const totalPay=rows.reduce((sum,a)=>sum+payableAbsence(a),0);
+  const totalTrips=rows.reduce((sum,a)=>sum+(isBusTripRow(a)?Number(a.bus_trip_count):0),0);
   if(totals){
-    totals.textContent=`${rows.length} רעקארדס · מלמד פעלט: ${formatMinutes(totalTeacherMinutes)} · ממלא מקום: ${formatMinutes(totalSubMinutes)} · סך הכל באצאלונג: ${formatMoney(totalPay)}`;
+    totals.textContent=`${rows.length} רעקארדס · מלמד פעלט: ${formatMinutes(totalTeacherMinutes)} · ממלא מקום: ${formatMinutes(totalSubMinutes)} · ${totalTrips?totalTrips+" טריפס · ":""}סך הכל באצאלונג: ${formatMoney(totalPay)}`;
   }
   if(body){
     const isAdmin=currentProfile?.role==="admin";
@@ -2866,9 +2965,9 @@ async function loadHistory(){
         <td>${escapeHtml(submitterNames[String(a.created_by)]||"—")}</td>
         <td>${escapeHtml(teacherName)}</td>
         <td>${escapeHtml(type)}</td>
-        <td>${formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</td>
+        <td>${isBusTripRow(a)?"—":formatMinutes(Math.round(Number(a.teacher_hours||0)*60))}</td>
         <td>${escapeHtml(a.substitute_name||"—")}</td>
-        <td>${formatMinutes(Math.round(Number(a.substitute_hours||0)*60))}</td>
+        <td>${isBusTripRow(a)?escapeHtml(busTripSummary(a)):formatMinutes(Math.round(Number(a.substitute_hours||0)*60))}</td>
         <td>${formatMoney(payableAbsence(a))}</td>
         <td>${escapeHtml(status)}</td>
         <td>${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
@@ -3606,6 +3705,11 @@ async function sendUserInvitation(){
   #unifiedEntryChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
   #unifiedEntryChoices button:last-child{grid-column:1/-1}
 }
+</style>
+<style id="v44-bus-trip-mode">
+#page-absence .bus-trip-mode .hour-only{display:none!important}
+#page-absence #busTripFields.hidden{display:none!important}
+#busTripFields .notice{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </body>
 </html>
