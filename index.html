@@ -867,7 +867,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <button onclick="showPage('history',this)">היסטאריע פון מלמד-ממלא מקום אינפארמאציע</button>
 <button id="approvalNavButton" class="hidden" onclick="showPage('approvals',this)">ווארט אויף אפראוויל <span id="approvalCountBadge">0</span></button>
 <button id="userInvitesNavButton" class="hidden" onclick="showPage('user-invites',this)">איינלאדונגען</button>
-<button onclick="showPage('expenses',this)">הוצאות / בקשות</button>
+<button onclick="showPage('expenses',this)">הוצאות / בקשות – היסטאריע</button>
 </nav>
 <main>
 <section id="page-teachers" class="page hidden">
@@ -2351,7 +2351,10 @@ try {
 const totalTeacherMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.teacher_hours||0)*60),0);
 const totalSubMinutes=payloads.reduce((sum,p)=>sum+Math.round(Number(p.substitute_hours||0)*60),0);
 const totalPayment=payloads.reduce((sum,p)=>sum+Number(p.pay_amount||0)+Number(p.extra_pay||0),0);
-message("absenceMessage",`די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן${emailWarning}`,emailWarning?"notice":"success");
+const submissionSuccessText=payloads.some(p=>p.approval_status==="pending")
+  ?"די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל."
+  :"די מלמד-ממלא מקום אינפארמאציע איז אריינגעגעבן געווארן";
+message("absenceMessage",submissionSuccessText+emailWarning,emailWarning?"notice":"success");
 selectedAbsenceDates=[];
 updateAbsenceHoursSummary();
 document.getElementById("absenceDate").dataset.iso="";
@@ -2907,13 +2910,12 @@ const init=()=>{
  </div>`;
  absencePage.insertBefore(selector,absencePanel);
  absencePage.insertBefore(expenseFormPanel,absencePanel.nextSibling);
- if(expenseHistoryPanel)absencePage.appendChild(expenseHistoryPanel);
- expensePage.style.display='none';
+ // Keep expense history in its own navigation page, separate from entry forms.
  const oldAbsenceTypeField=document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field');
  const oldExpenseTypeField=expenseFormPanel.querySelector('input[name="expenseType"]')?.closest('.field');
  if(oldAbsenceTypeField)oldAbsenceTypeField.style.setProperty('display','none','important');
  if(oldExpenseTypeField)oldExpenseTypeField.style.setProperty('display','none','important');
- document.querySelectorAll('nav button').forEach(b=>{if((b.getAttribute('onclick')||'').includes("showPage('expenses'"))b.remove();});
+ // Keep the expense history navigation button available.
  const mainChoices=selector.querySelector('#unifiedEntryChoices');
  const subChoices=selector.querySelector('#unifiedExpenseSubChoices');
  function setMainActive(kind){mainChoices.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));}
