@@ -1069,12 +1069,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <div class="field">
 <label>סארט הוצאה / בקשה</label>
 <div class="absence-types">
-<label class="type-option"><input type="radio" name="expenseType" value="vacation" onchange="updateExpenseType()"><br>וויקאציע</label>
-<label class="type-option"><input type="radio" name="expenseType" value="sick" onchange="updateExpenseType()"><br>אונס</label>
-<label class="type-option"><input type="radio" name="expenseType" value="bus_rabbi" onchange="updateExpenseType()"><br>באס רבי</label>
 <label class="type-option"><input type="radio" name="expenseType" value="bochen" onchange="updateExpenseType()"><br>בוחן</label>
-<label class="type-option"><input type="radio" name="expenseType" value="prep_shabbat" onchange="updateExpenseType()"><br>הכנה לשבת</label>
-<label class="type-option"><input type="radio" name="expenseType" value="driver" onchange="updateExpenseType()"><br>דרייווער</label>
 <label class="type-option"><input type="radio" name="expenseType" value="other" onchange="updateExpenseType()"><br>אנדערע הוצאה</label>
 </div>
 </div>
@@ -1106,7 +1101,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <input id="expenseDescription" placeholder="שרייב די פרטים">
 </div>
 <div class="field">
-<label>הערות</label>
+<label id="expenseNotesLabel">הערות</label>
 <textarea id="expenseNotes" placeholder="נאך הערות, אויב ס'איז דא"></textarea>
 </div>
 <button id="expenseSubmitButton" type="button" onclick="saveExpense()">איינגעבן בקשה</button>
@@ -1122,6 +1117,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <option value="">אלע סטאטוסן</option>
 <option value="pending">ווארט אויף אפראוועל</option>
 <option value="approved">באשטעטיגט</option>
+<option value="not_required">נישט נויטיג</option>
 <option value="rejected">אפגעזאגט</option>
 </select>
 </div>
@@ -1474,8 +1470,7 @@ async function renderCalendar(){
     const inMonth=!historyMode||d.getMonth()===calendarStart.getMonth();
     const selected=calendarSelectedDates.includes(s);
     const parsha=parshaForDay(s);
-    const isPrepFriday=calendarTarget==="expenseDate"&&getExpenseType()==="prep_shabbat";
-    const disabled=(isPrepFriday&&d.getDay()!==5)||!inMonth;
+    const disabled=!inMonth;
     const cls=["calendar-day",selected?"selected":"",s===today()?"today":"",!inMonth?"outside-month":""].join(" ");
     html+=`<button type="button" class="${cls}" data-calendar-date="${s}" ${disabled?"disabled":""}>
       <span class="hebrew">${escapeHtml(hebrewDayLetter(s)+" "+hebrewDate(s).replace(/^\S+\s*/,""))}</span>
@@ -1540,10 +1535,6 @@ function clearSelectedDate(id,event){
   if(popup)popup.classList.add("hidden");
 }
 function toggleCalendarDate(s){
-  if(calendarTarget==="expenseDate"&&getExpenseType()==="prep_shabbat"&&dateObj(s).getDay()!==5){
-    alert("הכנה לשבת קען מען אויסקלויבן נאר פרייטאג.");
-    return;
-  }
   const input=document.getElementById(calendarTarget);
   if(calendarTarget==="absenceDate"){
     if(calendarSelectedDates.includes(s)){
@@ -2407,10 +2398,10 @@ function getExpenseType(){
 return document.querySelector('input[name="expenseType"]:checked')?.value||"";
 }
 function expenseTypeLabel(t){
-return ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי",bochen:"בוחן",prep_shabbat:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה"})[t]||t||"—";
+return ({vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי",bochen:"בוחן",prep_shabbat:"הכנה לשבת",shabbos_prep:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה"})[t]||t||"—";
 }
 function expenseStatusLabel(s){
-return ({pending:"ווארט אויף אפראוועל",approved:"באשטעטיגט",rejected:"אפגעזאגט"})[s]||s||"—";
+return ({pending:"ווארט אויף אפראוועל",approved:"באשטעטיגט",rejected:"אפגעזאגט",not_required:"נישט נויטיג"})[s]||s||"—";
 }
 async function loadExpenseGrades(){
 const el=document.getElementById("expenseGrade");
@@ -2425,34 +2416,36 @@ function updateExpenseType(){
 const type=getExpenseType();
 const expenseReveal=document.getElementById("expenseReveal");
 if(expenseReveal)expenseReveal.classList.toggle("is-open",!!type);
-if(calendarTarget==="expenseDate"&&!document.getElementById("calendar-expenseDate").classList.contains("hidden"))renderCalendar();
 const quantityField=document.getElementById("expenseQuantityField");
 const amountInput=document.getElementById("expenseAmount");
 const fixed=document.getElementById("expenseFixedNotice");
 const description=document.getElementById("expenseDescriptionField");
 const grade=document.getElementById("expenseGradeField");
-quantityField.classList.toggle("hidden",type!=="bochen");
+const isBochen=type==="bochen";
+quantityField.classList.toggle("hidden",!isBochen);
 grade.classList.remove("hidden");
-description.classList.toggle("hidden",type!=="bochen"&&type!=="driver");
-fixed.classList.add("hidden");
-amountInput.disabled=false;
-if(type==="bochen"){
-document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים";
-document.getElementById("expenseQuantity").value=1;
-amountInput.value="30.00";amountInput.disabled=true;
-fixed.textContent="בוחן: $30 פאר יעדע כיתה / בוחן.";
-fixed.classList.remove("hidden");
-}else if(type==="prep_shabbat"){
-amountInput.value="250.00";amountInput.disabled=true;
-fixed.textContent="הכנה לשבת: $250. נאר פרייטאג קען מען אויסקלויבן.";
-fixed.classList.remove("hidden");
-}else{
-if(type!=="")amountInput.value="";
-}
-const descriptionLabel=document.querySelector('#expenseDescriptionField label');
-if(descriptionLabel)descriptionLabel.textContent=type==="bochen"?"נאמען פונעם בוחן":"נאמען פונעם דרייווער";
+description.classList.toggle("hidden",!isBochen);
+fixed.classList.toggle("hidden",!isBochen);
+amountInput.disabled=isBochen;
 const descriptionInput=document.getElementById("expenseDescription");
-if(descriptionInput)descriptionInput.placeholder=type==="bochen"?"שרייב דעם נאמען פונעם בוחן":type==="driver"?"שרייב דעם נאמען פונעם דרייווער":"שרייב וואספארא הוצאה";
+const descriptionLabel=document.querySelector('#expenseDescriptionField label');
+if(descriptionLabel)descriptionLabel.textContent="נאמען פונעם בוחן";
+if(descriptionInput){
+  descriptionInput.placeholder="שרייב דעם נאמען פונעם בוחן";
+  if(!isBochen)descriptionInput.value="";
+}
+const notesLabel=document.getElementById("expenseNotesLabel");
+const notesInput=document.getElementById("expenseNotes");
+if(notesLabel)notesLabel.textContent=isBochen?"הערות":"פרטי ההוצאה";
+if(notesInput)notesInput.placeholder=isBochen?"נאך הערות, אויב ס'איז דא":"שרייב פאר וואס די הוצאה איז";
+if(isBochen){
+  document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים";
+  document.getElementById("expenseQuantity").value=1;
+  amountInput.value="30.00";
+  fixed.textContent="בוחן: $30 פאר יעדע כיתה / בוחן. נישט נויטיג קיין אפראוויל.";
+}else{
+  amountInput.value="";
+}
 updateExpenseAmount();
 }
 function updateExpenseAmount(){
@@ -2473,26 +2466,28 @@ async function saveExpenseImpl(){
     message("expenseMessage","קלויב אויס א כיתה צו וועלכע דו האסט צוטריט.","error");return;
   }
   const quantity=type==="bochen"?Number(document.getElementById("expenseQuantity").value||0):1;
-  const amount=type==="bochen"?quantity*30:(type==="prep_shabbat"?250:Number(document.getElementById("expenseAmount").value||0));
-  const description=document.getElementById("expenseDescription").value.trim();
+  const amount=type==="bochen"?quantity*30:Number(document.getElementById("expenseAmount").value||0);
+  const description=type==="bochen"?document.getElementById("expenseDescription").value.trim():"";
   const notes=document.getElementById("expenseNotes").value.trim();
   ["expenseDate","expenseGrade","expenseQuantity","expenseAmount","expenseDescription","expenseNotes"].forEach(id=>setInvalidField(id,false));
   document.getElementById("unifiedEntryChoices")?.classList.remove("field-invalid-wrap");
-  document.getElementById("unifiedExpenseSubChoices")?.classList.remove("field-invalid-wrap");
-  if(!type){document.getElementById("unifiedExpenseSubChoices")?.classList.add("field-invalid-wrap");}
+  if(!["bochen","other"].includes(type)){
+    document.getElementById("unifiedEntryChoices")?.classList.add("field-invalid-wrap");
+    message("expenseMessage","קלויב אויס בוחן אדער אנדערע הוצאה.","error");return;
+  }
   if(!date)setInvalidField("expenseDate",true);
   if(!gradeValue&&!["admin","management"].includes(currentProfile.role))setInvalidField("expenseGrade",true);
   if(type==="bochen"&&(!Number.isInteger(quantity)||quantity<1))setInvalidField("expenseQuantity",true);
-  if((type==="driver"||type==="other")&&(!Number.isFinite(amount)||amount<=0))setInvalidField("expenseAmount",true);
-  if((type==="bochen"||type==="driver")&&!description)setInvalidField("expenseDescription",true);
+  if(type==="other"&&(!Number.isFinite(amount)||amount<=0))setInvalidField("expenseAmount",true);
+  if(type==="bochen"&&!description)setInvalidField("expenseDescription",true);
   if(type==="other"&&!notes)setInvalidField("expenseNotes",true);
   if(!type||!date||(!gradeValue&&!["admin","management"].includes(currentProfile.role))||
      (type==="bochen"&&(!Number.isInteger(quantity)||quantity<1))||
      (!Number.isFinite(amount)||amount<=0)||
-     ((type==="bochen"||type==="driver")&&!description)||(type==="other"&&!notes)){
+     (type==="bochen"&&!description)||(type==="other"&&!notes)){
     message("expenseMessage","די רויטע פעלדער דארפן אויסגעפילט ווערן.","error");return;
   }
-  if(type==="prep_shabbat"&&dateObj(date).getDay()!==5){message("expenseMessage","הכנה לשבת קען מען איינגעבן נאר פאר פרייטאג.","error");return;}
+  const fixedRate=type==="bochen";
   const payload={
     grade_id:gradeValue?Number(gradeValue):null,
     expense_date:date,
@@ -2500,20 +2495,26 @@ async function saveExpenseImpl(){
     amount,
     quantity,
     notes:notes||null,
-    approval_status:"pending",
+    approval_status:fixedRate?"not_required":"pending",
     created_by:currentUser.id,
     expense_description:description||null,
-    friday_only:type==="prep_shabbat"
+    friday_only:false
   };
-  const {data:savedExpenses,error}=await db.from("expenses").insert(payload).select("id");
+  const {data:savedExpenses,error}=await db.from("expenses").insert(payload).select("id,approval_status,expense_type");
   if(error){message("expenseMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
-  const expenseTypeLabel = ({bochen:"בוחן",prep_shabbat:"הכנה לשבת",driver:"דרייווער",other:"אנדערע הוצאה",vacation:"וויקאציע",sick:"אונס",bus_rabbi:"באס רבי"})[type] || "הוצאה";
-  try {
-    await sendRequestConfirmation(expenseTypeLabel, approvalDateLabel(date), "expenses", (savedExpenses||[]).map(row=>row.id));
-    message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל.","success");
-  } catch(emailError) {
-    console.error("Request confirmation email failed:", emailError);
-    message("expenseMessage","די בקשה איז געראטעוועט געווארן, אבער מען האט נישט געקענט באשטעטיגן אז אלע אימעילס זענען ארויסגעגאנגען.","notice");
+  const saved = savedExpenses?.[0];
+  if(saved?.approval_status==="pending"){
+    try {
+      await sendRequestConfirmation(expenseTypeLabel(payload.expense_type), approvalDateLabel(date), "expenses", [saved.id]);
+      message("expenseMessage","די בקשה איז אריינגעגעבן געווארן און ווארט אויף אפראוויל.","success");
+    } catch(emailError) {
+      console.error("Request confirmation email failed:", emailError);
+      message("expenseMessage","די בקשה איז געראטעוועט געווארן, אבער מען האט נישט געקענט באשטעטיגן אז אלע אימעילס זענען ארויסגעגאנגען.","notice");
+    }
+  }else if(saved?.approval_status==="not_required"||saved?.approval_status==="approved"){
+    message("expenseMessage","די הוצאה איז אריינגעגעבן געווארן.","success");
+  }else{
+    message("expenseMessage","די הוצאה איז געראטעוועט געווארן. ביטע טשעק דעם סטאטוס אין די היסטאריע.","notice");
   }
   document.getElementById("expenseDate").dataset.iso="";
   document.getElementById("expenseDate").value="";
@@ -2527,14 +2528,10 @@ async function saveExpenseImpl(){
   if(statusFilter)statusFilter.value="";
   const refreshedExpenseRows=await loadExpenses();
   await loadPendingApprovals();
-  const visibleAfterSave=Array.isArray(refreshedExpenseRows)&&refreshedExpenseRows.some(e=>
-    String(e.created_by||"")===String(currentUser.id)&&
-    String(e.expense_date||"")===String(date)&&
-    String(e.expense_type||"")===String(type)&&
-    Math.abs(Number(e.amount||0)-Number(amount||0))<0.01
-  );
+  const visibleAfterSave=Array.isArray(refreshedExpenseRows)&&saved?.id!=null&&
+    refreshedExpenseRows.some(e=>e._historySource==="expense"&&String(e.id)===String(saved.id));
   if(!visibleAfterSave){
-    message("expenseMessage","די בקשה איז אריינגעגעבן געווארן, אבער זי איז נישט צוריקגעקומען אין דער היסטאריע. דאס קען זיין א Supabase RLS / צוטריט־פאליסי פראבלעם; די בקשה קען שוין ווארטן אויף אפראוויל. מיר דארפן קאָנטראָלירן די expenses SELECT policy.","error");
+    message("expenseMessage","די הוצאה איז אריינגעגעבן געווארן, אבער זי איז נישט צוריקגעקומען אין דער היסטאריע. ביטע גיב עס נישט אריין נאכאמאל ביז מען האט דאס נאכגעקוקט.","notice");
   }
 }
 function setInvalidField(id,invalid=true){
@@ -2897,7 +2894,7 @@ currentUser=data.session.user;
 await startApp();
 }
 })();
-// Unified מלמד פעלט / הוצאות selector: four main choices, with expense sub-choices.
+// Five direct entry options: three absence types, Bochen and Other Expense.
 (function setupUnifiedEntry(){
 const init=()=>{
  const absencePage=document.getElementById('page-absence');
@@ -2909,77 +2906,54 @@ const init=()=>{
  if(!absencePanel||!expenseFormPanel)return;
  absencePage.dataset.unifiedReady='1';
  const selector=document.createElement('div');
- selector.innerHTML=`<div class="unified-choice-wrap" id="unifiedEntryChoices">
+ selector.innerHTML=`<div class="unified-choice-wrap" id="unifiedEntryChoices" role="group" aria-label="סארט איינגאבע">
  <button type="button" data-kind="vacation">וויקאציע</button>
  <button type="button" data-kind="sick">אונס</button>
  <button type="button" data-kind="bus_rabbi">באס רבי</button>
- <button type="button" data-kind="other-menu">אנדערע הוצאה</button>
- </div>
- <div class="unified-choice-wrap hidden" id="unifiedExpenseSubChoices" aria-label="סארט אנדערע הוצאה">
- <button type="button" data-subkind="bochen">בוחן</button>
- <button type="button" data-subkind="prep_shabbat">הכנה לשבת</button>
- <button type="button" data-subkind="driver">דרייווער</button>
- <button type="button" data-subkind="other">אנדערע הוצאה</button>
- <button type="button" class="secondary" data-back-to-main>← צוריק</button>
+ <button type="button" data-kind="bochen">בוחן</button>
+ <button type="button" data-kind="other">אנדערע הוצאה</button>
  </div>`;
  absencePage.insertBefore(selector,absencePanel);
  absencePage.insertBefore(expenseFormPanel,absencePanel.nextSibling);
- // Keep expense history in its own navigation page, separate from entry forms.
  const oldAbsenceTypeField=document.querySelector('#page-absence input[name="absenceType"]')?.closest('.field');
  const oldExpenseTypeField=expenseFormPanel.querySelector('input[name="expenseType"]')?.closest('.field');
  if(oldAbsenceTypeField)oldAbsenceTypeField.style.setProperty('display','none','important');
  if(oldExpenseTypeField)oldExpenseTypeField.style.setProperty('display','none','important');
- // Keep the expense history navigation button available.
  const mainChoices=selector.querySelector('#unifiedEntryChoices');
- const subChoices=selector.querySelector('#unifiedExpenseSubChoices');
- function setMainActive(kind){mainChoices.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));}
+ let currentKind="";
  function choose(kind){
+  if(!['vacation','sick','bus_rabbi','bochen','other'].includes(kind))return;
+  if(currentKind===kind)return;
+  currentKind=kind;
   const isAbsence=['vacation','sick','bus_rabbi'].includes(kind);
-  setMainActive(isAbsence?kind:'other-menu');
-  mainChoices.classList.toggle('hidden',!isAbsence);
-  subChoices.classList.toggle('hidden',isAbsence);
+  mainChoices.querySelectorAll('button').forEach(b=>{
+    const active=b.dataset.kind===kind;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  mainChoices.classList.remove('field-invalid-wrap');
   absencePanel.classList.toggle('hidden',!isAbsence);
   expenseFormPanel.classList.toggle('hidden',isAbsence);
   if(isAbsence){
    const absRadio=document.querySelector(`#page-absence input[name="absenceType"][value="${kind}"]`);
    if(absRadio){absRadio.checked=true;updateAbsenceType();}
-   subChoices.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
   }else{
    const expRadio=expenseFormPanel.querySelector(`input[name="expenseType"][value="${kind}"]`);
    if(expRadio){expRadio.checked=true;updateExpenseType();}
-   subChoices.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.subkind===kind));
+   const messageBox=document.getElementById("expenseMessage");
+   if(messageBox)messageBox.textContent="";
   }
  }
  mainChoices.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-kind]');if(!b)return;
-  if(b.dataset.kind==='other-menu'){
-   setMainActive('other-menu');mainChoices.classList.add('hidden');subChoices.classList.remove('hidden');
-   absencePanel.classList.add('hidden');expenseFormPanel.classList.add('hidden');
-   subChoices.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
-   return;
-  }
-  choose(b.dataset.kind);
- });
- subChoices.addEventListener('click',e=>{
-  const back=e.target.closest('button[data-back-to-main]');
-  if(back){
-   mainChoices.classList.remove('hidden');
-   subChoices.classList.add('hidden');
-   absencePanel.classList.add('hidden');
-   expenseFormPanel.classList.add('hidden');
-   subChoices.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
-   setMainActive('other-menu');
-   return;
-  }
-  const b=e.target.closest('button[data-subkind]');if(b)choose(b.dataset.subkind);
+  const b=e.target.closest('button[data-kind]');if(b)choose(b.dataset.kind);
  });
  choose('sick');
- expenseFormPanel.classList.add('hidden');
  if(expenseHistoryPanel)expenseHistoryPanel.classList.remove('hidden');
  requestAnimationFrame(()=>{if(currentProfile)loadExpenses();});
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();</script>
+})();
+</script>
 <script id="v12-smooth-hidden-content">
 (function(){
   if(!window.MutationObserver || !document.body) return;
@@ -3625,5 +3599,13 @@ async function sendUserInvitation(){
 #page-teachers .teachers-toolbar{justify-content:flex-start!important}
 </style>
 
+<style id="v43-five-direct-choices">
+#unifiedEntryChoices{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible!important}
+#unifiedEntryChoices button{min-width:0!important;white-space:normal!important}
+@media(max-width:700px){
+  #unifiedEntryChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #unifiedEntryChoices button:last-child{grid-column:1/-1}
+}
+</style>
 </body>
 </html>
