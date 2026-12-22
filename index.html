@@ -847,7 +847,11 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </section>
 <section id="passwordResetBox" class="hidden" style="max-width:510px;margin:35px auto 70px">
   <div class="panel">
-    <h2>שטעלן א נייעם פעסווארד</h2>
+    <h2 id="passwordSetupHeading">שטעלן א נייעם פעסווארד</h2>
+    <div id="passwordSetupEmailField" class="field hidden">
+      <label for="passwordSetupEmail">אייער אימעיל / Login</label>
+      <input id="passwordSetupEmail" type="email" readonly autocomplete="username">
+    </div>
     <div class="field">
       <label for="newPassword">נייער פעסווארד</label>
       <input id="newPassword" type="password" autocomplete="new-password" minlength="8">
@@ -856,8 +860,9 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
       <label for="confirmNewPassword">נאכאמאל דעם פעסווארד</label>
       <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8">
     </div>
-    <button type="button" onclick="saveNewPassword()" style="width:100%">היטן נייעם פעסווארד</button>
-    <div id="passwordResetMessage"></div>
+    <button id="saveNewPasswordButton" type="button" onclick="saveNewPassword()" style="width:100%" disabled>היטן נייעם פעסווארד</button>
+    <div id="passwordResetMessage" aria-live="polite"></div>
+    <button id="cancelPasswordSetupButton" type="button" class="secondary" onclick="leavePasswordSetup()" style="width:100%;margin-top:12px">צוריק צו אריינלאגן</button>
   </div>
 </section>
 <div id="app" class="hidden">
@@ -1201,7 +1206,51 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <script>
 const SUPABASE_URL="https://hdgeaolixwoajtfoekri.supabase.co";
 const SUPABASE_KEY="sb_publishable_Hbj0eACo8oUPfvWUXDCviw_xi-N_0PZ";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// Capture implicit-flow invite/recovery fragments before the SDK can remove them.
+// Use a separate tab-scoped session for password setup, never the regular portal session.
+const setupStorageKey="satmar-password-setup-auth-v1";
+const setupParam="password-setup";
+let initialAuthHash=new URLSearchParams(window.location.hash.slice(1));
+const initialAuthQuery=new URLSearchParams(window.location.search);
+const isSetupType=type=>type==="invite"||type==="recovery";
+const callbackType=initialAuthHash.get("type");
+const callbackError=initialAuthHash.has("error")||initialAuthHash.has("error_code")||
+  initialAuthQuery.has("error")||initialAuthQuery.has("error_code");
+const callbackPresent=isSetupType(callbackType)||callbackError;
+let passwordSetupMode=callbackPresent
+  ?(isSetupType(callbackType)?callbackType:"invalid")
+  :(isSetupType(initialAuthQuery.get(setupParam))?initialAuthQuery.get(setupParam):null);
+let setupUser=null,setupSaving=false,setupReady=false,setupBusy=false;
+let setupStorage=null;
+try{
+  const st=window.sessionStorage;
+  st.setItem(setupStorageKey+"-test","1");st.removeItem(setupStorageKey+"-test");
+  setupStorage=st;
+}catch(_){}
+function createPortalClient(){
+  return supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+function createSetupClient(){
+  return supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{
+    detectSessionInUrl:false,persistSession:!!setupStorage,
+    ...(setupStorage?{storage:setupStorage}:{}),
+    storageKey:setupStorageKey
+  }});
+}
+function markPasswordSetupUrl(mode){
+  const url=new URL(window.location.href);
+  url.hash="";
+  for(const key of ["error","error_code","error_description"])url.searchParams.delete(key);
+  if(isSetupType(mode))url.searchParams.set(setupParam,mode);
+  else url.searchParams.delete(setupParam);
+  window.history.replaceState(null,"",url.href);
+}
+if(passwordSetupMode){
+  // The fragments hold credentials; do not leave them in the address bar.
+  markPasswordSetupUrl(passwordSetupMode);
+  if(callbackPresent&&setupStorage)setupStorage.removeItem(setupStorageKey);
+}
+let db=passwordSetupMode?createSetupClient():createPortalClient();
 async function sendRequestConfirmation(requestType, requestDate, requestTable, requestIds){
   const { data, error } = await db.functions.invoke("send-request-confirmation", {
     body: { requestType, requestDate, requestTable, requestIds }
@@ -1602,6 +1651,7 @@ document.querySelectorAll(".calendar-popup").forEach(x=>x.classList.add("hidden"
 }
 });
 async function login(){
+if(passwordSetupMode)return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 message("loginMessage","מ'לאגט איין...");
@@ -1623,26 +1673,101 @@ async function sendPasswordReset(){
   if(error){message("loginMessage","דער אימעיל האט זיך נישט געשיקט: "+error.message,"error");return;}
   message("loginMessage","אויב דער אימעיל אדרעס איז רעגיסטרירט, וועט קומען א לינק צו שטעלן א נייעם פעסווארד. קוק אויך אין Spam.","notice");
 }
+function hidePortalForPasswordSetup(){
+  for(const id of ["loginBox","app","userArea"])document.getElementById(id).classList.add("hidden");
+  document.getElementById("passwordResetBox").classList.remove("hidden");
+  document.getElementById("passwordSetupHeading").textContent=passwordSetupMode==="invite"
+    ?"אקטיוויזירן אייער אקאונט":"שטעלן א נייעם פעסווארד";
+  const button=document.getElementById("saveNewPasswordButton");
+  button.disabled=true;
+  for(const id of ["newPassword","confirmNewPassword"])document.getElementById(id).disabled=true;
+}
+function showSetupUser(user){
+  setupUser=user;setupReady=true;
+  document.getElementById("passwordSetupEmail").value=user.email||"";
+  document.getElementById("passwordSetupEmailField").classList.remove("hidden");
+  for(const id of ["newPassword","confirmNewPassword"])document.getElementById(id).disabled=false;
+  document.getElementById("saveNewPasswordButton").disabled=false;
+  message("passwordResetMessage","");
+}
+async function initializePasswordSetup(){
+  hidePortalForPasswordSetup();
+  setupBusy=true;
+  document.getElementById("cancelPasswordSetupButton").disabled=true;
+  message("passwordResetMessage","מען באשטעטיגט דעם לינק...");
+  try{
+    if(callbackError||passwordSetupMode==="invalid")throw new Error("Invalid callback");
+    let session;
+    if(callbackPresent){
+      const access_token=initialAuthHash.get("access_token");
+      const refresh_token=initialAuthHash.get("refresh_token");
+      if(!access_token||!refresh_token)throw new Error("Missing invitation credentials");
+      const result=await db.auth.setSession({access_token,refresh_token});
+      if(result.error)throw result.error;
+      session=result.data?.session;
+    }else{
+      const result=await db.auth.getSession();
+      if(result.error)throw result.error;
+      session=result.data?.session;
+    }
+    if(!session?.user?.id)throw new Error("No setup session");
+    const verified=await db.auth.getUser();
+    if(verified.error||!verified.data?.user?.email||
+      verified.data.user.id!==session.user.id)throw new Error("Invalid setup session");
+    showSetupUser(verified.data.user);
+  }catch(_){
+    setupReady=false;setupUser=null;
+    message("passwordResetMessage","דער לינק איז נישט גילטיג אדער איז אויסגעלאפן. בעט א נייע איינלאדונג אדער נוצ „פארגעסן פעסווארד?“.","error");
+  }finally{
+    initialAuthHash=new URLSearchParams();
+    setupBusy=false;
+    document.getElementById("cancelPasswordSetupButton").disabled=false;
+  }
+}
+async function leavePasswordSetup(success=false){
+  if(setupBusy||!passwordSetupMode||(setupSaving&&!success))return;
+  setupBusy=true;setupReady=false;
+  const email=setupUser?.email||"";
+  const wasInvite=passwordSetupMode==="invite";
+  const temporaryClient=db;
+  try{await temporaryClient.auth.signOut({scope:"local"});}catch(_){}
+  try{temporaryClient.auth.stopAutoRefresh();}catch(_){}
+  try{setupStorage?.removeItem(setupStorageKey);}catch(_){}
+  setupUser=null;passwordSetupMode=null;setupSaving=false;setupBusy=false;
+  markPasswordSetupUrl(null);
+  db=createPortalClient();
+  document.getElementById("passwordResetBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  for(const id of ["newPassword","confirmNewPassword","password"])document.getElementById(id).value="";
+  if(email)document.getElementById("email").value=email;
+  if(success)message("loginMessage",wasInvite
+    ?"אייער אקאונט איז אקטיוויזירט געווארן. לאגט יעצט אריין מיט אייער אימעיל און נייעם פעסווארד."
+    :"דער פעסווארד איז געטוישט געווארן. לאגט יעצט אריין מיטן נייעם פעסווארד.","notice");
+}
 async function saveNewPassword(){
+  if(!passwordSetupMode||!setupReady||!setupUser||setupSaving||setupBusy)return;
   const password=document.getElementById("newPassword").value;
   const confirm=document.getElementById("confirmNewPassword").value;
   if(password.length<8){message("passwordResetMessage","דער פעסווארד דארף האבן כאטש 8 צייכנס.","error");return;}
   if(password!==confirm){message("passwordResetMessage","די צוויי פעסווארדס שטימען נישט.","error");return;}
-  message("passwordResetMessage","מ'זיכט צו טוישן דעם פעסווארד...");
-  const {error}=await db.auth.updateUser({password});
-  if(error){message("passwordResetMessage","דער פעסווארד האט זיך נישט געטוישט: "+error.message,"error");return;}
-  await db.auth.signOut();
-  document.getElementById("passwordResetBox").classList.add("hidden");
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("password").value="";
-  message("loginMessage","דער פעסווארד איז געטוישט געווארן. יעצט קענסטו אריינלאגן מיט דיין נייעם פעסווארד.","notice");
-}
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="PASSWORD_RECOVERY"){
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("passwordResetBox").classList.remove("hidden");
+  setupSaving=true;
+  document.getElementById("saveNewPasswordButton").disabled=true;
+  document.getElementById("cancelPasswordSetupButton").disabled=true;
+  message("passwordResetMessage","מען היט דעם נייעם פעסווארד...");
+  try{
+    const current=await db.auth.getUser();
+    if(current.error||current.data?.user?.id!==setupUser.id)throw new Error("Setup session expired");
+    const {error}=await db.auth.updateUser({password});
+    if(error)throw error;
+  }catch(error){
+    setupSaving=false;
+    document.getElementById("saveNewPasswordButton").disabled=false;
+    document.getElementById("cancelPasswordSetupButton").disabled=false;
+    message("passwordResetMessage","דער פעסווארד האט זיך נישט געקענט היטן. פרובירט נאכאמאל אדער בעט א נייעם לינק.","error");
+    return;
   }
-});
+  await leavePasswordSetup(true);
+}
 async function logout(){
 await db.auth.signOut();
 location.reload();
@@ -1839,6 +1964,7 @@ async function openEmailReview(refs){
 }
 
 async function startApp(){
+  if(passwordSetupMode)return;
   const {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
   if(error){
     message("loginMessage","מ'האט נישט געקענט לייענען דעם באנוצער־פראפיל: "+error.message,"error");
@@ -2987,6 +3113,7 @@ if(document.getElementById("subAllDay").checked)setSubAllDay();
 document.getElementById("absenceDate").dataset.iso="";
 document.getElementById("absenceDate").value="קלויב איין אדער מער טעג";
 (async()=>{
+if(passwordSetupMode){await initializePasswordSetup();return;}
 const {data}=await db.auth.getSession();
 if(data?.session){
 currentUser=data.session.user;
