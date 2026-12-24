@@ -1187,8 +1187,8 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 </div>
 </div>
-<details class="pl-filter-panel"><summary>נאך פילטערס</summary><div class="pl-filter-grid"><div class="field"><label for="historyPlGrade">כיתה</label><select id="historyPlGrade" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע ערלויבטע כיתות</option></select></div><div class="field"><label for="historyPlType">סארט</label><select id="historyPlType" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע סארטן</option><option value="sick">אונס</option><option value="vacation">וויקאציע</option><option value="bus_rabbi">באס רבי</option><option value="regular">געווענליך</option></select></div><div class="field"><label for="historyPlStatus">סטאטוס</label><select id="historyPlStatus" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע סטאטוסן</option><option value="pending">ווארט אויף אפראוויל</option><option value="approved">באשטעטיגט</option><option value="not_required">נישט נויטיג</option><option value="rejected">אפגעזאגט</option></select></div><div class="field"><label for="historyPlSubmitter">אריינגעגעבן דורך</label><input type="search" id="historyPlSubmitter" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('history')"></div><div class="field"><label for="historyPlSubstitute">ממלא מקום</label><input type="search" id="historyPlSubstitute" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('history')"></div><button type="button" class="secondary" onclick="portalPolish.resetFilters('history')">אויסמעקן פילטערס</button></div><p class="pl-subtext">זוכן לויט נעמען אין די געלאדנטע רעקארדס.</p></details>
-<div class="notice history-totals" id="historyTotals">לאדט...</div>
+<details class="pl-filter-panel"><summary>נאך פילטערס</summary><div class="pl-filter-grid"><div class="field"><label for="historyPlGrade">כיתה</label><select id="historyPlGrade" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע ערלויבטע כיתות</option></select></div><div class="field"><label for="historyPlType">סארט</label><select id="historyPlType" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע סארטן</option><option value="sick">אונס</option><option value="vacation">וויקאציע</option><option value="bus_rabbi">באס רבי</option><option value="regular">געווענליך</option></select></div><div class="field"><label for="historyPlStatus">סטאטוס</label><select id="historyPlStatus" onchange="portalPolish.filterChanged('history',true)"><option value="">אלע סטאטוסן</option><option value="pending">ווארט אויף אפראוויל</option><option value="approved">באשטעטיגט</option><option value="not_required">נישט נויטיג</option><option value="rejected">אפגעזאגט</option><option value="legacy_paid">אלטע אויסגעצאלטע היסטאריע</option></select></div><div class="field"><label for="historyPlSubmitter">אריינגעגעבן דורך</label><input type="search" id="historyPlSubmitter" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('history')"></div><div class="field"><label for="historyPlSubstitute">ממלא מקום</label><input type="search" id="historyPlSubstitute" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('history')"></div><button type="button" class="secondary" onclick="portalPolish.resetFilters('history')">אויסמעקן פילטערס</button></div><p class="pl-subtext">זוכן לויט נעמען אין די געלאדנטע רעקארדס.</p></details>
+<p class="pl-subtext">אלטע איינגאבעס ווערן געוויזן פאר היסטאריע און ווערן נישט נאכאמאל באצאלט.</p><div class="notice history-totals" id="historyTotals">לאדט...</div>
 <div class="table-wrap">
 <table>
 <thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>מלמד</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>ממלא מקום צייט / טריפס</th><th>באצאלונג</th><th>סטאטוס</th><th id="historyAdminActionsHead"></th></tr></thead>
@@ -1253,12 +1253,12 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <option value="approved">באשטעטיגט</option>
 <option value="not_required">נישט נויטיג</option>
 <option value="rejected">אפגעזאגט</option>
-</select>
+<option value="legacy_paid">אלטע אויסגעצאלטע היסטאריע</option></select>
 </div>
 </div>
 <details class="pl-filter-panel"><summary>נאך פילטערס</summary><div class="pl-filter-grid"><div class="field"><label for="expensePlGrade">כיתה</label><select id="expensePlGrade" onchange="portalPolish.filterChanged('expense',true)"><option value="">אלע ערלויבטע כיתות</option></select></div><div class="field"><label for="expensePlType">סארט</label><select id="expensePlType" onchange="portalPolish.filterChanged('expense',true)"><option value="">אלע סארטן</option><option value="sick">אונס</option><option value="vacation">וויקאציע</option><option value="bus_rabbi">באס רבי</option><option value="bochen">בוחן</option><option value="other">אנדערע הוצאה</option><option value="driver">דרייווער</option><option value="shabbos_prep">הכנה לשבת</option></select></div><div class="field"><label for="expensePlSubmitter">אריינגעגעבן דורך</label><input type="search" id="expensePlSubmitter" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('expense')"></div><div class="field"><label for="expensePlSubstitute">ממלא מקום</label><input type="search" id="expensePlSubstitute" placeholder="זוך א נאמען…" oninput="portalPolish.filterChanged('expense')"></div><button type="button" class="secondary" onclick="portalPolish.resetFilters('expense')">אויסמעקן פילטערס</button></div><p class="pl-subtext">זוכן לויט נעמען אין די געלאדנטע רעקארדס.</p></details>
 <div class="history-toolbar"><button type="button" class="secondary" onclick="portalFinish.openCorrections()">שינויים אין בקשות</button><button id="plExpenseCsv" type="button" class="secondary" onclick="downloadExpenseRequestsCsv()" disabled>דאונלאוד הוצאות / בקשות (Excel)</button></div>
-<div class="notice" id="expenseHistoryTotals">לאדט...</div>
+<p class="pl-subtext">אלטע איינגאבעס ווערן געוויזן פאר היסטאריע און ווערן נישט נאכאמאל באצאלט.</p><div class="notice" id="expenseHistoryTotals">לאדט...</div>
 <div class="table-wrap">
 <table>
 <thead><tr><th>דאטום</th><th>אריינגעגעבן דורך</th><th>כיתה</th><th>סארט</th><th>פרטים</th><th>סכום</th><th>סטאטוס</th><th>הערות</th><th id="expenseActionsHead">באשטעטיגונג</th></tr></thead>
@@ -1679,6 +1679,106 @@ function approvalDateLabel(s){
   const parsha=translateParsha(parshaForDay(s));
   return `יום ${weekday}${parsha?" "+parsha:""}`;
 }
+// Dates for display only. New York civil dates match the portal's stored event dates.
+const portalHebrewDates=(()=>{
+ const hc=new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const ny=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/New_York'});
+ const time=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+ const days=['זונטאג','מאנטאג','דינסטאג','מיטוואך','דאנערשטאג','פרייטאג','שבת'];
+ const valid=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'));
+ const utc=s=>new Date(s+'T12:00:00Z');
+ function shift(s,n){const d=utc(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+ const parts=(f,d)=>Object.fromEntries(f.formatToParts(d).map(p=>[p.type,p.value]));
+ function dayParts(s){const x=parts(hc,utc(s));return {day:Number(x.day),month:x.month,year:Number(x.year)};}
+ function year(n){let x=n%1000,letters='';while(x>=400){letters+='ת';x-=400;}for(const [amount,letter] of [[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ']])if(x>=amount){letters+=letter;x-=amount;}if(x===15)letters+='טו';else if(x===16)letters+='טז';else{if(x>=10){letters+='י';x-=10;}letters+='אבגדהוזחט'[x-1]||'';}return letters.length>1?letters.slice(0,-1)+'״'+letters.slice(-1):letters+'׳';}
+ function isoTimestamp(v){if(!v)return '';const d=new Date(v);if(!Number.isFinite(d.getTime()))return '';const x=parts(ny,d);return x.year+'-'+x.month+'-'+x.day;}
+ function monthRange(s){
+  if(!valid(s))return null;
+  const p=dayParts(s),start=shift(s,1-p.day);
+  let end=shift(start,29);
+  if(dayParts(end).day!==1)end=shift(start,30);
+  if(dayParts(start).day!==1||dayParts(end).day!==1)throw Error('Invalid Hebrew month');
+  return {start,end,length:Math.round((utc(end)-utc(start))/86400000),title:p.month+' '+year(p.year)};
+ }
+ function fullDate(s){if(!valid(s))return '—';const p=dayParts(s),w=days[utc(s).getUTCDay()],parsha=translateParsha(parshaForDay(s));return w+' '+(parsha||hebrewNumeral(p.day)+' '+p.month)+' '+year(p.year);}
+ function timestamp(v){const s=isoTimestamp(v);return s?fullDate(s)+' · '+time.format(new Date(v)):'—';}
+ // Reuse the portal's existing parsha data; if unavailable, show the actual Hebrew date instead.
+ const jobs=new Map();
+ function prepare(ds){
+  const years=new Set(ds.filter(valid).map(s=>Number(shift(s,6-utc(s).getUTCDay()).slice(0,4))));
+  return Promise.all([...years].map(y=>{if(!jobs.has(y))jobs.set(y,Promise.resolve(loadParsha(y)).finally(()=>jobs.delete(y)));return jobs.get(y);}));
+ }
+ return {shift,dayParts,year,isoTimestamp,monthRange,fullDate,timestamp,prepare};
+})();
+
+// Read-only history. These objects exist only in history views, never the request submission or payment path.
+const portalLegacy=(()=>{
+ const visible=r=>isGlobalRole()||(r._legacyGrades||[]).length>0&&r._legacyGrades.every(canAccessGrade);
+ function map(raw){
+  const dates=(raw.event_dates||[]).slice().sort(),t=teachers.find(t=>String(t.id)===String(raw.teacher_id)),s=raw.source_json||{};
+  return {id:'legacy:'+raw.source_id,_legacy:true,_legacyData:raw,_legacyGrades:raw.grade_ids.map(String),_legacyGradeLabel:raw.grade_label,_legacyOriginalReason:raw.original_reason,
+   _submittedBy:raw.submitter_name,created_by:raw.created_by,created_at:raw.submitted_at,
+   teacher_id:raw.teacher_id,teachers:{full_name:t?.full_name||raw.teacher_name||'—'},grade_id:raw.grade_ids[0],
+   absence_date:raw.is_absence?dates[0]:null,absence_dates:dates,last_absence_date:dates.at(-1),expense_date:dates[0],
+   absence_type:raw.is_absence?raw.kind:null,expense_type:raw.kind,approval_status:'legacy_paid',
+   absence_minutes:raw.deduct_minutes,teacher_hours:raw.deduct_minutes/60,substitute_minutes:raw.substitute_minutes,
+   substitute_hours:raw.substitute_minutes==null?0:raw.substitute_minutes/60,substitute_name:raw.payee,
+   no_payment:raw.no_payment,pay_amount:raw.paid_amount,amount:raw.paid_amount,extra_pay:0,quantity:raw.quantity,notes:raw.notes,expense_description:raw.payee,
+   _historyDate:dates[0],_historySource:raw.is_absence?'absence':'expense',
+   all_day:s.teacher_all_day,sub_all_day:s.sub_all_day};
+ }
+ async function rows(kind,yearId,teacher=null){
+  const owner=currentUser?.id;if(!owner)throw Error('Not signed in');
+  let q=db.from('portal_legacy_paid_history').select('*').order('source_row').limit(1000);
+  const y=yearId?selectedHistoryYear(yearId):null;
+  if(y)q=q.eq('school_year_start',y.start);
+  if(kind==='history'||kind==='teacher')q=q.eq('is_absence',true);
+  if(teacher)q=q.eq('teacher_id',teacher);
+  const {data,error}=await q;if(error)throw error;
+  if(currentUser?.id!==owner)throw Error('User changed');
+  return (data||[]).map(map).filter(visible);
+ }
+ async function usage(year){
+  const owner=currentUser?.id,{data,error}=await db.rpc('portal_legacy_balance_usage',{p_year:year});
+  if(error||!Array.isArray(data)||currentUser?.id!==owner)throw error||Error('History usage unavailable');
+  return data;
+ }
+ const grade=r=>r._legacy?r._legacyGradeLabel:gradeName(r.grade_id)||'—';
+ const type=r=>r._legacy?r._legacyOriginalReason:expenseTypeLabel(r.absence_type||r.expense_type);
+ const status=r=>r.no_payment?'נישט געווען צו באצאלן – אלטע סיסטעם':'שוין אויסגעצאלט – אלטע סיסטעם';
+ function time(r,which){
+  if(!r._legacy)return which==='teacher'?formatMinutes(absenceTeacherMinutes(r)):formatMinutes(absenceSubMinutes(r));
+  if(r.absence_type==='bus_rabbi'){
+    const s=r._legacyData.source_json||{};
+    if(which==='teacher')return '—';
+    return 'אלטע איינגאבע: '+([s.teacher_hours!=null?String(s.teacher_hours):'',s.teacher_minutes!=null?String(s.teacher_minutes)+' מינוט':''].filter(Boolean).join(' · ')||'—');
+  }
+  const n=which==='teacher'?r.absence_minutes:r.substitute_minutes;
+  return n==null?'—':formatMinutes(n);
+ }
+ function details(r){
+  const x=r._legacyData,s=x.source_json||{};
+  return [
+   ['סטאטוס',status(r)],['סארט',x.original_reason],['כיתה',x.grade_label],
+   ['דאטומען',r.absence_dates.map(portalHebrewDates.fullDate).join(', ')],
+   ['מלמד (אלטער נאמען)',x.teacher_name],['מלמד (יעצטיגער נאמען)',r.teacher_id?r.teachers.full_name:'—'],
+   ['אריינגעגעבן דורך',x.submitter_name],['אריינגעגעבן',portalHebrewDates.fullDate(x.submitted_at.slice(0,10))+' · '+x.submitted_at.slice(11,16)],
+   ['ממלא מקום / מחנך',x.payee],['שעות (אריגינעל)',s.teacher_hours],['מינוט (אריגינעל)',s.teacher_minutes],
+   ['כל היום',s.teacher_all_day?'יא':'ניין'],['שעות אראפגענומען פון באלאנס',formatMinutes(x.deduct_minutes)],
+   ['ממלא מקום שעות / חדרים',s.sub_hours_or_rooms],['ממלא מקום מינוט',s.sub_minutes],['כל היום (ממלא מקום)',s.sub_all_day?'יא':'ניין'],
+   ['איז דעמאלט געווען צו באצאלן',x.no_payment?'ניין':'יא'],['אריגינעלער אויסגעצאלטער סכום',formatMoney(x.paid_amount)],
+   ['הערות',x.notes],['סיבת האונס',s.sick_reason],['אונס באלאנס דעמאלט',s.sick_snapshot],['וויקאציע באלאנס דעמאלט',s.vacation_snapshot],
+   ['אריגינעלע איינגאבע',x.source_row]
+  ];
+ }
+ function expenseRow(r){
+  if(r._historySource==='absence')return {...r,expense_description:['מלמד: '+r.teachers.full_name,'ממלא מקום: '+(r.substitute_name||'—'),
+   ...(r.absence_type==='bus_rabbi'?[time(r,'sub')]:['געפעלטע צייט: '+time(r,'teacher'),'ממלא מקום צייט: '+time(r,'sub')])].join(' · ')};
+  return {...r,expense_description:[r.substitute_name,r.teacher_id?'מלמד: '+r.teachers.full_name:null].filter(Boolean).join(' · ')};
+ }
+ return {visible,rows,usage,grade,type,status,time,details,expenseRow};
+})();
+
 function getSunday(d){
 const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(12,0,0,0);return x;
 }
@@ -2221,14 +2321,17 @@ function approvedExtraPay(row){
   return row.approval_status==="approved"?Math.max(0,Number(row.extra_pay)||0):0;
 }
 function payableAbsence(row){
+  if(row._legacy)return Number(row.pay_amount||0);
   if(row.no_payment||(row.approval_status==="rejected"&&Number(row.extra_pay||0)<=0))return 0;
   if((row.prior_year_request||row.allowance_override)&&row.approval_status!=="approved")return 0;
   return Math.max(0,Number(row.pay_amount)||0)+approvedExtraPay(row);
 }
 function expenseApprovalStatus(row){
+  if(row._legacy)return portalLegacy.status(row);
   return (row.prior_year_request?priorYearLabel(row)+" – ":"")+expenseStatusLabel(row.approval_status);
 }
 function absenceApprovalStatus(row){
+  if(row._legacy)return portalLegacy.status(row);
   if(row.prior_year_request)return priorYearLabel(row)+" – "+emailReviewStatus(row.approval_status);
   if(row.allowance_override){
     return ({pending:"אריבער באלאנס – ווארט אויף אפראוויל",approved:"אריבער באלאנס – באשטעטיגט",rejected:"אריבער באלאנס – אפגעזאגט"})[row.approval_status]||emailReviewStatus(row.approval_status);
@@ -2557,6 +2660,10 @@ async function loadBalances(){
     if(row.absence_type==="vacation")usedByTeacher[id].vacation+=minutes;
     if(row.absence_type==="sick")usedByTeacher[id].sick+=minutes;
   });
+  try{
+    const legacyUsage=await portalLegacy.usage(currentSchoolYearStart);
+    for(const u of legacyUsage){const id=String(u.teacher_id);if(!usedByTeacher[id])usedByTeacher[id]={vacation:0,sick:0};usedByTeacher[id].sick+=Number(u.sick_minutes||0);usedByTeacher[id].vacation+=Number(u.vacation_minutes||0);}
+  }catch(e){console.error("Historical allowance data unavailable",e);balances=[];return;}
   balances=balances.map(balance=>{
     const used=usedByTeacher[String(balance.teacher_id)]||{vacation:0,sick:0};
     const vacationAllowance=Number(balance.vacation_allowance_minutes||0);
@@ -3432,7 +3539,10 @@ async function loadExpenses(){
       expense_date:row.absence_date,expense_type:row.absence_type,amount:payableAbsence(row),
       expense_description:detail,notes};
   });
-  let rows=[...expenseRows,...absenceRows];
+  let legacyRows;
+  try{legacyRows=await portalLegacy.rows('expense','expenseSchoolYear');}catch(e){if(current()){tbody.innerHTML='<tr><td colspan="9">די אלטע היסטאריע האט זיך נישט געקענט לאדן. דערפרישט.</td></tr>';if(totals)totals.textContent='היסטאריע נישט פולשטענדיג.';}return null;}
+  if(!current())return null;
+  let rows=[...expenseRows,...absenceRows,...legacyRows.map(portalLegacy.expenseRow)];
   if(status)rows=rows.filter(row=>row.approval_status===status);
   rows.sort((a,b)=>String(b._historyDate||"").localeCompare(String(a._historyDate||"")));
   await loadParshaForDates(rows.flatMap(requestDates));
@@ -3441,29 +3551,29 @@ async function loadExpenses(){
   if(!current())return null;
   rows=portalPolish.filterRows(rows,"expense",submitterNames);
   expenseExportContext={user,sig};document.getElementById("plExpenseCsv").disabled=false;
-  window.expenseRequestExportRows=rows.map(row=>({...row,_submittedBy:submitterNames[String(row.created_by)]||"—"}));
+  window.expenseRequestExportRows=rows.map(row=>({...row,_submittedBy:row._submittedBy||submitterNames[String(row.created_by)]||"—"}));
   const totalAmount=rows.reduce((sum,row)=>sum+(row.prior_year_request&&row.approval_status!=="approved"?0:Number(row.amount||0)),0);
   const warning=(errors.length?" · ⚠ טיילווייזע ליסטע: "+errors.join(" | "):"")+((expenseResult.data||[]).length>=500||(absenceResult.data||[]).length>=500?" · ביז 500 פון יעדן סארט; נוצט פילטערס.":"");
-  if(totals)totals.textContent=`${rows.length} איינגאבעס · סך הכל סכומים: ${formatMoney(totalAmount)}${warning}`;
+  if(totals)totals.textContent=`${rows.length} איינגאבעס · ${rows.filter(r=>r._legacy).length} אלטע · סך הכל סכומים (אלטע און נייע): ${formatMoney(totalAmount)}${warning}`;
   const canApprove=["admin","management"].includes(currentProfile.role);
   const actionsHead=document.getElementById("expenseActionsHead");
   const canDelete=currentProfile.role==="admin";
   if(actionsHead)actionsHead.textContent=canDelete?"אדמין / באשטעטיגונג":(canApprove?"באשטעטיגונג / קאפירן":"קאפירן");
   tbody.innerHTML=rows.map(row=>{
-    let actions=`<button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(row.id)}" data-nx-source="${row._historySource==="absence"?"absences":"expenses"}">פרטים</button> `+portalFinish.editButton(row,row._historySource==="absence"?"absences":"expenses")+`<button type="button" class="secondary pl-copy" data-pl-copy-expense="${escapeHtml(row.id)}" data-pl-copy-kind="${row._historySource}">קאפירן</button> `;
+    let actions=`<button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(row.id)}" data-nx-source="${row._historySource==="absence"?"absences":"expenses"}">פרטים</button> `+(row._legacy?"":portalFinish.editButton(row,row._historySource==="absence"?"absences":"expenses")+`<button type="button" class="secondary pl-copy" data-pl-copy-expense="${escapeHtml(row.id)}" data-pl-copy-kind="${row._historySource}">קאפירן</button> `);
     if(canApprove&&row.approval_status==="pending"){
       actions+=row._historySource==="absence"
         ?`<button type="button" data-review-absence="${escapeHtml(row.id)}" data-status="approved">באשטעטיגן</button> <button type="button" class="secondary" data-review-absence="${escapeHtml(row.id)}" data-status="rejected">אפזאגן</button>`
         :`<button type="button" data-review-expense="${escapeHtml(row.id)}" data-status="approved">באשטעטיגן</button> <button type="button" class="secondary" data-review-expense="${escapeHtml(row.id)}" data-status="rejected">אפזאגן</button>`;
     }
-    if(canDelete)actions+=` <button type="button" class="secondary admin-delete-btn" data-delete-source="${row._historySource==="absence"?"absences":"expenses"}" data-delete-id="${escapeHtml(row.id)}">אויסמעקן</button>`;
+    if(canDelete&&!row._legacy)actions+=` <button type="button" class="secondary admin-delete-btn" data-delete-source="${row._historySource==="absence"?"absences":"expenses"}" data-delete-id="${escapeHtml(row.id)}">אויסמעקן</button>`;
     const grade=grades.find(g=>String(g.id)===String(row.grade_id))?.name||"—";
     const details=[row.expense_description,row.quantity?`כמות: ${row.quantity}`:""].filter(Boolean).join(" – ");
     return `<tr>
       <td>${escapeHtml(requestDateLabel(row))}</td>
-      <td>${escapeHtml(submitterNames[String(row.created_by)]||"—")}</td>
-      <td>${escapeHtml(gradeLabel(grade))}</td>
-      <td>${escapeHtml(expenseTypeLabel(row.expense_type))}</td>
+      <td>${escapeHtml(row._submittedBy||submitterNames[String(row.created_by)]||"—")}</td>
+      <td>${escapeHtml(row._legacy?portalLegacy.grade(row):gradeLabel(grade))}</td>
+      <td>${escapeHtml(row._legacy?portalLegacy.type(row):expenseTypeLabel(row.expense_type))}</td>
       <td>${escapeHtml(details||"—")}</td>
       <td>${formatMoney(row.amount)}</td>
       <td>${portalFinish.badge(row.approval_status,row._historySource==="absence"?absenceApprovalStatus(row):expenseApprovalStatus(row))}</td>
@@ -3491,8 +3601,8 @@ function downloadExpenseRequestsCsv(){
   const headers=["דאטום (טאג און פרשה)","דאטום (ISO)","אריינגעגעבן דורך","כיתה","סארט","פרטים","כמות","סכום","סטאטוס","הערות"];
   const data=rows.map(row=>[
     requestDateLabel(row),requestISODateLabel(row),row._submittedBy||"—",
-    gradeLabel(grades.find(g=>String(g.id)===String(row.grade_id))?.name||"—"),
-    expenseTypeLabel(row.expense_type),row.expense_description||"",row.quantity??"",
+    row._legacy?portalLegacy.grade(row):gradeLabel(grades.find(g=>String(g.id)===String(row.grade_id))?.name||"—"),
+    row._legacy?portalLegacy.type(row):expenseTypeLabel(row.expense_type),row.expense_description||"",row.quantity??"",
     formatMoney(row.amount),row._historySource==="absence"?absenceApprovalStatus(row):expenseApprovalStatus(row),row.notes||row.approval_notes||""
   ]);
   const csv="\uFEFF"+[headers,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
@@ -3622,7 +3732,7 @@ async function loadPendingApprovals(){
   };
 }
 function csvCell(value){
-  const text=String(value??"").replace(/\r?\n/g," ");
+  let text=String(value??"").replace(/\r?\n/g," ");if(typeof value==="string"&&/^\s*[=+@-]/.test(text))text="'"+text;
   return '"'+text.replace(/"/g,'""')+'"';
 }
 function downloadHistoryCsv(){
@@ -3636,9 +3746,9 @@ function downloadHistoryCsv(){
     const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
     const type={vacation:"וויקאציע",sick:"אונס",regular:"געווענליך",bus_rabbi:"באס רבי"}[a.absence_type]||a.absence_type||"—";
     const status=absenceApprovalStatus(a);
-    return [requestDateLabel(a),requestISODateLabel(a),a._submittedBy||"—",teacherName,gradeName(a.grade_id)||"—",type,
-      isBusTripRow(a)?"":formatMinutes(absenceTeacherMinutes(a)),a.substitute_name||"—",
-      isBusTripRow(a)?"":formatMinutes(absenceSubMinutes(a)),
+    return [requestDateLabel(a),requestISODateLabel(a),a._submittedBy||"—",teacherName,portalLegacy.grade(a),type,
+      a._legacy?portalLegacy.time(a,"teacher"):isBusTripRow(a)?"":formatMinutes(absenceTeacherMinutes(a)),a.substitute_name||"—",
+      a._legacy?portalLegacy.time(a,"sub"):isBusTripRow(a)?"":formatMinutes(absenceSubMinutes(a)),
       isBusTripRow(a)?a.bus_trip_count:"",isBusTripRow(a)?formatMoney(a.bus_trip_rate):"",formatMoney(payableAbsence(a)),
       formatMoney(a.extra_pay||0),a.no_payment?"יא":"ניין",status,a.notes||"",a.extra_pay_reason||""];
   });
@@ -3686,13 +3796,17 @@ async function loadHistory(){
     if(totals)totals.textContent="די היסטאריע האט נישט געקענט געלאדנט ווערן.";
     return;
   }
-  let rows=filterGradeRows(data).filter(row=>requestInRange(row,from,to));
+  let legacyRows;
+  try{legacyRows=await portalLegacy.rows('history','historySchoolYear',teacher);}catch(e){if(current()){body.innerHTML='<tr><td colspan="10">די אלטע היסטאריע האט זיך נישט געקענט לאדן. דערפרישט.</td></tr>';totals.textContent='היסטאריע נישט פולשטענדיג.';}return;}
+  if(!current())return;
+  let rows=[...filterGradeRows(data),...legacyRows].filter(row=>requestInRange(row,from,to));
+  rows.sort((a,b)=>String(b.absence_date).localeCompare(String(a.absence_date)));
   const submitterNames=await getRequestSubmitterNames(rows);
   if(!current())return;
   rows=portalPolish.filterRows(rows,"history",submitterNames);
   await loadParshaForDates(rows.flatMap(requestDates));
   if(!current())return;
-  historyExportRows=rows.map(row=>({...row,_submittedBy:submitterNames[String(row.created_by)]||"—"}));
+  historyExportRows=rows.map(row=>({...row,_submittedBy:row._submittedBy||submitterNames[String(row.created_by)]||"—"}));
   historyPrintContext={user,signature,from,to,yearName:selectedHistoryYear("historySchoolYear")?.name||"אלע יארן",teacherName:teacher?(teachers.find(t=>String(t.id)===String(teacher))?.full_name||"אויסגעקליבענער מלמד"):"אלע מלמדים",capped:(data||[]).length>=500};
   document.getElementById("historyPdfButton").disabled=false;
   document.getElementById("historyCsvButton").disabled=false;
@@ -3701,7 +3815,7 @@ async function loadHistory(){
   const totalPay=rows.reduce((sum,a)=>sum+payableAbsence(a),0);
   const totalTrips=rows.reduce((sum,a)=>sum+(isBusTripRow(a)?Number(a.bus_trip_count):0),0);
   if(totals){
-    totals.textContent=`${rows.length} רעקארדס · מלמד פעלט: ${formatMinutes(totalTeacherMinutes)} · ממלא מקום: ${formatMinutes(totalSubMinutes)} · ${totalTrips?totalTrips+" טריפס · ":""}סך הכל באצאלונג: ${formatMoney(totalPay)}`+((from||to)&&rows.some(a=>absenceDates(a).length>1)?" · בקשות מיט מערערע טעג ווערן געוויזן בשלימות.":"");
+    totals.textContent=`${rows.length} רעקארדס · ${rows.filter(a=>a._legacy).length} אלטע · מלמד פעלט: ${formatMinutes(totalTeacherMinutes)} · ממלא מקום: ${formatMinutes(totalSubMinutes)} · ${totalTrips?totalTrips+" טריפס · ":""}סך הכל סכומים (אלטע און נייע): ${formatMoney(totalPay)}`+((from||to)&&rows.some(a=>absenceDates(a).length>1)?" · בקשות מיט מערערע טעג ווערן געוויזן בשלימות.":"");
   }
   if(totals&&historyPrintContext?.capped)totals.textContent+=" · ביז 500 רעקארדס; נוצט די פילטערס פאר מער פרטים.";
   if(body){
@@ -3714,15 +3828,15 @@ async function loadHistory(){
       const teacherName=a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||"—";
       return `<tr>
         <td>${escapeHtml(requestDateLabel(a))}</td>
-        <td>${escapeHtml(submitterNames[String(a.created_by)]||"—")}</td>
+        <td>${escapeHtml(a._submittedBy||submitterNames[String(a.created_by)]||"—")}</td>
         <td>${escapeHtml(teacherName)}</td>
         <td>${escapeHtml(type)}</td>
-        <td>${isBusTripRow(a)?"—":formatMinutes(absenceTeacherMinutes(a))}</td>
+        <td>${escapeHtml(a._legacy?portalLegacy.time(a,"teacher"):isBusTripRow(a)?"—":formatMinutes(absenceTeacherMinutes(a)))}</td>
         <td>${escapeHtml(a.substitute_name||"—")}</td>
-        <td>${isBusTripRow(a)?escapeHtml(busTripSummary(a)):formatMinutes(absenceSubMinutes(a))}</td>
+        <td>${escapeHtml(a._legacy?portalLegacy.time(a,"sub"):isBusTripRow(a)?busTripSummary(a):formatMinutes(absenceSubMinutes(a)))}</td>
         <td>${formatMoney(payableAbsence(a))}</td>
         <td>${portalFinish.badge(a.approval_status,status)}</td>
-        <td><button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(a.id)}">פרטים</button> ${portalFinish.editButton(a,"absences")}<button type="button" class="secondary pl-copy" data-pl-copy-history="${escapeHtml(a.id)}">קאפירן</button> ${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
+        <td><button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(a.id)}">פרטים</button> ${a._legacy?"":portalFinish.editButton(a,"absences")+`<button type="button" class="secondary pl-copy" data-pl-copy-history="${escapeHtml(a.id)}">קאפירן</button> `+(isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:"")}</td>
       </tr>`;
     }).join("")||'<tr><td colspan="10">נישטא קיין רעזולטאטן.</td></tr>';
     body.onclick=async event=>{
@@ -5679,7 +5793,7 @@ const staffAccounts=(()=>{
       const cell=document.createElement("td"),badge=document.createElement("span");
       badge.className="staff-status";badge.dataset.status=a.status||"unknown";
       badge.textContent=listLabels[a.status]||"צום איבערקוקן";cell.appendChild(badge);tr.appendChild(cell);
-      const login=document.createElement("td");login.textContent=a.last_sign_in_at?new Date(a.last_sign_in_at).toLocaleString("en-US",{timeZone:"America/New_York",dateStyle:"short",timeStyle:"short"}):"נאכנישט אריינגעלאגט";tr.appendChild(login);
+      const login=document.createElement("td");login.textContent=a.last_sign_in_at?portalHebrewDates.timestamp(a.last_sign_in_at):"נאכנישט אריינגעלאגט";if(a.last_sign_in_at)login.dataset.hebrewLogin=a.last_sign_in_at;tr.appendChild(login);
       const actions=document.createElement("td"),wrap=document.createElement("div");wrap.className="staff-row-actions";
       if(editable(a))wrap.appendChild(rowButton("רעדאגירן",()=>openEdit(a)));
       if(archiveable(a))wrap.appendChild(rowButton("אפשפארן",()=>archiveAccount(a),true));
@@ -5704,6 +5818,10 @@ const staffAccounts=(()=>{
       if(error||!Array.isArray(data))throw new Error("Could not load accounts");
       accountRows=data;renderList();
       el("staffListMessage").replaceChildren();
+      void portalHebrewDates.prepare(data.map(a=>portalHebrewDates.isoTimestamp(a.last_sign_in_at))).then(()=>{
+        if(stamp!==listGeneration||!authorized())return;
+        for(const cell of el("staffListRows").querySelectorAll("[data-hebrew-login]"))cell.textContent=portalHebrewDates.timestamp(cell.dataset.hebrewLogin);
+      }).catch(()=>{});
     }catch(_){
       if(stamp!==listGeneration)return;
       accountRows=[];el("staffListRows").replaceChildren();el("staffListCount").textContent="";
@@ -6472,13 +6590,13 @@ function printHistoryPdf(){
   if(historyPrintContext.signature!==historyFilterSignature()){
     alert('די אויסוואל האט זיך געטוישט. ווארט ביז די היסטאריע ווערט געלאדנט.');return;
   }
-  const rows=historyExportRows.filter(a=>canAccessGrade(a.grade_id));
+  const rows=historyExportRows.filter(a=>a._legacy?portalLegacy.visible(a):canAccessGrade(a.grade_id));
   const type=a=>({vacation:'וויקאציע',sick:'אונס',regular:'געווענליך',bus_rabbi:'באס רבי'})[a.absence_type]||a.absence_type||'—';
   const data=rows.map(a=>[
     requestDateLabel(a)+'\n'+requestISODateLabel(a),a._submittedBy||'—',
-    (a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||'—')+'\n'+(gradeName(a.grade_id)||'—'),
-    type(a),isBusTripRow(a)?'—':formatMinutes(absenceTeacherMinutes(a)),a.substitute_name||'—',
-    isBusTripRow(a)?busTripSummary(a):formatMinutes(absenceSubMinutes(a)),formatMoney(payableAbsence(a)),
+    (a.teachers?.full_name||teachers.find(t=>String(t.id)===String(a.teacher_id))?.full_name||'—')+'\n'+portalLegacy.grade(a),
+    type(a),a._legacy?portalLegacy.time(a,'teacher'):isBusTripRow(a)?'—':formatMinutes(absenceTeacherMinutes(a)),a.substitute_name||'—',
+    a._legacy?portalLegacy.time(a,'sub'):isBusTripRow(a)?busTripSummary(a):formatMinutes(absenceSubMinutes(a)),formatMoney(payableAbsence(a)),
     absenceApprovalStatus(a),[a.notes,a.extra_pay_reason].filter(Boolean).join('\n')||'—'
   ]);
   const total=(f)=>rows.reduce((s,a)=>s+(Number(f(a))||0),0);
@@ -6489,7 +6607,7 @@ function printHistoryPdf(){
   portalPrintTable('היסטאריע פון מלמד-ממלא מקום אינפארמאציע',qualifier,
     ['דאטום','אריינגעגעבן דורך','מלמד / כיתה','סארט','געפעלטע צייט','ממלא מקום','צייט / טריפס','באצאלונג','סטאטוס','הערות'],data,
     rows.length+' רעקארדס · מלמד פעלט: '+formatMinutes(total(absenceTeacherMinutes))+' · ממלא מקום: '+formatMinutes(total(absenceSubMinutes))+(trips?' · '+trips+' טריפס':'')+' · סך הכל: '+formatMoney(total(payableAbsence)),
-    {landscape:true,note:'סכומים לויט דער יעצטיגער היסטאריע, נישט קיין באשטעטיגונג פון באצאלטע געלט.'+(ctx.capped?' די היסטאריע ווייזט ביז 500 רעקארדס; קלויבט א קלענערן דאטום־אויסוואל פאר מער פרטים.':'')});
+    {landscape:true,note:'אלטע רעקארדס זענען אנגעצייכנט אלס שוין אויסגעצאלט; נייע סכומים זענען נאר לויט די יעצטיגע היסטאריע.'+(ctx.capped?' די היסטאריע ווייזט ביז 500 רעקארדס; קלויבט א קלענערן דאטום־אויסוואל פאר מער פרטים.':'')});
 }
 function printAllTeachersPdf(){
   if(!currentUser||!currentProfile||!currentSchoolYear)return alert('ווארט ביז די מלמדים און חשבון־יאר ווערן געלאדנט.');
@@ -6621,8 +6739,8 @@ const portalPolish=(()=>{
  const norm=v=>String(v??'').trim().toLocaleLowerCase();
  function filterRows(rows,kind,names){
    const [grade,type,submitter,sub,status]=filterValues(kind);
-   return rows.filter(r=>(!grade||String(r.grade_id)===grade)&&(!type||(r.absence_type||r.expense_type)===type||(type==='shabbos_prep'&&r.expense_type==='prep_shabbat'))&&
-    (!status||r.approval_status===status)&&(!submitter||norm(names[String(r.created_by)]).includes(norm(submitter)))&&
+   return rows.filter(r=>(!grade||(r._legacy?r._legacyGrades.includes(grade):String(r.grade_id)===grade))&&(!type||(r.absence_type||r.expense_type)===type||(type==='shabbos_prep'&&r.expense_type==='prep_shabbat'))&&
+    (!status||r.approval_status===status)&&(!submitter||norm(r._submittedBy||names[String(r.created_by)]).includes(norm(submitter)))&&
     (!sub||norm(r.substitute_name).includes(norm(sub))));
  }
  function populateGrades(){
@@ -6805,8 +6923,8 @@ const portalFinish=(()=>{
  const owner=id=>ok()&&currentUser.id===id;
  const write=(id,t)=>{const e=el(id);if(e)e.textContent=t;};
  const date=v=>v?new Date(v).toLocaleString('en-US',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'}):'—';
- const statusLabel=s=>({pending:'ווארט אויף אפראוויל',approved:'באשטעטיגט',not_required:'נישט נויטיג',rejected:'אפגעזאגט'})[s]||'—';
- function badge(s,label){return '<span class="lf-badge '+(['pending','approved','not_required','rejected'].includes(s)?s:'')+'">'+h(label||statusLabel(s))+'</span>';}
+ const statusLabel=s=>({pending:'ווארט אויף אפראוויל',approved:'באשטעטיגט',not_required:'נישט נויטיג',rejected:'אפגעזאגט',legacy_paid:'אלטע היסטאריע – אויסגעצאלט'})[s]||'—';
+ function badge(s,label){return '<span class="lf-badge '+(s==='legacy_paid'?'approved':['pending','approved','not_required','rejected'].includes(s)?s:'')+'">'+h(label||statusLabel(s))+'</span>';}
  function balance(n){if(n==null||!Number.isFinite(Number(n)))return '—';const v=Number(n),cls=v<=0?'lf-empty':v<=240?'lf-low':'';return '<span class="'+cls+'"'+(cls?' title="'+h(v<=0?'קיין שעות געבליבן':'נאר ביז פיר שעות געבליבן')+'"':'')+'>'+h(formatMinutes(v))+'</span>';}
  function niceType(s){return s==='regular'?'געווענליך':expenseTypeLabel(s);}
  async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
@@ -7037,15 +7155,15 @@ button.nx-name{padding:4px 2px!important;min-height:0!important;background:trans
 </dialog>
 <dialog class="lf-dialog lf-wide" id="nxCalendarDialog" aria-labelledby="nxCalendarTitle">
   <div class="lf-heading"><h2 id="nxCalendarTitle">קאלענדער פון מלמדים וואס האבן געפעלט</h2><button type="button" class="secondary" onclick="this.closest('dialog').close()">פארמאכן</button></div>
-  <div class="nx-toolbar"><button type="button" class="secondary" onclick="portalNext.moveMonth(-1)">פריערדיגער חודש</button><label for="nxCalendarMonth">חודש</label><input id="nxCalendarMonth" type="month" onchange="portalNext.loadCalendar()"><button type="button" class="secondary" onclick="portalNext.moveMonth(1)">קומענדיגער חודש</button></div>
+  <div class="nx-toolbar nx-hebrew-month"><button type="button" class="secondary" onclick="portalNext.moveMonth(-1,'Calendar')">פריערדיגער חודש</button><strong id="nxCalendarMonth" aria-live="polite"></strong><button type="button" class="secondary" onclick="portalNext.moveMonth(1,'Calendar')">קומענדיגער חודש</button><button type="button" class="secondary" onclick="portalNext.currentMonth('Calendar')">דער יעצטיגער חודש</button><button type="button" class="secondary" onclick="portalNext.loadCalendar()">דערפרישן</button></div>
   <p id="nxCalendarStatus" role="status" class="pl-subtext"></p>
   <div id="nxCalendarGrid" class="nx-calendar-grid" dir="rtl"></div>
   <div id="nxCalendarDay" class="nx-detail-body lf-scroll"></div>
 </dialog>
 <dialog class="lf-dialog lf-wide" id="nxPayeesDialog" aria-labelledby="nxPayeesTitle">
   <div class="lf-heading"><h2 id="nxPayeesTitle">ממלאי מקום – סך הכל לויט נאמען</h2><button type="button" class="secondary" onclick="this.closest('dialog').close()">פארמאכן</button></div>
-  <div class="nx-toolbar"><label for="nxPayeesMonth">חודש</label><input type="month" id="nxPayeesMonth" onchange="portalNext.loadPayees()"><button type="button" class="secondary" onclick="portalNext.loadPayees()">דערפרישן</button></div>
-  <p class="pl-subtext">לויט די יעצטיגע באצאלונג־כללים און ערשטן דאטום פון יעדע בקשה. נישט קיין ליסטע פון וויפיל מ'דארף למעשה באצאלן אדער וויפיל מ'האט שוין באצאלט.</p>
+  <div class="nx-toolbar nx-hebrew-month"><button type="button" class="secondary" onclick="portalNext.moveMonth(-1,'Payees')">פריערדיגער חודש</button><strong id="nxPayeesMonth" aria-live="polite"></strong><button type="button" class="secondary" onclick="portalNext.moveMonth(1,'Payees')">קומענדיגער חודש</button><button type="button" class="secondary" onclick="portalNext.currentMonth('Payees')">דער יעצטיגער חודש</button><button type="button" class="secondary" onclick="portalNext.loadPayees()">דערפרישן</button></div>
+  <p class="pl-subtext">לויט די יעצטיגע באצאלונג־כללים און ערשטן דאטום פון יעדע בקשה, פון ראש חודש ביזן קומענדיגן ראש חודש. נישט קיין ליסטע פון וויפיל מ'דארף למעשה באצאלן אדער וויפיל מ'האט שוין באצאלט.</p>
   <p id="nxPayeesStatus" role="status" class="pl-subtext"></p><div class="table-wrap" id="nxPayeesBody"></div>
 </dialog>
 <dialog class="lf-dialog" id="nxMfaDialog" aria-labelledby="nxMfaTitle">
@@ -7063,6 +7181,9 @@ button.nx-name{padding:4px 2px!important;min-height:0!important;background:trans
  <p class="pl-subtext">נאר פאר דיין אייגענעם אקאונט. נישט קיין חובה. אן אפליקאציע קען מען פארלירן צוטריט; מאך נישט אקטיוו פאר דו האסט א זיכערע וועג צוריק.</p>
 </dialog>
 
+<style id="nx-hebrew-month-style">
+.nx-hebrew-month strong{flex:1;min-width:115px;text-align:center;color:#3b6248;font-size:16px}.nx-calendar-grid button.nx-day{min-height:86px!important;gap:2px!important}.nx-day .nx-parsha:empty{display:none}.nx-day .nx-parsha{font-size:10px;line-height:1.2}.nx-day.nx-active small{color:#fff!important}@media(max-width:600px){.nx-hebrew-month button{font-size:11px!important;padding:7px!important}.nx-hebrew-month strong{min-width:85px;font-size:14px}.nx-calendar-grid button.nx-day{min-height:73px!important}.nx-day small{font-size:9px}.nx-day-title{font-size:9px;overflow-wrap:anywhere}}
+</style>
 <script id="experience-script">
 const portalNext=(()=>{
  const el=id=>document.getElementById(id),h=escapeHtml,money=n=>formatMoney(Number(n)||0),staff=()=>!!currentUser&&['admin','management','manager','deputy_manager'].includes(currentProfile?.role),admin=()=>staff()&&currentProfile.role==='admin',manager=()=>staff()&&['manager','deputy_manager'].includes(currentProfile.role),owned=uid=>staff()&&currentUser.id===uid;
@@ -7071,7 +7192,7 @@ const portalNext=(()=>{
  const safeGrade=id=>id!=null&&canAccessGrade(id),fmtDate=d=>String(d||'—'),monthNow=()=>today().slice(0,7),monthDate=id=>/^\d{4}-\d{2}$/.test(val(id))?val(id)+'-01':null;
  const DL=items=>'<dl class="nx-data">'+items.map(([k,v])=>'<dt>'+h(k)+'</dt><dd>'+h(v===undefined||v===null||v===''?'—':v)+'</dd>').join('')+'</dl>';
  const metric=(k,v)=>'<div class="nx-metric"><span>'+h(k)+'</span><strong>'+h(v)+'</strong></div>';
- const ts=v=>v?new Date(v).toLocaleString('en-US',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'}):'—';
+ const ts=portalHebrewDates.timestamp;
  async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
  function key(){return manager()?'satmar-grade-v1:'+currentUser.id:null;}
  function remember(){const k=key();if(!k)return;try{const x=val(this.id);if(x&&safeGrade(x)&&grades.some(g=>String(g.id)===x))localStorage.setItem(k,x);else if(!x)localStorage.removeItem(k);}catch(_){}}
@@ -7088,14 +7209,22 @@ const portalNext=(()=>{
  function showDetail(title){const d=dialog('nxDetailDialog');write('nxDetailTitle',title);write('nxDetailStatus','');el('nxDetailBody').replaceChildren();return ++detailSeq;}
  el('nxDetailDialog').addEventListener('close',()=>{detailSeq++;el('nxDetailBody').replaceChildren();});
  function requestDetail(row,source){
+  if(row?._legacy){if(!staff()||!portalLegacy.visible(row))return;const seq=showDetail('אלטע היסטאריע – פרטים'),uid=currentUser.id;
+   const render=()=>{if(seq===detailSeq&&owned(uid)&&el('nxDetailDialog').open)el('nxDetailBody').innerHTML=DL(portalLegacy.details(row));};
+   render();void portalHebrewDates.prepare([...row.absence_dates,row.created_at.slice(0,10)]).then(render).catch(()=>{});return;}
   if(!staff()||!row||(!safeGrade(row.grade_id)&&!isGlobalRole()))return;
   const isAbs=source==='absences',title=isAbs?'מלמד-ממלא מקום – פרטים':'הוצאה – פרטים';
-  showDetail(title);
-  const common=[['כיתה',gradeName(row.grade_id)||'—'],['דאטום',requestDates(row).map(approvalDateLabel).join(', ')||row.expense_date],['סארט',label(isAbs?row.absence_type:row.expense_type)],['אריינגעגעבן דורך',row._submittedBy],['אריינגעגעבן',ts(row.created_at)],['סטאטוס',isAbs?absenceApprovalStatus(row):expenseApprovalStatus(row)]];
-  if(isAbs){common.push(['מלמד',teacherName(row)],['ממלא מקום',row.substitute_name],['מלמד צייט',isBusTripRow(row)?'—':formatMinutes(absenceTeacherMinutes(row))],['ממלא מקום צייט',isBusTripRow(row)?busTripSummary(row):formatMinutes(absenceSubMinutes(row))],['אריגינעלער סכום',money(row.pay_amount)],['צוגעלייגט געבעטן',money(row.extra_pay)],['נישט באצאלן',row.no_payment?'יא':'ניין'],['סיבה פאר צוגעלייגט',row.extra_pay_reason],['אריבער באלאנס',row.allowance_override?'יא':'ניין']);}
+  const seq=showDetail(title),uid=currentUser.id;
+  const common=[['כיתה',gradeName(row.grade_id)||'—'],['דאטום',requestDates(row).map(portalHebrewDates.fullDate).join(', ')||portalHebrewDates.fullDate(row.expense_date)],['סארט',label(isAbs?row.absence_type:row.expense_type)],['אריינגעגעבן דורך',row._submittedBy],['אריינגעגעבן',ts(row.created_at)],['סטאטוס',isAbs?absenceApprovalStatus(row):expenseApprovalStatus(row)]];
+  if(isAbs){common.push(['מלמד',teacherName(row)],['ממלא מקום',row.substitute_name],['מלמד צייט',isBusTripRow(row)?'—':formatMinutes(absenceTeacherMinutes(row))],['ממלא מקום צייט',isBusTripRow(row)?busTripSummary(row):formatMinutes(absenceSubMinutes(row))],['אריגינעלער סכום',money(row.pay_amount)],['צוגעלייגט געבעטן',money(row.extra_pay)],['דארף אים באצאלן',row.no_payment?'ניין':'יא'],['סיבה פאר צוגעלייגט',row.extra_pay_reason],['אריבער באלאנס',row.allowance_override?'יא':'ניין']);}
   else common.push(['נאמען / פרטים',row.expense_description],['כמות',row.quantity],['געבעטן סכום',money(row.amount)]);
   common.push(['הערות',row.notes],['באשטעטיגט / אפגעזאגט',ts(row.approved_at)]);
   el('nxDetailBody').innerHTML=DL(common);
+  void portalHebrewDates.prepare([...requestDates(row),portalHebrewDates.isoTimestamp(row.created_at),portalHebrewDates.isoTimestamp(row.approved_at)]).then(()=>{
+    if(seq!==detailSeq||!owned(uid)||!el('nxDetailDialog').open)return;
+    for(const item of common){if(item[0]==='דאטום')item[1]=requestDates(row).map(portalHebrewDates.fullDate).join(', ')||portalHebrewDates.fullDate(row.expense_date);if(item[0]==='אריינגעגעבן')item[1]=ts(row.created_at);if(item[0]==='באשטעטיגט / אפגעזאגט')item[1]=ts(row.approved_at);}
+    el('nxDetailBody').innerHTML=DL(common);
+  }).catch(()=>{});
  }
  function openHistory(source,id,context){if(!staff())return;const rows=context==='history'?historyExportRows:(window.expenseRequestExportRows||[]);const r=rows.find(x=>String(x.id)===String(id)&&(context==='history'||(x._historySource==='absence'?'absences':'expenses')===source));requestDetail(r,source);}
  async function openTeacher(id){
@@ -7104,8 +7233,10 @@ const portalNext=(()=>{
   write('nxDetailStatus','לאדט...');
   try{const {data,error}=await scopeToGrades(db.from('absences').select('id,absence_date,absence_dates,absence_type,substitute_name,approval_status,teacher_hours,substitute_hours,absence_minutes,substitute_minutes,bus_trip_count,bus_trip_rate,grade_id').eq('teacher_id',t.id)).order('absence_date',{ascending:false}).limit(25);
    if(error)throw error;if(seq!==detailSeq||!owned(uid)||!el('nxDetailDialog').open)return;
-   const rows=(data||[]).filter(r=>safeGrade(r.grade_id));
-   el('nxTeacherRecent').innerHTML=rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h(label(r.absence_type))+'</strong>'+portalFinish.badge(r.approval_status)+'</div>'+h(requestDates(r).map(approvalDateLabel).join(', '))+' · '+h(r.substitute_name||'—')+'<br>'+h(isBusTripRow(r)?busTripSummary(r):'מלמד: '+formatMinutes(absenceTeacherMinutes(r))+' · ממלא מקום: '+formatMinutes(absenceSubMinutes(r)))+'</article>').join('')||'<p>קיין בקשות נאכנישט.</p>';write('nxDetailStatus','');
+   const old=await portalLegacy.rows('teacher',null,t.id);
+   if(seq!==detailSeq||!owned(uid)||!el('nxDetailDialog').open)return;
+   const rows=[...(data||[]).filter(r=>safeGrade(r.grade_id)),...old].sort((a,b)=>String(b.absence_date).localeCompare(String(a.absence_date))).slice(0,25);
+   el('nxTeacherRecent').innerHTML=rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h(label(r.absence_type))+'</strong>'+portalFinish.badge(r.approval_status,r._legacy?portalLegacy.status(r):undefined)+'</div>'+h(requestDates(r).map(approvalDateLabel).join(', '))+' · '+h(r.substitute_name||'—')+'<br>'+h(isBusTripRow(r)?busTripSummary(r):'מלמד: '+(r._legacy?portalLegacy.time(r,'teacher'):formatMinutes(absenceTeacherMinutes(r)))+' · ממלא מקום: '+(r._legacy?portalLegacy.time(r,'sub'):formatMinutes(absenceSubMinutes(r))))+'</article>').join('')||'<p>קיין בקשות נאכנישט.</p>';write('nxDetailStatus','');
   }catch(e){if(seq===detailSeq&&owned(uid))write('nxDetailStatus',msg);}
  }
  function openLow(){if(!staff())return;showDetail('מלמדים מיט ווייניג שעות');const rows=teachers.filter(t=>safeGrade(t.grade_id)).map(t=>({t,b:getBalance(t.id)})).filter(x=>x.b&&[x.b.sick_remaining_minutes,x.b.vacation_remaining_minutes].some(v=>v!=null&&Number(v)<=240)).sort((a,b)=>Math.min(a.b.sick_remaining_minutes,a.b.vacation_remaining_minutes)-Math.min(b.b.sick_remaining_minutes,b.b.vacation_remaining_minutes));
@@ -7120,10 +7251,11 @@ const portalNext=(()=>{
  document.addEventListener('click',e=>{const b=e.target.closest('[data-nx-teacher]');if(b)void openTeacher(b.dataset.nxTeacher);});
  // Review the exact payload built by the existing validation, before submission.
  async function review(source,rows){if(!staff()||!rows.length)return false;const p=rows[0],absence=source==='absences',dates=absence?[...new Set(rows.flatMap(r=>r.absence_dates?.length?r.absence_dates:[r.absence_date]))]:[p.expense_date],bus=absence&&p.absence_type==='bus_rabbi';
-  const lines=['סארט: '+label(absence?p.absence_type:p.expense_type),'כיתה: '+(gradeName(p.grade_id)||'—'),'דאטום: '+dates.map(approvalDateLabel).join(', ')];
+  const lines=['סארט: '+label(absence?p.absence_type:p.expense_type),'כיתה: '+(gradeName(p.grade_id)||'—'),'דאטום: '+dates.map(portalHebrewDates.fullDate).join(', ')];
   if(absence){lines.push('מלמד: '+teacherName(p),'ממלא מקום: '+p.substitute_name);
    if(bus)lines.push('טריפס: '+p.bus_trip_count+' פער טאג × '+money(p.bus_trip_rate));
-   else lines.push('מלמד: '+formatMinutes(p.absence_minutes),'ממלא מקום: '+formatMinutes(p.substitute_minutes),'צוגעלייגט: '+money(p.extra_pay),'נישט באצאלן: '+(p.no_payment?'יא':'ניין'));
+   else lines.push('מלמד: '+formatMinutes(p.absence_minutes),'ממלא מקום: '+formatMinutes(p.substitute_minutes),'צוגעלייגט: '+money(p.extra_pay));
+   lines.push('דארף אים באצאלן: '+(p.no_payment?'ניין':'יא'));
    lines.push('געבעטן סכום: '+money(rows.reduce((s,r)=>s+Number(r.pay_amount||0)+Number(r.extra_pay||0),0)));
    if(p.extra_pay_reason)lines.push('סיבה פאר צוגעלייגט: '+p.extra_pay_reason);
   }else lines.push('פרטים: '+p.expense_description,'כמות: '+p.quantity,'געבעטן סכום: '+money(p.amount));
@@ -7137,25 +7269,33 @@ const portalNext=(()=>{
  document.addEventListener('input',e=>{if(e.target.closest('#page-absence,#expenseReveal'))for(const id of Object.values(nextIds))el(id).classList.add('hidden');},true);
  // Calendar: each event date shown exactly once. No financial amounts assigned to individual dates.
  let calRows=[],calSeq=0;
- function openCalendar(){if(!admin())return;dialog('nxCalendarDialog');if(!val('nxCalendarMonth'))el('nxCalendarMonth').value=monthNow();void loadCalendar();}
- function moveMonth(step){if(!admin())return;const s=monthDate('nxCalendarMonth');if(!s)return;const d=new Date(s+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+step);el('nxCalendarMonth').value=d.toISOString().slice(0,7);void loadCalendar();}
- async function loadCalendar(){if(!admin())return;const day=monthDate('nxCalendarMonth'),uid=currentUser.id,seq=++calSeq;calRows=[];el('nxCalendarGrid').replaceChildren();el('nxCalendarDay').replaceChildren();if(!day)return;write('nxCalendarStatus','לאדט...');
-  try{const r=await rpc('portal_admin_absence_calendar',{p_month:day});if(seq!==calSeq||!owned(uid)||!admin()||!el('nxCalendarDialog').open)return;calRows=Array.isArray(r)?r:[];const d=new Date(day+'T12:00:00Z'),n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),first=d.getUTCDay(),counts=new Map();
+ const months={Calendar:null,Payees:null};
+ function selectedMonth(kind){const range=months[kind]||portalHebrewDates.monthRange(today());months[kind]=range;write('nx'+kind+'Month',range.title);return range;}
+ function openCalendar(){if(!admin())return;dialog('nxCalendarDialog');void loadCalendar();}
+ function currentMonth(kind){if(!admin()||!Object.hasOwn(months,kind))return;months[kind]=portalHebrewDates.monthRange(today());void (kind==='Calendar'?loadCalendar():loadPayees());}
+ function moveMonth(step,kind='Calendar'){if(!admin()||!Object.hasOwn(months,kind)||![-1,1].includes(step))return;const range=selectedMonth(kind),next=portalHebrewDates.monthRange(step===1?range.end:portalHebrewDates.shift(range.start,-1));if(next.start<'2000-01-01'||next.end>'2101-01-01')return;months[kind]=next;void (kind==='Calendar'?loadCalendar():loadPayees());}
+ async function loadCalendar(){if(!admin())return;const range=selectedMonth('Calendar'),day=range.start,uid=currentUser.id,seq=++calSeq;calRows=[];el('nxCalendarGrid').replaceChildren();el('nxCalendarDay').replaceChildren();if(!day)return;write('nxCalendarStatus','לאדט...');
+  try{const r=await rpc('portal_admin_absence_calendar_range',{p_from:range.start,p_to:range.end});if(seq!==calSeq||!owned(uid)||!admin()||!el('nxCalendarDialog').open)return;calRows=Array.isArray(r)?r:[];const d=new Date(day+'T12:00:00Z'),n=range.length,first=d.getUTCDay(),counts=new Map();
    for(const x of calRows)counts.set(x.day,(counts.get(x.day)||0)+1);
    const headings=['זונטאג','מאנטאג','דינסטאג','מיטוואך','דאנערשטאג','פרייטאג','שבת'].map(s=>'<div class="nx-day-title">'+s+'</div>').join('');
-   el('nxCalendarGrid').innerHTML=headings+'<span></span>'.repeat(first)+Array.from({length:n},(_,i)=>{const date=day.slice(0,8)+String(i+1).padStart(2,'0'),count=counts.get(date)||0;return '<button type="button" class="nx-day '+(count?'nx-has':'')+'" data-nx-day="'+date+'"><strong>'+(i+1)+'</strong><small>'+(count?count+' בקשות':'—')+'</small></button>';}).join('');
-   write('nxCalendarStatus',calRows.length+' טאג־איינגאבעס · אריינגערעכנט ווארטנדיגע און אפגעזאגטע. א גרופירטע בקשה ווייזט זיך אויף יעדן אויסגעקליבענעם טאג.');showDay(day.slice(0,7)===monthNow()?today():day);
+   el('nxCalendarGrid').innerHTML=headings+'<span></span>'.repeat(first)+Array.from({length:n},(_,i)=>{const date=portalHebrewDates.shift(day,i),count=counts.get(date)||0;return '<button type="button" class="nx-day '+(count?'nx-has':'')+'" data-nx-day="'+date+'" aria-pressed="false" aria-label="'+h(portalHebrewDates.fullDate(date))+'"><strong>'+h(hebrewNumeral(i+1))+'</strong><small>'+h(portalHebrewDates.dayParts(date).month)+'</small><small class="nx-parsha">'+h(translateParsha(parshaForDay(date)))+'</small><small dir="ltr">'+date.slice(5).replace('-','/')+'</small><small>'+(count?count+' בקשות':'—')+'</small></button>';}).join('');
+   write('nxCalendarStatus',calRows.length+' טאג־איינגאבעס · אריינגערעכנט ווארטנדיגע און אפגעזאגטע. א גרופירטע בקשה ווייזט זיך אויף יעדן אויסגעקליבענעם טאג.');showDay(today()>=range.start&&today()<range.end?today():day);
+   void portalHebrewDates.prepare([range.start,portalHebrewDates.shift(range.end,-1)]).then(()=>{
+     if(seq!==calSeq||!owned(uid)||!admin()||!el('nxCalendarDialog').open)return;
+     for(const b of el('nxCalendarGrid').querySelectorAll('[data-nx-day]')){const s=b.dataset.nxDay; b.querySelector('.nx-parsha').textContent=translateParsha(parshaForDay(s));b.setAttribute('aria-label',portalHebrewDates.fullDate(s));}
+     const selected=el('nxCalendarGrid').querySelector('.nx-active');if(selected)showDay(selected.dataset.nxDay);
+   }).catch(()=>{});
   }catch(e){if(seq===calSeq&&owned(uid))write('nxCalendarStatus',msg);}
  }
- function showDay(day){if(!admin())return;for(const b of el('nxCalendarGrid').querySelectorAll('[data-nx-day]'))b.classList.toggle('nx-active',b.dataset.nxDay===day);
-  const rows=calRows.filter(r=>r.day===day);el('nxCalendarDay').innerHTML='<h3>'+h(day)+'</h3>'+(rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h([r.teacher_name,gradeLabel(r.grade_name),label(r.kind)].filter(Boolean).join(' · '))+'</strong>'+portalFinish.badge(r.approval_status)+'</div>'+h('ממלא מקום: '+(r.payee||'—')+(r.grouped?' · טייל פון א גרופירטע בקשה':''))+'</article>').join('')||'<p>קיין איינגאבעס פאר דעם טאג.</p>');
+ function showDay(day){if(!admin())return;for(const b of el('nxCalendarGrid').querySelectorAll('[data-nx-day]')){const active=b.dataset.nxDay===day;b.classList.toggle('nx-active',active);b.setAttribute('aria-pressed',String(active));}
+  const rows=calRows.filter(r=>r.day===day);el('nxCalendarDay').innerHTML='<h3>'+h(portalHebrewDates.fullDate(day))+' · '+h(hebrewNumeral(portalHebrewDates.dayParts(day).day)+' '+portalHebrewDates.dayParts(day).month)+'</h3>'+(rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h([r.teacher_name,gradeLabel(r.grade_name),label(r.kind)].filter(Boolean).join(' · '))+'</strong>'+portalFinish.badge(r.approval_status,r.approval_status==='legacy_paid'?'אלטע היסטאריע':undefined)+'</div>'+h('ממלא מקום: '+(r.payee||'—')+(r.grouped?' · טייל פון א גרופירטע בקשה':''))+'</article>').join('')||'<p>קיין איינגאבעס פאר דעם טאג.</p>');
  }
  el('nxCalendarGrid').addEventListener('click',e=>{const b=e.target.closest('[data-nx-day]');if(b)showDay(b.dataset.nxDay);});
  el('nxCalendarDialog').addEventListener('close',()=>{calSeq++;calRows=[];el('nxCalendarGrid').replaceChildren();el('nxCalendarDay').replaceChildren();});
  let paySeq=0;
- function openPayees(){if(!admin())return;dialog('nxPayeesDialog');if(!val('nxPayeesMonth'))el('nxPayeesMonth').value=monthNow();void loadPayees();}
- async function loadPayees(){if(!admin())return;const month=monthDate('nxPayeesMonth'),uid=currentUser.id,seq=++paySeq;el('nxPayeesBody').replaceChildren();if(!month)return;write('nxPayeesStatus','לאדט...');
-  try{const r=await rpc('portal_admin_monthly_payees',{p_month:month});if(seq!==paySeq||!owned(uid)||!admin()||!el('nxPayeesDialog').open)return;const rows=r.rows||[];write('nxPayeesStatus',rows.length+' נעמען · סך הכל לויט כללים '+money(rows.reduce((s,x)=>s+Number(x.eligible||0),0))+(r.policy_configured?'':' · די באצאלונג־כללים זענען נישט פולשטענדיג.'));
+ function openPayees(){if(!admin())return;dialog('nxPayeesDialog');void loadPayees();}
+ async function loadPayees(){if(!admin())return;const range=selectedMonth('Payees'),month=range.start,uid=currentUser.id,seq=++paySeq;el('nxPayeesBody').replaceChildren();if(!month)return;write('nxPayeesStatus','לאדט...');
+  try{const r=await rpc('portal_admin_monthly_payees_range',{p_from:range.start,p_to:range.end});if(seq!==paySeq||!owned(uid)||!admin()||!el('nxPayeesDialog').open)return;const rows=r.rows||[];write('nxPayeesStatus',rows.length+' נעמען · סך הכל לויט כללים '+money(rows.reduce((s,x)=>s+Number(x.eligible||0),0))+(r.policy_configured?'':' · די באצאלונג־כללים זענען נישט פולשטענדיג.'));
    el('nxPayeesBody').innerHTML='<table><thead><tr><th>ממלא מקום</th><th>כיתות</th><th>בקשות</th><th>ווארט</th><th>סכום לויט כללים</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+h(x.payee)+'</td><td>'+h((x.grades||[]).map(gradeLabel).join(', '))+'</td><td>'+h(x.requests)+'</td><td>'+h(x.pending)+'</td><td>'+h(money(x.eligible))+'</td></tr>').join('')+'</tbody></table>';
   }catch(e){if(seq===paySeq&&owned(uid))write('nxPayeesStatus',msg);}
  }
@@ -7203,7 +7343,7 @@ const portalNext=(()=>{
  el('nxMfaFactors').addEventListener('click',e=>{const b=e.target.closest('[data-nx-remove-factor]');if(b)void removeFactor(Number(b.dataset.nxRemoveFactor));});
  el('nxMfaDialog').addEventListener('cancel',e=>{e.preventDefault();void closeMfa();});
  el('nxMfaDialog').addEventListener('close',()=>{clearEnrollment();verifiedFactors=[];});
- return {sync,restoreGrade,openTeacher,openLow,openNever,openHistory,review,saved,nextEntry,openCalendar,moveMonth,loadCalendar,openPayees,loadPayees,chart,clearChart,requireMfa,verifyLogin,openMfa,beginEnrollment,verifyEnrollment,closeMfa};
+ return {sync,restoreGrade,openTeacher,openLow,openNever,openHistory,review,saved,nextEntry,openCalendar,moveMonth,currentMonth,loadCalendar,openPayees,loadPayees,chart,clearChart,requireMfa,verifyLogin,openMfa,beginEnrollment,verifyEnrollment,closeMfa};
 })();
 
 
