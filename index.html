@@ -894,6 +894,14 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
     <button id="cancelPasswordSetupButton" type="button" class="secondary" onclick="leavePasswordSetup()" style="width:100%;margin-top:12px">צוריק צו אריינלאגן</button>
   </div>
 </section>
+<section class="hidden" id="nxMfaLogin" style="max-width:480px;margin:35px auto">
+ <div class="panel"><h2>צווייטע באשטעטיגונג</h2><p>לייג אריין דעם קאוד פון דיין Authenticator אפליקאציע.</p>
+ <div class="field"><label for="nxMfaLoginFactor">אפליקאציע</label><select id="nxMfaLoginFactor"></select></div>
+ <div class="field"><label for="nxMfaLoginCode">6 ציפערן</label><input id="nxMfaLoginCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></div>
+ <button type="button" id="nxMfaLoginVerify" onclick="portalNext.verifyLogin()">באשטעטיגן און אריינלאגן</button>
+ <button type="button" class="secondary" onclick="logout()">אויסלאגן</button><p id="nxMfaLoginStatus" role="status"></p></div>
+</section>
+
 <div id="app" class="hidden">
 <nav>
 <button type="button" id="plOverviewNav" class="hidden" onclick="showPage('admin-overview',this)">איבערבליק</button>
@@ -942,6 +950,10 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
    <button type="button" class="secondary" onclick="portalPolish.openTool('audit')">היסטאריע פון שינויים</button>
    <button type="button" class="secondary" onclick="portalFinish.openCorrections()">שינויים וואס ווארטן</button>
    <button type="button" class="secondary" onclick="portalPolish.openTool('stats')">חודש'ליכע / יארליכע ריפארטס</button>
+   <button type="button" class="secondary" onclick="portalNext.openCalendar()">קאלענדער פון מלמדים</button>
+   <button type="button" class="secondary" onclick="portalNext.openPayees()">סכומים לויט ממלא מקום</button>
+   <button type="button" class="secondary" onclick="portalNext.openLow()">ווייניג שעות געבליבן</button>
+   <button type="button" class="secondary" onclick="portalNext.openNever()">נאכנישט אריינגעלאגט</button>
    <button type="button" class="secondary" onclick="portalPolish.openBackup()">אראפלאדן א קאפיע</button>
   </div>
   <p class="pl-subtext">די איבערבליק איז לויטן צייט ווען די בקשה איז אריינגעגעבן געווארן, זונטאג ביז שבת (ניו יארק). דער סכום איז נישט די דאנערשטאג־באצאלונגס ליסטע און נישט געלט וואס איז באצאלט געווארן.</p>
@@ -972,6 +984,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <div class="teachers-toolbar">
   <button type="button" class="secondary" onclick="downloadTeachersCsv()"><span aria-hidden="true">⇩</span> דאונלאוד מלמדים (Excel)</button>
   <button type="button" class="secondary" onclick="printAllTeachersPdf()">אלע מלמדים – דרוקן / PDF</button>
+  <button type="button" class="secondary" onclick="portalNext.openLow()">מלמדים מיט ווייניג שעות</button>
   <span class="muted">דער דאונלאוד נעמט אריין די איצטיגע זוך און כיתה־פילטערס.</span>
 </div>
 <div class="table-wrap teachers-table-wrap">
@@ -1144,7 +1157,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 </div>
 <button class="absence-submit-btn" onclick="saveAbsence()">אריינגעבן די מלמד-ממלא מקום</button>
-<div id="absenceMessage"></div>
+<div id="absenceMessage"></div><div class="nx-next-row hidden" id="nxNextAbsence"><button type="button" class="secondary" onclick="portalNext.nextEntry('absence')">אנהייבן א נייע בקשה</button></div>
 </div>
 </section>
 <section id="page-history" class="page hidden">
@@ -1225,7 +1238,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 <textarea id="expenseNotes" placeholder="נאך הערות, אויב ס'איז דא"></textarea>
 </div>
 <button id="expenseSubmitButton" type="button" onclick="saveExpense()">איינגעבן בקשה</button>
-<div id="expenseMessage"></div>
+<div id="expenseMessage"></div><div class="nx-next-row hidden" id="nxNextExpense"><button type="button" class="secondary" onclick="portalNext.nextEntry('expense')">אנהייבן א נייע בקשה</button></div>
 </div></div>
 </div>
 <div class="panel">
@@ -1293,7 +1306,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
     <div class="staff-list-heading">
       <h2>אקטיווע אקאונטס <span id="staffListCount"></span></h2>
       <div class="staff-actions">
-        <button id="staffOpenImport" type="button" aria-expanded="false" aria-controls="staffImportPanel">עפענען נייע אקאונטס</button>
+        <button type="button" class="secondary" onclick="portalNext.openNever()">נאכנישט אריינגעלאגט</button><button id="staffOpenImport" type="button" aria-expanded="false" aria-controls="staffImportPanel">עפענען נייע אקאונטס</button>
       </div>
     </div>
     <div class="staff-list-filters"><div class="field staff-list-search">
@@ -1387,7 +1400,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
     <div class="px-helpline" id="pxAdminHelp"></div>
     <button type="button" class="secondary px-small" onclick="portalExtras.load()">דערפרישן</button>
     <div id="pxAdminStatus" role="status" aria-live="polite"></div>
-    <div class="table-wrap" id="pxAdminTable"></div>
+    <div id="nxStatsChart"></div><div class="table-wrap" id="pxAdminTable"></div>
     <div id="pxAdminPager" class="px-pager hidden">
       <button class="secondary" type="button" id="pxPrev">פריערדיגער בלעטל</button>
       <span id="pxPageNum"></span>
@@ -1395,6 +1408,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
     </div>
   </details>
 </div>
+<div class="panel"><h2>צווייטע באשטעטיגונג – טעסט</h2><p class="pl-subtext">אפציאנעל פאר דיין אייגענעם אקאונט מיט א Authenticator אפליקאציע. די צווייטע באשטעטיגונג ווערט געפרעגט ביים אריינלאגן אין פארטאל; נאכנישט פארפליכטעט אויף אלע דירעקטע דאטא־צוטריטן. פארלאז זיך נישט דערויף אלס פולע זיכערהייט.</p><button type="button" class="secondary" onclick="portalNext.openMfa()">איינשטעלן צווייטע באשטעטיגונג</button></div>
 <div id="plBackupPanel" class="panel hidden"><h2>באקאפ פון רעקארדס</h2><p class="pl-subtext">אראפלאדן אלע חשבון־יארן, מלמדים, בקשות, הוצאות, כיתות, שעות, ריפארט־רעקארדס און שינויים אין איין JSON פייל. נישט קיין פעסווארדס אדער א גאנצע דאטאבעיס־ריסטאר.</p><button type="button" id="plBackupButton" onclick="portalPolish.backup()">אראפלאדן א קאפיע</button><p id="plBackupStatus" class="pl-subtext" aria-live="polite"></p></div>
 </section>
 
@@ -1421,6 +1435,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
     </div>
     <div id="adminScheduleMessage" role="status" aria-live="polite"></div>
     <div id="adminReportMessage" role="status" aria-live="polite"></div>
+    <div class="nx-toolbar"><button type="button" class="secondary" onclick="portalNext.openPayees()">חודש׳ליכע סכומים לויט ממלא מקום</button></div>
     <details class="lf-test-box"><summary>טעסט־ריפארט בלויז פארן אדמין</summary><div class="lf-actions"><button type="button" class="secondary" onclick="portalFinish.sampleReport()">זען / דרוקן א מוסטער</button></div><p class="pl-subtext">צו שיקן א טעסט־אימעיל מיט מוסטער־רעקארדס, לויפט <code>sendWeeklyReportTest</code> אין דעם עקזיסטירנדעם Google Apps Script. דאס שיקט נאר צום איינגעשטעלטן אדמין, נישט צו די מנהלים. דער קנעפל דא שיקט נישט קיין אימעיל.</p></details>
   </div>
 <div id="adminReportContent" class="hidden">
@@ -2387,6 +2402,7 @@ async function startApp(){
     message("loginMessage","דער אקאונט האט נישט קיין צוטריט צום פארטאל. ווענד זיך צום אדמין.","error");
     return;
   }
+  if(typeof portalNext!=="undefined"&&!await portalNext.requireMfa(profile))return;
   currentProfile=profile;
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
@@ -2408,6 +2424,7 @@ async function startApp(){
   if(typeof substituteDirectory!=="undefined")substituteDirectory.sync();
   if(typeof portalPolish!=="undefined"){portalPolish.populateGrades();portalPolish.sync();}
   if(typeof portalFinish!=="undefined")portalFinish.sync();
+  if(typeof portalNext!=="undefined")portalNext.sync();
   const reviewRefs=parseEmailReview(window.location.search);
   if(reviewRefs?.length&&isGlobalRole()){
     await openEmailReview(reviewRefs);
@@ -2498,6 +2515,7 @@ const first=id==="teacherGradeFilter"
   :'<option value="">קלויב א כיתה</option>';
 el.innerHTML=first+grades.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
 if(id==="absenceGrade"&&!isGlobalRole()&&grades.length===1)el.value=String(grades[0].id);
+if(id==="absenceGrade"&&typeof portalNext!=="undefined")portalNext.restoreGrade(id);
 });
 }
 async function loadTeachers(){
@@ -2572,7 +2590,7 @@ function renderTeachers(){
   table.innerHTML=rows.map(t=>{
     const b=getBalance(t.id);
     return `<tr>
-      <td><span class="teacher-name-text">${escapeHtml(t.full_name)}</span></td>
+      <td><button type="button" class="nx-name teacher-name-text" data-nx-teacher="${escapeHtml(t.id)}">${escapeHtml(t.full_name)}</button></td>
       <td><span class="teacher-grade-chip">${escapeHtml(gradeName(t.grade_id))}</span></td>
       <td><span class="teacher-balance-value">${b?portalFinish.balance(b.vacation_remaining_minutes):"—"}</span></td>
       <td><span class="teacher-balance-value">${b?portalFinish.balance(b.sick_remaining_minutes):"—"}</span></td>
@@ -2895,6 +2913,7 @@ async function saveBusTrips(gradeId,teacherId){
     pay_amount:Math.round(info.rate*100)*info.count/100,extra_pay:0,extra_pay_reason:null,
     notes:notes||null,approval_status:"not_required",created_by:currentUser.id,days_used:0,absence_minutes:0
   }));
+  if(typeof portalNext!=="undefined"&&!await portalNext.review("absences",payloads))return;
   const {data,error}=await portalInsertAbsences(payloads,"id,approval_status,pay_amount");
   if(error){message("absenceMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
   if(Array.isArray(data)&&data.length===payloads.length&&typeof portalExtras!=="undefined")await portalExtras.resetDraft();
@@ -2919,6 +2938,7 @@ async function saveBusTrips(gradeId,teacherId){
   await loadPendingApprovals();
   renderTeachers();
   showSelectedBalance();
+  if(Array.isArray(data)&&data.length===payloads.length&&typeof portalNext!=="undefined")portalNext.saved("absence");
 }
 // The database preflight is authoritative; this warning is immediate feedback.
 function refreshAllowanceWarning(){
@@ -3114,6 +3134,7 @@ const payloads=[{
   approval_status:(extra>0||noPayment)?"pending":"not_required",created_by:currentUser.id,
   days_used:0,absence_minutes:totalTeacher,substitute_minutes:totalSub
 }];
+if(typeof portalNext!=="undefined"&&!await portalNext.review("absences",payloads))return;
 const checked=await saveAllowanceCheckedAbsences(teacherId,type,payloads);
 if(checked.cancelled){message("absenceMessage","די בקשה איז נישט אריינגעגעבן געווארן.","notice");return;}
 if(checked.checkFailed){message("absenceMessage","מען האט נישט געקענט באשטעטיגן דעם באלאנס. פרובירט נאכאמאל.","error");return;}
@@ -3176,6 +3197,7 @@ renderOverview();
 await loadPendingApprovals();
 renderTeachers();
 showSelectedBalance();
+if(typeof portalNext!=="undefined")portalNext.saved("absence");
 }
 function getExpenseType(){
 return document.querySelector('input[name="expenseType"]:checked')?.value||"";
@@ -3194,6 +3216,7 @@ const available=grades.filter(g=>canAccessGrade(g.id));
 el.innerHTML='<option value="">קלויב א כיתה</option>'+available.map(g=>`<option value="${g.id}">${escapeHtml(gradeLabel(g.name))}</option>`).join("");
 if(available.some(g=>String(g.id)===previous))el.value=previous;
 else if(available.length===1)el.value=String(available[0].id);
+if(typeof portalNext!=="undefined")portalNext.restoreGrade("expenseGrade");
 }
 function updateExpenseType(){
 const type=getExpenseType();
@@ -3281,6 +3304,7 @@ async function saveExpenseImpl(){
     expense_description:description||null,
     friday_only:false
   };
+  if(typeof portalNext!=="undefined"&&!await portalNext.review("expenses",[payload]))return;
   const {data:savedExpenses,error}=await db.from("expenses").insert(payload).select("id,approval_status,expense_type");
   if(error){message("expenseMessage","עס איז נישט געלונגען: "+error.message,"error");return;}
   const saved = savedExpenses?.[0];
@@ -3314,6 +3338,7 @@ async function saveExpenseImpl(){
   await loadPendingApprovals();
   const visibleAfterSave=Array.isArray(refreshedExpenseRows)&&saved?.id!=null&&
     refreshedExpenseRows.some(e=>e._historySource==="expense"&&String(e.id)===String(saved.id));
+  if(visibleAfterSave&&typeof portalNext!=="undefined")portalNext.saved("expense");
   if(!visibleAfterSave){
     message("expenseMessage","די הוצאה איז אריינגעגעבן געווארן, אבער זי איז נישט צוריקגעקומען אין דער היסטאריע. ביטע גיב עס נישט אריין נאכאמאל ביז מען האט דאס נאכגעקוקט.","notice");
   }
@@ -3425,7 +3450,7 @@ async function loadExpenses(){
   const canDelete=currentProfile.role==="admin";
   if(actionsHead)actionsHead.textContent=canDelete?"אדמין / באשטעטיגונג":(canApprove?"באשטעטיגונג / קאפירן":"קאפירן");
   tbody.innerHTML=rows.map(row=>{
-    let actions=portalFinish.editButton(row,row._historySource==="absence"?"absences":"expenses")+`<button type="button" class="secondary pl-copy" data-pl-copy-expense="${escapeHtml(row.id)}" data-pl-copy-kind="${row._historySource}">קאפירן</button> `;
+    let actions=`<button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(row.id)}" data-nx-source="${row._historySource==="absence"?"absences":"expenses"}">פרטים</button> `+portalFinish.editButton(row,row._historySource==="absence"?"absences":"expenses")+`<button type="button" class="secondary pl-copy" data-pl-copy-expense="${escapeHtml(row.id)}" data-pl-copy-kind="${row._historySource}">קאפירן</button> `;
     if(canApprove&&row.approval_status==="pending"){
       actions+=row._historySource==="absence"
         ?`<button type="button" data-review-absence="${escapeHtml(row.id)}" data-status="approved">באשטעטיגן</button> <button type="button" class="secondary" data-review-absence="${escapeHtml(row.id)}" data-status="rejected">אפזאגן</button>`
@@ -3447,6 +3472,7 @@ async function loadExpenses(){
     </tr>`;
   }).join("")||'<tr><td colspan="9">נאך נישטא קיין הוצאות / בקשות. וויקאציע, אונס און באס רבי פון דער מלמד־ממלא מקום איינגאבע ווערן אויך געוויזן דא.</td></tr>';
   tbody.onclick=async event=>{
+    const detail=event.target.closest("[data-nx-detail-id]");if(detail){portalNext.openHistory(detail.dataset.nxSource,detail.dataset.nxDetailId,"expense");return;}
     const edit=event.target.closest("[data-lf-edit-id]");if(edit){void portalFinish.openEdit(edit.dataset.lfEditSource,edit.dataset.lfEditId);return;}
     const copy=event.target.closest("[data-pl-copy-expense]");if(copy){if(copy.dataset.plCopyKind==="absence")portalPolish.copyAbsenceFromExpenses(copy.dataset.plCopyExpense);else portalPolish.copy("expenses",copy.dataset.plCopyExpense);return;}
     const absenceButton=event.target.closest("[data-review-absence]");
@@ -3696,10 +3722,11 @@ async function loadHistory(){
         <td>${isBusTripRow(a)?escapeHtml(busTripSummary(a)):formatMinutes(absenceSubMinutes(a))}</td>
         <td>${formatMoney(payableAbsence(a))}</td>
         <td>${portalFinish.badge(a.approval_status,status)}</td>
-        <td>${portalFinish.editButton(a,"absences")}<button type="button" class="secondary pl-copy" data-pl-copy-history="${escapeHtml(a.id)}">קאפירן</button> ${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
+        <td><button type="button" class="secondary pl-copy" data-nx-detail-id="${escapeHtml(a.id)}">פרטים</button> ${portalFinish.editButton(a,"absences")}<button type="button" class="secondary pl-copy" data-pl-copy-history="${escapeHtml(a.id)}">קאפירן</button> ${isAdmin?`<button type="button" class="secondary admin-delete-btn" data-delete-source="absences" data-delete-id="${escapeHtml(a.id)}">אויסמעקן</button>`:""}</td>
       </tr>`;
     }).join("")||'<tr><td colspan="10">נישטא קיין רעזולטאטן.</td></tr>';
     body.onclick=async event=>{
+      const detail=event.target.closest("[data-nx-detail-id]");if(detail){portalNext.openHistory("absences",detail.dataset.nxDetailId,"history");return;}
       const edit=event.target.closest("[data-lf-edit-id]");if(edit){void portalFinish.openEdit(edit.dataset.lfEditSource,edit.dataset.lfEditId);return;}
       const copy=event.target.closest("[data-pl-copy-history]");if(copy){portalPolish.copy("absences",copy.dataset.plCopyHistory);return;}
       const button=event.target.closest("[data-delete-source]");
@@ -6645,7 +6672,7 @@ const portalPolish=(()=>{
  const statKeys=['requests','pending','sick_minutes','vacation_minutes','teacher_minutes','sub_minutes','trips','substitute_eligible','expense_eligible','eligible'];
  const statHeaders=['כיתה','בקשות','ווארט','אונס','וויקאציע','מלמד שעות','ממלא מקום שעות','טריפס','ממלא מקום סכום','אנדערע הוצאות','סך הכל'];
  function statSelect(id,options){const s=el(id),old=s.value;s.replaceChildren(...options.map(([t,v])=>new Option(t,v)));if([...s.options].some(o=>o.value===old))s.value=old;}
- function statsClear(){stats=null;el('plStatsPdf').disabled=true;}
+ function statsClear(){stats=null;el('plStatsPdf').disabled=true;if(typeof portalNext!=="undefined")portalNext.clearChart();}
  function prepareStats(rows,result){
    if(!admin())return;
    stats={owner:currentUser.id,year:val('pxStatsYear'),rows,policy:result?.policy_configured===true};
@@ -6664,14 +6691,14 @@ const portalPolish=(()=>{
    const sum=Object.fromEntries(statKeys.map(k=>[k,rows.reduce((a,r)=>a+r[k],0)]));sum.grade_name='סך הכל';
    const cells=r=>[gradeLabel(r.grade_name),r.requests,r.pending,formatMinutes(r.sick_minutes),formatMinutes(r.vacation_minutes),formatMinutes(r.teacher_minutes),formatMinutes(r.sub_minutes),r.trips,money(r.substitute_eligible),money(r.expense_eligible),money(r.eligible)];
    const period=(schoolYears.find(y=>y.start===stats.year)?.name||stats.year)+(month?' · '+month:' · גאנצע יאר')+(grade?' · '+gradeLabel(grade):'');
-   return {rows:rows.map(cells),total:cells(sum),sum,period,policy:stats.policy};
+   return {rows:rows.map(cells),chartRows:rows,total:cells(sum),sum,period,policy:stats.policy};
  }
  function renderStats(){
    const d=statsData();if(!d)return;
    write('pxAdminHelp','לויטן ערשטן דאטום פון יעדער בקשה. שעות פון אפגעזאגטע בקשות ווערן נישט גערעכנט; סכומים לויט די באצאלונג־כללים, נישט באצאלטע געלט.'+(!d.policy?' די באצאלונג־כללים זענען נישט פולשטענדיג.':''));
    const cells=(r,tag)=>r.map(v=>'<'+tag+'>'+h(v)+'</'+tag+'>').join('');
    el('pxAdminTable').innerHTML='<table><thead><tr>'+cells(statHeaders,'th')+'</tr></thead><tbody>'+d.rows.map(r=>'<tr>'+cells(r,'td')+'</tr>').join('')+'</tbody><tfoot><tr>'+cells(d.total,'td')+'</tr></tfoot></table>';
-   el('plStatsPdf').disabled=false;write('pxAdminStatus',d.rows.length?'':'עס זענען נישטא קיין רעקארדס פאר דעם אויסוואל.');
+   if(typeof portalNext!=="undefined")portalNext.chart(d.chartRows);el('plStatsPdf').disabled=false;write('pxAdminStatus',d.rows.length?'':'עס זענען נישטא קיין רעקארדס פאר דעם אויסוואל.');
  }
  function printStats(){const d=statsData();if(!d||el('plStatsPdf').disabled)return;portalPrintTable('חודש׳ליכע / יארליכע ריפארטס',d.period,statHeaders,[...d.rows,d.total],d.sum.requests+' בקשות · '+money(d.sum.eligible),{landscape:true,note:'סכומים לויט די יעצטיגע כללים; נישט באצאלטע געלט. בקשות פון מערערע טעג געהערן צום חודש פונעם ערשטן טאג.'+(!d.policy?' די באצאלונג־כללים זענען נישט פולשטענדיג.':'')});}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
@@ -6965,6 +6992,218 @@ const portalFinish=(()=>{
    'טעסט סך הכל: $105.00',{landscape:true,note:'מוסטער נאר. קיין אימעיל איז נישט געשיקט געווארן, קיין רעקארד נישט געמאכט, און קיין געלט נישט באצאלט.'});
  }
  return {sync,confirm:confirmUI,ask,toast,reason,badge,balance,openSearch,loadMyOverview,editButton,openEdit,closeEdit,submitEdit,openCorrections,closeCorrections,loadCorrections,openBulk,closeBulk,loadBulk,approveBulk,sampleReport};
+})();
+
+</script>
+<style id="experience-styles">
+/* A compact, consistent continuation of the existing Satmar portal. */
+:root{--nx-green:#3b6248;--nx-line:#dce6de;--nx-surface:#f6f9f6;--nx-header:62px}
+body.nx-signed>header{position:sticky!important;top:0!important;z-index:60!important;background:#f1f6f1!important;box-shadow:0 3px 10px #25392b0c!important;overflow:visible!important}
+body.nx-signed #app>nav{position:sticky!important;top:var(--nx-header)!important;z-index:51!important;background:#f8fbf8!important;box-shadow:0 3px 9px #25392b0a!important;flex-wrap:wrap!important}
+#app>nav button:not(.hidden){display:inline-flex!important;align-items:center;justify-content:center;gap:5px}
+#app>nav button .nx-icon{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#app>nav button.active .nx-icon{opacity:1}
+button.nx-name{padding:4px 2px!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#315c43!important;text-decoration:underline;text-decoration-color:#b9cbbd;text-underline-offset:3px;font-size:inherit!important;text-align:right!important}
+.nx-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.nx-toolbar input[type=month]{width:auto;min-width:135px}
+.nx-detail-body{display:grid;gap:10px}
+.nx-detail-body .nx-data{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:0;border:1px solid var(--nx-line);border-radius:9px;overflow:hidden}
+.nx-data dt,.nx-data dd{margin:0;padding:10px 11px;border-bottom:1px solid var(--nx-line);white-space:pre-wrap;overflow-wrap:anywhere}
+.nx-data dt{font-size:12px;background:var(--nx-surface);color:#557064;font-weight:600}
+.nx-data dd{font-size:14px;background:#fff}
+.nx-metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+.nx-metric{border:1px solid var(--nx-line);background:#f9fbf9;border-radius:9px;padding:12px}
+.nx-metric span{display:block;color:#53685a;font-size:12px}.nx-metric strong{display:block;color:#3b6248;font-size:20px;margin-top:4px}
+.nx-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.nx-day-title{text-align:center;font-size:11px;color:#617468}
+.nx-calendar-grid button.nx-day{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px!important;padding:5px 2px!important;font-size:13px!important;background:#f6f9f6!important;color:#355341!important;border:1px solid var(--nx-line)!important;border-radius:6px!important;box-shadow:none!important}
+.nx-calendar-grid button.nx-day.nx-has{background:#e6f1e8!important}
+.nx-calendar-grid button.nx-day.nx-active{background:#3b6248!important;color:#fff!important;border-color:#3b6248!important}
+.nx-day small{font-size:10px}
+.nx-chart{padding:12px;border:1px solid var(--nx-line);border-radius:9px;margin:12px 0}
+.nx-chart-row{display:grid;grid-template-columns:85px minmax(0,1fr) minmax(78px,auto);align-items:center;gap:9px;margin:8px 0;font-size:12px}
+.nx-bar-track{height:16px;border-radius:5px;background:#edf3ee;overflow:hidden;display:flex;direction:ltr}
+.nx-bar-sub{background:#8cae95}.nx-bar-exp{background:#477457}
+.nx-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#52665a}.nx-legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:#8cae95;margin-left:5px}.nx-legend span+span:before{background:#477457}
+.nx-next-row{margin:9px 0 0;display:flex;gap:7px}.nx-next-row.hidden{display:none!important}
+#nxMfaSecret{display:block;overflow-wrap:anywhere;user-select:all;letter-spacing:1px;padding:8px;background:#f4f7f4;border-radius:5px}
+.nx-qr{width:166px;height:166px;display:block;margin:auto;object-fit:contain}
+.nx-qr.hidden{display:none!important}
+@media(max-width:720px){body.nx-signed #app>nav{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:thin;padding:5px 9px!important}#app>nav button{flex:none!important;font-size:12px!important;padding:6px 8px!important}#app>nav button .nx-icon{width:13px;height:13px}.nx-calendar-grid{gap:3px}.nx-calendar-grid button.nx-day{min-height:49px!important}.nx-toolbar{gap:5px}.nx-data dt,.nx-data dd{padding:7px 8px}.nx-chart-row{grid-template-columns:62px 1fr 70px;gap:5px}}
+</style>
+<dialog class="lf-dialog lf-wide nx-dialog" id="nxDetailDialog" aria-labelledby="nxDetailTitle">
+  <div class="lf-heading"><h2 id="nxDetailTitle"></h2><button type="button" class="secondary" onclick="this.closest('dialog').close()">פארמאכן</button></div>
+  <p id="nxDetailStatus" role="status" class="pl-subtext"></p><div id="nxDetailBody" class="nx-detail-body lf-scroll"></div>
+</dialog>
+<dialog class="lf-dialog lf-wide" id="nxCalendarDialog" aria-labelledby="nxCalendarTitle">
+  <div class="lf-heading"><h2 id="nxCalendarTitle">קאלענדער פון מלמדים וואס האבן געפעלט</h2><button type="button" class="secondary" onclick="this.closest('dialog').close()">פארמאכן</button></div>
+  <div class="nx-toolbar"><button type="button" class="secondary" onclick="portalNext.moveMonth(-1)">פריערדיגער חודש</button><label for="nxCalendarMonth">חודש</label><input id="nxCalendarMonth" type="month" onchange="portalNext.loadCalendar()"><button type="button" class="secondary" onclick="portalNext.moveMonth(1)">קומענדיגער חודש</button></div>
+  <p id="nxCalendarStatus" role="status" class="pl-subtext"></p>
+  <div id="nxCalendarGrid" class="nx-calendar-grid" dir="rtl"></div>
+  <div id="nxCalendarDay" class="nx-detail-body lf-scroll"></div>
+</dialog>
+<dialog class="lf-dialog lf-wide" id="nxPayeesDialog" aria-labelledby="nxPayeesTitle">
+  <div class="lf-heading"><h2 id="nxPayeesTitle">ממלאי מקום – סך הכל לויט נאמען</h2><button type="button" class="secondary" onclick="this.closest('dialog').close()">פארמאכן</button></div>
+  <div class="nx-toolbar"><label for="nxPayeesMonth">חודש</label><input type="month" id="nxPayeesMonth" onchange="portalNext.loadPayees()"><button type="button" class="secondary" onclick="portalNext.loadPayees()">דערפרישן</button></div>
+  <p class="pl-subtext">לויט די יעצטיגע באצאלונג־כללים און ערשטן דאטום פון יעדע בקשה. נישט קיין ליסטע פון וויפיל מ'דארף למעשה באצאלן אדער וויפיל מ'האט שוין באצאלט.</p>
+  <p id="nxPayeesStatus" role="status" class="pl-subtext"></p><div class="table-wrap" id="nxPayeesBody"></div>
+</dialog>
+<dialog class="lf-dialog" id="nxMfaDialog" aria-labelledby="nxMfaTitle">
+ <div class="lf-heading"><h2 id="nxMfaTitle">צווייטע באשטעטיגונג</h2><button type="button" class="secondary" id="nxMfaClose" onclick="portalNext.closeMfa()">פארמאכן</button></div>
+ <p id="nxMfaMessage" role="status"></p>
+ <div id="nxMfaFactors"></div>
+ <div id="nxMfaEnrollment" class="hidden">
+  <p>לייג צו דעם שליסל אין דיין Authenticator אפליקאציע. היט א צווייטע זיכערע מיטל פארן זעלבן אקאונט. טייל נישט מיט אנדערע.</p>
+  <img id="nxMfaQr" class="nx-qr hidden" alt="Authenticator QR code">
+  <p><strong id="nxMfaSecret" dir="ltr"></strong></p>
+  <div class="field"><label for="nxMfaEnrollCode">6 ציפערן פון דער אפליקאציע</label><input id="nxMfaEnrollCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></div>
+  <button id="nxMfaVerifyEnroll" type="button" onclick="portalNext.verifyEnrollment()">אקטיוויזירן</button>
+ </div>
+ <button id="nxMfaBegin" type="button" onclick="portalNext.beginEnrollment()">צולייגן א באשטעטיגונגס־אפליקאציע</button>
+ <p class="pl-subtext">נאר פאר דיין אייגענעם אקאונט. נישט קיין חובה. אן אפליקאציע קען מען פארלירן צוטריט; מאך נישט אקטיוו פאר דו האסט א זיכערע וועג צוריק.</p>
+</dialog>
+
+<script id="experience-script">
+const portalNext=(()=>{
+ const el=id=>document.getElementById(id),h=escapeHtml,money=n=>formatMoney(Number(n)||0),staff=()=>!!currentUser&&['admin','management','manager','deputy_manager'].includes(currentProfile?.role),admin=()=>staff()&&currentProfile.role==='admin',manager=()=>staff()&&['manager','deputy_manager'].includes(currentProfile.role),owned=uid=>staff()&&currentUser.id===uid;
+ const write=(id,s)=>{const e=el(id);if(e)e.textContent=s;},val=id=>el(id)?.value||'',dialog=id=>{const d=el(id);if(!d.open)d.showModal();return d;},msg='מען האט נישט געקענט לאדן די אינפארמאציע. פראבירט ווידער.';
+ const label=t=>t==='regular'?'געווענליך':expenseTypeLabel(t),teacherName=r=>r.teachers?.full_name||teachers.find(t=>String(t.id)===String(r.teacher_id))?.full_name||'—';
+ const safeGrade=id=>id!=null&&canAccessGrade(id),fmtDate=d=>String(d||'—'),monthNow=()=>today().slice(0,7),monthDate=id=>/^\d{4}-\d{2}$/.test(val(id))?val(id)+'-01':null;
+ const DL=items=>'<dl class="nx-data">'+items.map(([k,v])=>'<dt>'+h(k)+'</dt><dd>'+h(v===undefined||v===null||v===''?'—':v)+'</dd>').join('')+'</dl>';
+ const metric=(k,v)=>'<div class="nx-metric"><span>'+h(k)+'</span><strong>'+h(v)+'</strong></div>';
+ const ts=v=>v?new Date(v).toLocaleString('en-US',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'}):'—';
+ async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+ function key(){return manager()?'satmar-grade-v1:'+currentUser.id:null;}
+ function remember(){const k=key();if(!k)return;try{const x=val(this.id);if(x&&safeGrade(x)&&grades.some(g=>String(g.id)===x))localStorage.setItem(k,x);else if(!x)localStorage.removeItem(k);}catch(_){}}
+ function preferredGrade(){const k=key();if(!k)return '';try{const x=localStorage.getItem(k)||'';return grades.some(g=>String(g.id)===x&&safeGrade(g.id))?x:'';}catch(_){return '';}}
+ function restoreGrade(id){const e=el(id);if(e&&!e.value){const g=preferredGrade();if(g&&[...e.options].some(o=>o.value===g))e.value=g;}}
+ function syncHeader(){const signed=!!(currentUser&&currentProfile)&&!el('app').classList.contains('hidden');document.body.classList.toggle('nx-signed',signed);const header=document.querySelector('body>header');if(header)document.documentElement.style.setProperty('--nx-header',Math.ceil(header.getBoundingClientRect().height)+'px');}
+ function sync(){syncHeader();for(const id of ['absenceGrade','expenseGrade']){const e=el(id);if(!e.dataset.nxRemember){e.dataset.nxRemember='1';e.addEventListener('change',remember);}}}
+ const navIcons={ 'admin-overview':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','my-overview':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','absence':'<path d="M12 5v14M5 12h14"/><rect x="2" y="2" width="20" height="20" rx="4"/>','teachers':'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>','substitutes':'<path d="M3 8h17l-4-4M21 16H4l4 4"/>','history':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>','approvals':'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/>','reports':'<path d="M3 21V3M3 21h18M8 17v-5M13 17V7M18 17v-8"/>','staff-accounts':'<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M16 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 4 5v2"/>','settings':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>','expenses':'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
+ for(const b of document.querySelectorAll('#app>nav button')){const k=(b.getAttribute('onclick')||'').match(/showPage\('([^']+)'/)?.[1];if(navIcons[k])b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="nx-icon" viewBox="0 0 24 24">'+navIcons[k]+'</svg>');}
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncHeader).observe(document.querySelector('body>header'));
+ window.addEventListener('resize',syncHeader);
+ // Details are always read-only. Existing grade scopes and server-side RLS remain authoritative.
+ let detailSeq=0;
+ function showDetail(title){const d=dialog('nxDetailDialog');write('nxDetailTitle',title);write('nxDetailStatus','');el('nxDetailBody').replaceChildren();return ++detailSeq;}
+ el('nxDetailDialog').addEventListener('close',()=>{detailSeq++;el('nxDetailBody').replaceChildren();});
+ function requestDetail(row,source){
+  if(!staff()||!row||(!safeGrade(row.grade_id)&&!isGlobalRole()))return;
+  const isAbs=source==='absences',title=isAbs?'מלמד-ממלא מקום – פרטים':'הוצאה – פרטים';
+  showDetail(title);
+  const common=[['כיתה',gradeName(row.grade_id)||'—'],['דאטום',requestDates(row).map(approvalDateLabel).join(', ')||row.expense_date],['סארט',label(isAbs?row.absence_type:row.expense_type)],['אריינגעגעבן דורך',row._submittedBy],['אריינגעגעבן',ts(row.created_at)],['סטאטוס',isAbs?absenceApprovalStatus(row):expenseApprovalStatus(row)]];
+  if(isAbs){common.push(['מלמד',teacherName(row)],['ממלא מקום',row.substitute_name],['מלמד צייט',isBusTripRow(row)?'—':formatMinutes(absenceTeacherMinutes(row))],['ממלא מקום צייט',isBusTripRow(row)?busTripSummary(row):formatMinutes(absenceSubMinutes(row))],['אריגינעלער סכום',money(row.pay_amount)],['צוגעלייגט געבעטן',money(row.extra_pay)],['נישט באצאלן',row.no_payment?'יא':'ניין'],['סיבה פאר צוגעלייגט',row.extra_pay_reason],['אריבער באלאנס',row.allowance_override?'יא':'ניין']);}
+  else common.push(['נאמען / פרטים',row.expense_description],['כמות',row.quantity],['געבעטן סכום',money(row.amount)]);
+  common.push(['הערות',row.notes],['באשטעטיגט / אפגעזאגט',ts(row.approved_at)]);
+  el('nxDetailBody').innerHTML=DL(common);
+ }
+ function openHistory(source,id,context){if(!staff())return;const rows=context==='history'?historyExportRows:(window.expenseRequestExportRows||[]);const r=rows.find(x=>String(x.id)===String(id)&&(context==='history'||(x._historySource==='absence'?'absences':'expenses')===source));requestDetail(r,source);}
+ async function openTeacher(id){
+  if(!staff())return;const t=teachers.find(x=>String(x.id)===String(id)&&safeGrade(x.grade_id));if(!t)return;const uid=currentUser.id,seq=showDetail(t.full_name),b=getBalance(t.id);
+  el('nxDetailBody').innerHTML='<div class="nx-metric-grid">'+(b?[['וויקאציע געבליבן',b.vacation_remaining_minutes],['וויקאציע גענוצט',b.vacation_used_minutes],['אונס געבליבן',b.sick_remaining_minutes],['אונס גענוצט',b.sick_used_minutes]].map(([k,v])=>metric(k,v==null?'—':formatMinutes(Number(v)||0))).join(''):'<p>קיין באלאנס נישט פאראן.</p>')+'</div>'+DL([['כיתה',gradeName(t.grade_id)],['חשבון־יאר',currentSchoolYear?.name||currentSchoolYearStart]])+'<h3>לעצטע 25 בקשות</h3><div id="nxTeacherRecent"></div>';
+  write('nxDetailStatus','לאדט...');
+  try{const {data,error}=await scopeToGrades(db.from('absences').select('id,absence_date,absence_dates,absence_type,substitute_name,approval_status,teacher_hours,substitute_hours,absence_minutes,substitute_minutes,bus_trip_count,bus_trip_rate,grade_id').eq('teacher_id',t.id)).order('absence_date',{ascending:false}).limit(25);
+   if(error)throw error;if(seq!==detailSeq||!owned(uid)||!el('nxDetailDialog').open)return;
+   const rows=(data||[]).filter(r=>safeGrade(r.grade_id));
+   el('nxTeacherRecent').innerHTML=rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h(label(r.absence_type))+'</strong>'+portalFinish.badge(r.approval_status)+'</div>'+h(requestDates(r).map(approvalDateLabel).join(', '))+' · '+h(r.substitute_name||'—')+'<br>'+h(isBusTripRow(r)?busTripSummary(r):'מלמד: '+formatMinutes(absenceTeacherMinutes(r))+' · ממלא מקום: '+formatMinutes(absenceSubMinutes(r)))+'</article>').join('')||'<p>קיין בקשות נאכנישט.</p>';write('nxDetailStatus','');
+  }catch(e){if(seq===detailSeq&&owned(uid))write('nxDetailStatus',msg);}
+ }
+ function openLow(){if(!staff())return;showDetail('מלמדים מיט ווייניג שעות');const rows=teachers.filter(t=>safeGrade(t.grade_id)).map(t=>({t,b:getBalance(t.id)})).filter(x=>x.b&&[x.b.sick_remaining_minutes,x.b.vacation_remaining_minutes].some(v=>v!=null&&Number(v)<=240)).sort((a,b)=>Math.min(a.b.sick_remaining_minutes,a.b.vacation_remaining_minutes)-Math.min(b.b.sick_remaining_minutes,b.b.vacation_remaining_minutes));
+  write('nxDetailStatus',rows.length+' מלמדים · 4 שעה אדער ווייניגער');
+  el('nxDetailBody').innerHTML=rows.map(({t,b})=>'<article class="lf-card lf-heading"><div><button type="button" class="nx-name" data-nx-teacher="'+h(t.id)+'">'+h(t.full_name)+'</button> · '+h(gradeName(t.grade_id))+'<br>וויקאציע: '+portalFinish.balance(b.vacation_remaining_minutes)+' · אונס: '+portalFinish.balance(b.sick_remaining_minutes)+'</div></article>').join('')||'<p>קיין מלמדים אין דעם באלאנס.</p>';
+ }
+ async function openNever(){if(!admin())return;const uid=currentUser.id,seq=showDetail('אקאונטס וואס האבן זיך נאכנישט אריינגעלאגט');write('nxDetailStatus','לאדט...');
+  try{const data=await rpc('portal_admin_staff_accounts_v4');if(seq!==detailSeq||!owned(uid)||!admin())return;const rows=(data||[]).filter(r=>r.role!=='archived'&&r.status!=='archived'&&!r.last_sign_in_at&&['manager','deputy_manager','management'].includes(r.role));write('nxDetailStatus',rows.length+' אקטיווע אקאונטס אן א רעגיסטרירטן לאגאין');
+   el('nxDetailBody').innerHTML=rows.map(r=>'<article class="lf-card"><strong>'+h(r.full_name)+'</strong><div>'+h((r.grade_names||[]).map(gradeLabel).join(', ')||r.position_title||roleLabel(r.role))+'</div><small dir="ltr">'+h(r.email)+'</small></article>').join('')||'<p>אלע האבן זיך שוין אריינגעלאגט.</p>';
+  }catch(e){if(seq===detailSeq&&owned(uid))write('nxDetailStatus',msg);}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-nx-teacher]');if(b)void openTeacher(b.dataset.nxTeacher);});
+ // Review the exact payload built by the existing validation, before submission.
+ async function review(source,rows){if(!staff()||!rows.length)return false;const p=rows[0],absence=source==='absences',dates=absence?[...new Set(rows.flatMap(r=>r.absence_dates?.length?r.absence_dates:[r.absence_date]))]:[p.expense_date],bus=absence&&p.absence_type==='bus_rabbi';
+  const lines=['סארט: '+label(absence?p.absence_type:p.expense_type),'כיתה: '+(gradeName(p.grade_id)||'—'),'דאטום: '+dates.map(approvalDateLabel).join(', ')];
+  if(absence){lines.push('מלמד: '+teacherName(p),'ממלא מקום: '+p.substitute_name);
+   if(bus)lines.push('טריפס: '+p.bus_trip_count+' פער טאג × '+money(p.bus_trip_rate));
+   else lines.push('מלמד: '+formatMinutes(p.absence_minutes),'ממלא מקום: '+formatMinutes(p.substitute_minutes),'צוגעלייגט: '+money(p.extra_pay),'נישט באצאלן: '+(p.no_payment?'יא':'ניין'));
+   lines.push('געבעטן סכום: '+money(rows.reduce((s,r)=>s+Number(r.pay_amount||0)+Number(r.extra_pay||0),0)));
+   if(p.extra_pay_reason)lines.push('סיבה פאר צוגעלייגט: '+p.extra_pay_reason);
+  }else lines.push('פרטים: '+p.expense_description,'כמות: '+p.quantity,'געבעטן סכום: '+money(p.amount));
+  if(p.notes)lines.push('הערות: '+p.notes);
+  lines.push('באשטעטיגן די פרטים און אריינגעבן? די סיסטעם וועט נאכאמאל קאנטראלירן די כללים.');
+  return portalFinish.confirm(lines.join('\n'),'איבערקוקן די בקשה');
+ }
+ const nextIds={absence:'nxNextAbsence',expense:'nxNextExpense'};
+ function saved(kind){el(nextIds[kind]).classList.remove('hidden');}
+ function nextEntry(kind){if(!staff()||portalSubmissionInProgress)return;el(nextIds[kind]).classList.add('hidden');const id=kind==='absence'?'absenceDate':'expenseDate';if(kind==='absence'){el('absenceTeacher').value='';el('absenceTeacher').dispatchEvent(new Event('change',{bubbles:true}));showSelectedBalance();}el(id).scrollIntoView({block:'center',behavior:'smooth'});el(id).focus();}
+ document.addEventListener('input',e=>{if(e.target.closest('#page-absence,#expenseReveal'))for(const id of Object.values(nextIds))el(id).classList.add('hidden');},true);
+ // Calendar: each event date shown exactly once. No financial amounts assigned to individual dates.
+ let calRows=[],calSeq=0;
+ function openCalendar(){if(!admin())return;dialog('nxCalendarDialog');if(!val('nxCalendarMonth'))el('nxCalendarMonth').value=monthNow();void loadCalendar();}
+ function moveMonth(step){if(!admin())return;const s=monthDate('nxCalendarMonth');if(!s)return;const d=new Date(s+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+step);el('nxCalendarMonth').value=d.toISOString().slice(0,7);void loadCalendar();}
+ async function loadCalendar(){if(!admin())return;const day=monthDate('nxCalendarMonth'),uid=currentUser.id,seq=++calSeq;calRows=[];el('nxCalendarGrid').replaceChildren();el('nxCalendarDay').replaceChildren();if(!day)return;write('nxCalendarStatus','לאדט...');
+  try{const r=await rpc('portal_admin_absence_calendar',{p_month:day});if(seq!==calSeq||!owned(uid)||!admin()||!el('nxCalendarDialog').open)return;calRows=Array.isArray(r)?r:[];const d=new Date(day+'T12:00:00Z'),n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),first=d.getUTCDay(),counts=new Map();
+   for(const x of calRows)counts.set(x.day,(counts.get(x.day)||0)+1);
+   const headings=['זונטאג','מאנטאג','דינסטאג','מיטוואך','דאנערשטאג','פרייטאג','שבת'].map(s=>'<div class="nx-day-title">'+s+'</div>').join('');
+   el('nxCalendarGrid').innerHTML=headings+'<span></span>'.repeat(first)+Array.from({length:n},(_,i)=>{const date=day.slice(0,8)+String(i+1).padStart(2,'0'),count=counts.get(date)||0;return '<button type="button" class="nx-day '+(count?'nx-has':'')+'" data-nx-day="'+date+'"><strong>'+(i+1)+'</strong><small>'+(count?count+' בקשות':'—')+'</small></button>';}).join('');
+   write('nxCalendarStatus',calRows.length+' טאג־איינגאבעס · אריינגערעכנט ווארטנדיגע און אפגעזאגטע. א גרופירטע בקשה ווייזט זיך אויף יעדן אויסגעקליבענעם טאג.');showDay(day.slice(0,7)===monthNow()?today():day);
+  }catch(e){if(seq===calSeq&&owned(uid))write('nxCalendarStatus',msg);}
+ }
+ function showDay(day){if(!admin())return;for(const b of el('nxCalendarGrid').querySelectorAll('[data-nx-day]'))b.classList.toggle('nx-active',b.dataset.nxDay===day);
+  const rows=calRows.filter(r=>r.day===day);el('nxCalendarDay').innerHTML='<h3>'+h(day)+'</h3>'+(rows.map(r=>'<article class="lf-card"><div class="lf-heading"><strong>'+h([r.teacher_name,gradeLabel(r.grade_name),label(r.kind)].filter(Boolean).join(' · '))+'</strong>'+portalFinish.badge(r.approval_status)+'</div>'+h('ממלא מקום: '+(r.payee||'—')+(r.grouped?' · טייל פון א גרופירטע בקשה':''))+'</article>').join('')||'<p>קיין איינגאבעס פאר דעם טאג.</p>');
+ }
+ el('nxCalendarGrid').addEventListener('click',e=>{const b=e.target.closest('[data-nx-day]');if(b)showDay(b.dataset.nxDay);});
+ el('nxCalendarDialog').addEventListener('close',()=>{calSeq++;calRows=[];el('nxCalendarGrid').replaceChildren();el('nxCalendarDay').replaceChildren();});
+ let paySeq=0;
+ function openPayees(){if(!admin())return;dialog('nxPayeesDialog');if(!val('nxPayeesMonth'))el('nxPayeesMonth').value=monthNow();void loadPayees();}
+ async function loadPayees(){if(!admin())return;const month=monthDate('nxPayeesMonth'),uid=currentUser.id,seq=++paySeq;el('nxPayeesBody').replaceChildren();if(!month)return;write('nxPayeesStatus','לאדט...');
+  try{const r=await rpc('portal_admin_monthly_payees',{p_month:month});if(seq!==paySeq||!owned(uid)||!admin()||!el('nxPayeesDialog').open)return;const rows=r.rows||[];write('nxPayeesStatus',rows.length+' נעמען · סך הכל לויט כללים '+money(rows.reduce((s,x)=>s+Number(x.eligible||0),0))+(r.policy_configured?'':' · די באצאלונג־כללים זענען נישט פולשטענדיג.'));
+   el('nxPayeesBody').innerHTML='<table><thead><tr><th>ממלא מקום</th><th>כיתות</th><th>בקשות</th><th>ווארט</th><th>סכום לויט כללים</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+h(x.payee)+'</td><td>'+h((x.grades||[]).map(gradeLabel).join(', '))+'</td><td>'+h(x.requests)+'</td><td>'+h(x.pending)+'</td><td>'+h(money(x.eligible))+'</td></tr>').join('')+'</tbody></table>';
+  }catch(e){if(seq===paySeq&&owned(uid))write('nxPayeesStatus',msg);}
+ }
+ el('nxPayeesDialog').addEventListener('close',()=>{paySeq++;el('nxPayeesBody').replaceChildren();});
+ // Reuse the existing statistics data, already scoped to the admin. Stacked bars use the same totals.
+ function chart(rows){if(!admin())return;const e=el('nxStatsChart');if(!e)return;const values=rows.map(r=>({name:gradeLabel(r.grade_name),sub:Math.max(0,Number(r.substitute_eligible)||0),exp:Math.max(0,Number(r.expense_eligible)||0)})).sort((a,b)=>b.sub+b.exp-a.sub-a.exp);const max=Math.max(1,...values.map(r=>r.sub+r.exp));e.innerHTML='<div class="nx-chart"><h3>סכומים לויט כיתה</h3><div class="nx-legend"><span>ממלאי מקום</span><span>אנדערע הוצאות</span></div>'+values.map(r=>'<div class="nx-chart-row"><span>'+h(r.name)+'</span><div class="nx-bar-track" aria-label="'+h('ממלאי מקום '+money(r.sub)+'; אנדערע הוצאות '+money(r.exp))+'"><div class="nx-bar-sub" style="width:'+r.sub/max*100+'%"></div><div class="nx-bar-exp" style="width:'+r.exp/max*100+'%"></div></div><strong dir="ltr">'+h(money(r.sub+r.exp))+'</strong></div>').join('')+'</div>';}
+ function clearChart(){el('nxStatsChart')?.replaceChildren();}
+ // Optional TOTP app setup. Never automatically enroll or change other users' factors.
+ // UI gating only; the server-side authorization rules remain unchanged.
+ let enrollment=null,mfaBusy=false,loginUid=null,loginBusy=false,verifiedFactors=[];
+ const api=()=>db.auth.mfa;
+ async function requireMfa(profile){if(profile.role!=='admin')return true;if(!api()?.getAuthenticatorAssuranceLevel)return true;
+  try{const {data,error}=await api().getAuthenticatorAssuranceLevel();if(error||!data)throw error||Error('MFA status unavailable');if(data.nextLevel!=='aal2'||data.currentLevel==='aal2'){el('nxMfaLogin').classList.add('hidden');return true;}
+   const {data:fs,error:fe}=await api().listFactors();if(fe)throw fe;const factors=(fs.totp||[]).filter(f=>f.status==='verified');if(!factors.length)throw Error('No verified authenticator');
+   loginUid=currentUser.id;for(const id of ['loginBox','app','userArea'])el(id).classList.add('hidden');el('nxMfaLogin').classList.remove('hidden');el('nxMfaLoginFactor').replaceChildren(...factors.map((f,i)=>new Option(f.friendly_name||'Authenticator '+(i+1),f.id)));el('nxMfaLoginCode').value='';write('nxMfaLoginStatus','');el('nxMfaLoginCode').focus();return false;
+  }catch(e){message('loginMessage','מען האט נישט געקענט קאנטראלירן די באשטעטיגונג. פראבירט ווידער אריינצולאגן.','error');return false;}
+ }
+ async function verifyLogin(){const uid=loginUid,code=val('nxMfaLoginCode').trim(),factorId=val('nxMfaLoginFactor');if(loginBusy||!uid||currentUser?.id!==uid||!factorId||!/^\d{6}$/.test(code)){write('nxMfaLoginStatus','שרייבט די זעקס ציפערן.');return;}
+  loginBusy=true;el('nxMfaLoginVerify').disabled=true;write('nxMfaLoginStatus','באשטעטיגט...');
+  try{const {error}=await api().challengeAndVerify({factorId,code});if(error)throw error;el('nxMfaLoginCode').value='';const {data,error:ue}=await db.auth.getUser();if(ue||data.user?.id!==uid)throw Error('User changed');currentUser=data.user;await startApp();}
+  catch(e){write('nxMfaLoginStatus','דער קאוד איז נישט באשטעטיגט געווארן. פראבירט מיט א פרישן קאוד.');}
+  finally{loginBusy=false;el('nxMfaLoginVerify').disabled=false;}
+ }
+ function clearEnrollment(){enrollment=null;el('nxMfaEnrollment').classList.add('hidden');el('nxMfaSecret').textContent='';el('nxMfaQr').removeAttribute('src');el('nxMfaQr').classList.add('hidden');el('nxMfaEnrollCode').value='';}
+ async function factorList(){const {data,error}=await api().listFactors();if(error)throw error;return data.totp||[];}
+ async function loadMfa(){if(!admin())return;const uid=currentUser.id;write('nxMfaMessage','לאדט...');el('nxMfaBegin').disabled=true;
+  try{if(!api()?.enroll)throw Error('Unavailable');const f=await factorList();if(!owned(uid)||!admin()||!el('nxMfaDialog').open)return;const verified=f.filter(x=>x.status==='verified');verifiedFactors=verified;el('nxMfaFactors').innerHTML=verified.map((x,i)=>'<div class="lf-card lf-heading"><span>באשטעטיגטע אפליקאציע '+h(x.friendly_name||i+1)+'</span><button type="button" class="secondary" data-nx-remove-factor="'+i+'">אראפנעמען</button></div>').join('')||'<p>נאכנישט אקטיוויזירט.</p>';write('nxMfaMessage',verified.length?'אקטיוו פאר דעם אקאונט.':'אויסגעלאשן.');el('nxMfaBegin').disabled=false;el('nxMfaBegin').classList.toggle('hidden',!!enrollment);}
+  catch(e){write('nxMfaMessage','די אפציע איז נאכנישט פאראן אדער מען האט נישט געקענט לאדן.');}
+ }
+ function openMfa(){if(!admin()||mfaBusy)return;dialog('nxMfaDialog');clearEnrollment();void loadMfa();}
+ async function beginEnrollment(){if(!admin()||mfaBusy||enrollment)return;if(!await portalFinish.confirm('צולייגן א צווייטע באשטעטיגונג נאר פאר דיין אייגענעם אקאונט? האלט א זיכערע צוטריט צו דיין Authenticator אפליקאציע.','באשטעטיגן'))return;
+  const uid=currentUser.id;mfaBusy=true;el('nxMfaBegin').disabled=true;write('nxMfaMessage','לאדט...');
+  try{const {data,error}=await api().enroll({factorType:'totp',friendlyName:'Satmar portal '+new Date().toISOString().slice(0,16)});if(error)throw error;if(!owned(uid)||!admin())return;
+   enrollment={id:data.id,uid};el('nxMfaSecret').textContent=data.totp.secret;const qr=String(data.totp.qr_code||'');if(/^data:image\/(svg\+xml|png)[;,]/i.test(qr)){el('nxMfaQr').src=qr;el('nxMfaQr').classList.remove('hidden');}el('nxMfaEnrollment').classList.remove('hidden');el('nxMfaBegin').classList.add('hidden');write('nxMfaMessage','סקענט דעם קאוד אדער לייגט דעם שליסל אריין אין דער אפליקאציע.');
+  }catch(e){write('nxMfaMessage','מען האט נישט געקענט צולייגן די אפליקאציע.');el('nxMfaBegin').disabled=false;}finally{mfaBusy=false;}
+ }
+ async function verifyEnrollment(){const x=enrollment,code=val('nxMfaEnrollCode').trim();if(!x||!owned(x.uid)||!admin()||mfaBusy||!/^\d{6}$/.test(code))return; mfaBusy=true;el('nxMfaVerifyEnroll').disabled=true;
+  try{const {error}=await api().challengeAndVerify({factorId:x.id,code});if(error)throw error;clearEnrollment();await loadMfa();portalFinish.toast('די צווייטע באשטעטיגונג איז אקטיוו.');}
+  catch(e){write('nxMfaMessage','דער קאוד איז נישט באשטעטיגט געווארן. פראבירט א פרישן קאוד.');}finally{mfaBusy=false;el('nxMfaVerifyEnroll').disabled=false;}
+ }
+ async function closeMfa(){if(mfaBusy)return;const x=enrollment;if(x){mfaBusy=true;try{const list=await factorList();if(list.some(f=>f.id===x.id&&f.status==='unverified'))await api().unenroll({factorId:x.id});}catch(_){}finally{mfaBusy=false;clearEnrollment();}}el('nxMfaDialog').close();}
+ async function removeFactor(i){const f=verifiedFactors[i],uid=currentUser?.id;if(!admin()||!f||mfaBusy||enrollment)return;if(!await portalFinish.confirm('אראפנעמען די אויסגעקליבענע באשטעטיגונגס־אפליקאציע פון דיין אייגענעם אקאונט? אויב דאס איז די לעצטע אפליקאציע וועט די צווייטע באשטעטיגונג ווערן אויסגעלאשן.','באשטעטיגן'))return;if(!owned(uid)||!admin())return;
+  mfaBusy=true;try{const {data,error}=await api().getAuthenticatorAssuranceLevel();if(error||data.currentLevel!=='aal2')throw Error('AAL2 required');const r=await api().unenroll({factorId:f.id});if(r.error)throw r.error;await loadMfa();}catch(e){write('nxMfaMessage','מען האט נישט געקענט אראפנעמען. לאגט ארויס און אריין מיט דער צווייטע באשטעטיגונג און פראבירט ווידער.');}finally{mfaBusy=false;}
+ }
+ el('nxMfaFactors').addEventListener('click',e=>{const b=e.target.closest('[data-nx-remove-factor]');if(b)void removeFactor(Number(b.dataset.nxRemoveFactor));});
+ el('nxMfaDialog').addEventListener('cancel',e=>{e.preventDefault();void closeMfa();});
+ el('nxMfaDialog').addEventListener('close',()=>{clearEnrollment();verifiedFactors=[];});
+ return {sync,restoreGrade,openTeacher,openLow,openNever,openHistory,review,saved,nextEntry,openCalendar,moveMonth,loadCalendar,openPayees,loadPayees,chart,clearChart,requireMfa,verifyLogin,openMfa,beginEnrollment,verifyEnrollment,closeMfa};
 })();
 
 
