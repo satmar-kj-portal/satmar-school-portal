@@ -7986,6 +7986,8 @@ const portalFullEdit=(()=>{
    }
    const dates=expense?[row.expense_date]:row.absence_dates?.length?[...row.absence_dates]:[row.absence_date];
    if(!currentSchoolYear||dates.some(d=>!d||d<currentSchoolYear.start||d>=currentSchoolYear.end))throw Error('PORTAL_CLOSED_YEAR_RECORD_LOCKED');
+   if(!await portalFinish.confirm("די בקשה וועט זיך צוריק עפענען מיט אלע שוין אויסגעפילטע פרטים. מען וועט קענען פאררעכטן און איבערקוקן די טוישונגען בעפארן סעיוון.","פאררעכטן די בקשה"))return;
+   if(!validOwner(initial)||currentPage()!==initial.page)return;
    await loadParshaForDates(dates);
    if(!validOwner(initial)||currentPage()!==initial.page)return;
    // Set correction context before activating the entry tab or dispatching input events.
