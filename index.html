@@ -981,7 +981,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 <div class="teachers-toolbar">
   <button type="button" class="secondary" onclick="downloadTeachersCsv()"><span aria-hidden="true">⇩</span> דאונלאוד מלמדים (עקסעל)</button>
-  <button type="button" class="secondary" onclick="printAllTeachersPdf()">מלמדים – פרינט / PDF</button>
+  <button type="button" class="secondary" onclick="printAllTeachersPdf(this)">מלמדים – פרינט / PDF</button>
   <button type="button" class="secondary" onclick="portalNext.openLow()">מלמדים מיט ווייניג שעות געבליבן</button>
   <span class="muted">דער דאונלאוד איז לויט די יעצטיגע פילטערס.</span>
 </div>
@@ -1777,7 +1777,20 @@ const portalLegacy=(()=>{
    ...(r.absence_type==='bus_rabbi'?[time(r,'sub')]:['געפעלטע צייט: '+time(r,'teacher'),'ממלא מקום צייט: '+time(r,'sub')])].join(' · ')};
   return {...r,expense_description:[r.substitute_name,r.teacher_id?'מלמד: '+r.teachers.full_name:null].filter(Boolean).join(' · ')};
  }
- return {visible,rows,usage,grade,type,status,time,details,expenseRow};
+ async function teacherYearRows(teacherId,yearStart,valid){
+  const out=[];
+  for(let n=0;;n+=500){
+   const {data,error}=await db.from('portal_legacy_paid_history').select('*')
+    .eq('is_absence',true).eq('teacher_id',teacherId).eq('school_year_start',yearStart)
+    .order('source_row').range(n,n+499);
+   if(error)throw error;
+   if(!valid())throw Error('Report context changed');
+   out.push(...(data||[]).map(map).filter(visible));
+   if((data||[]).length<500)break;
+  }
+  return out;
+ }
+ return {visible,rows,teacherYearRows,usage,grade,type,status,time,details,expenseRow};
 })();
 
 function getSunday(d){
@@ -4864,6 +4877,7 @@ function wrDetailSheet_(name,report,rows) {
   const widths=[24,14,24,12,17,20,26,22,19,22,21,15,22,23,38,35];
   const currency=[8,9,10];
   if(hasCorrection){headers.push("צום טשעקן (מינוס)");widths.push(23);currency.push(16);}
+  if(report.currentBalanceYear){headers.push("אונס געבליבן ("+report.currentBalanceYear+")","וויקאציע געבליבן ("+report.currentBalanceYear+")");widths.push(24,24);}
   let baseTotal=0,extraTotal=0;
   const table=rows.map(function(r,index){
     const pay=wrPayParts_(r,admin);
@@ -4887,6 +4901,7 @@ function wrDetailSheet_(name,report,rows) {
       r.no_payment?"ניין":"יא",wrStatus_(r),wrString_(r.submitter),
       notes.join("\n"),wrString_(r.extra_reason)];
     if(hasCorrection)values.push(r.correctionCents<0?r.correctionCents/100:"");
+    if(report.currentBalanceYear)values.push(r.is_absence?r.currentSick||'—':'—',r.is_absence?r.currentVacation||'—':'—');
     return values;
   });
   const totals=wrTotals_(rows), lastData=1+Math.max(1,rows.length),totalRow=lastData+1;
@@ -4897,7 +4912,7 @@ function wrDetailSheet_(name,report,rows) {
   footer[9]=wrFormula_("SUM(J2:J"+lastData+")",extraTotal/100);
   footer[10]=wrFormula_("SUM("+positiveCol+"2:"+positiveCol+lastData+")",totals.pay/100);
   if(hasCorrection)footer[16]=wrFormula_("SUM("+correctionCol+"2:"+correctionCol+lastData+")",totals.correction/100);
-  const note=(report.preview?"נאר א פריוויו — נאכנישט דער ענדגילטיגער ריפארט. ":report.test?"טעסט - נישט קיין עכטע באצאלונגען. ":"")+wrPeriod_(report);
+  const note=(report.preview?"נאר א פריוויו — נאכנישט דער ענדגילטיגער ריפארט. ":report.test?"טעסט - נישט קיין עכטע באצאלונגען. ":"")+wrPeriod_(report)+(report.currentBalanceYear?' · באלאנסן: יעצטיגער חשבון יאר '+report.currentBalanceYear+'; „—” מיינט נישט דא.':'');
   return {name:name,headers:headers,widths:widths,currency:currency,dateCols:[1],
     data:table,footer:footer,totalRow:totalRow,note:note,
     positiveCell:positiveCol+totalRow,correctionCell:hasCorrection?correctionCol+totalRow:null,
@@ -5047,7 +5062,7 @@ function wrPdfHtml_(report) {
     '</style></head><body><div class="institution">'+e(WR_INSTITUTION)+'</div>'+
     (report.preview?"<div class=\"test\">נאר א פריוויו — נאכנישט דער ענדגילטיגער באצאלונג ריפארט</div>":report.test?'<div class="test">טעסט ריפארט - נישט קיין עכטע באצאלונגען</div>':'')+
     '<h1>'+e(wrTitle_(report))+'</h1><div class="meta">'+e(report.name)+'<br><span dir="ltr">'+e(wrPeriod_(report))+'</span></div>'+
-    '<div class="report-note">'+e(wrNote_(report))+'</div>'+
+    '<div class="report-note">'+e(wrNote_(report))+(report.currentBalanceYear?'<br>'+e('באלאנסן: יעצטיגער חשבון יאר '+report.currentBalanceYear+'; „—” מיינט נישט דא.'):'')+'</div>'+
     '<table><thead><tr><th>כיתה</th><th>רעקארדס</th><th>געבעטן</th><th>'+e(report.admin?"נייע באצאלונג":"בארעכטיגט ביז יעצט")+"</th><th>צום טשעקן (מינוס)</th></tr></thead><tbody>";
   report.groups.forEach(function(g){const t=g.totals;html+='<tr><td>'+e(g.grade)+'</td><td>'+t.count+'</td><td>'+money(t.requested)+'</td><td>'+money(t.pay)+'</td><td class="correction">'+money(t.correction)+'</td></tr>';});
   const t=report.totals;
@@ -5068,7 +5083,7 @@ function wrPdfHtml_(report) {
       if(report.admin&&wrNum_(r.already_reported)!==0)details.push("פריער געמאלדן אינעם ריפארט: "+wrMoney_(wrNum_(r.already_reported)));
       const amount=r.correctionCents<0?"<span class=\"correction\">טשעקן<br>"+money(r.correctionCents)+'</span>':money(r.payCents);
       html+='<tr><td>'+e(wrEventLabel_(r))+'<br><span class="note" dir="ltr">'+e(wrEventISO_(r))+'</span><br>'+e(wrType_(r))+'</td>'+
-        '<td>'+(r.teacher?e(r.teacher)+'<br>':'')+'<b>'+e(r.payee||"—")+'</b></td><td class="note">'+e(time)+'</td>'+
+        '<td>'+(r.teacher?e(r.teacher)+'<br>':'')+(report.currentBalanceYear&&r.is_absence?'<span class="note">'+e('אונס געבליבן: '+(r.currentSick||'—')+'\nוויקאציע געבליבן: '+(r.currentVacation||'—'))+'</span><br>':'')+'<b>'+e(r.payee||"—")+'</b></td><td class="note">'+e(time)+'</td>'+
         '<td>'+money(r.requestedCents)+'<br>'+e(wrStatus_(r))+(wrNum_(r.extra)>0?'<br><span class="note">מער: '+money(wrCents_(r.extra))+'</span>':'')+'</td>'+
         '<td class="note">'+e(details.join("\n"))+'</td><td>'+amount+'</td></tr>';
     });
@@ -5296,27 +5311,30 @@ const reportDashboard = (() => {
     });
     b.appendChild(fragment);
   }
-  function exportExcel() {
+  async function exportExcel() {
     if (!isAdmin() || !model) return;
+    const original=model,ctx=portalReportTeacher.context(get("adminReportExcel"));
+    if(!ctx)return message("adminReportMessage","ווארט ביז דער חשבון יאר ווערט געלאודט.","error");
     try {
-      const filename=(model.preview?"PREVIEW-":"")+"Satmar-Payments-"+isoNY(model.end)+".xlsx";
-      const blob=wrXlsx_(model,filename), url=URL.createObjectURL(blob);
+      const report=await portalReportTeacher.weekly(original,ctx);
+      ctx.assert();if(model!==original||!isAdmin())return;
+      const filename=(report.preview?"PREVIEW-":"")+"Satmar-Payments-"+isoNY(report.end)+".xlsx";
+      const blob=wrXlsx_(report,filename), url=URL.createObjectURL(blob);
       const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-    } catch(err) { message("adminReportMessage","מען האט נישט געקענט מאכן דעם עקסעל פייל.","error"); }
+    } catch(err) { if(ctx.valid())message("adminReportMessage","מען האט נישט געקענט לאודן די באלאנסן אדער מאכן דעם עקסעל פייל. ריפרעש און פראביר נאכאמאל.","error"); }
+    finally{ctx.done();}
   }
-  function print() {
+  async function print() {
     if (!isAdmin() || !model) return;
+    const original=model,ctx=portalReportTeacher.context(get("adminReportPrint"));
+    if(!ctx)return message("adminReportMessage","ווארט ביז דער חשבון יאר ווערט געלאודט.","error");
     try {
-      const html=wrPdfHtml_(model);
-      const tab=window.open("","_blank");
-      if (!tab) {message("adminReportMessage","ערלויב צו עפענען א נייע פעידזש און פראביר נאכאמאל.","error");return;}
-      tab.opener=null;
-      tab.document.open();tab.document.write(html);tab.document.close();
-      tab.document.title=(model.preview?"PREVIEW-":"")+"Satmar-Payments-"+isoNY(model.end);
-      tab.focus();
-      setTimeout(()=>{if(!tab.closed)tab.print()},350);
-    } catch(err) {message("adminReportMessage","מען האט נישט געקענט עפענען דעם ריפארט צום פרינטן.","error");}
+      const report=await portalReportTeacher.weekly(original,ctx);
+      ctx.assert();if(model!==original||!isAdmin())return;
+      portalCompact.printPreview(wrPdfHtml_(report));
+    } catch(err) { if(ctx.valid())message("adminReportMessage","מען האט נישט געקענט לאודן דעם ריפארט מיט די באלאנסן. ריפרעש און פראביר נאכאמאל.","error"); }
+    finally{ctx.done();}
   }
   return {load,refresh:()=>load(selected),filter,exportExcel,print,close,setSchedule};
 })();
@@ -6364,29 +6382,8 @@ const portalExtras=(()=>{
       text('pxReminderText',count+" בקשות ווארטן שוין מער ווי 48 שעות אויף אפראוויל.");
     }catch(_){el('pxApprovalReminder').classList.add('hidden');}
   }
-  async function teacherReport(id){
-    const t=teachers.find(x=>String(x.id)===String(id)),y=currentSchoolYear;
-    if(!t||!canAccessGrade(t.grade_id)||!y)return alert("מען האט נישט געקענט לאודן דעם מלמד אדער חשבון יאר.");
-    const user=currentUser?.id;
-    const w=window.open('','_blank');
-    if(!w)return alert("ערלויבט עפענען א נייע פענסטער צום פרינטן.");
-    w.document.write("<!doctype html><html lang=\"yi\" dir=\"rtl\"><meta charset=\"utf-8\"><title>מלמד ריפארט</title><body>לאודט דעם ריפארט...</body></html>");w.document.close();
-    try{
-      const list=[];
-      for(let n=0;;n+=500){
-        const {data,error}=await scopeToGrades(db.from('absences').select('*')).eq('teacher_id',t.id).gte('absence_date',y.start).lt('absence_date',y.end).order('id').range(n,n+499);
-        if(error)throw error;if(currentUser?.id!==user||!canAccessGrade(t.grade_id))throw Error('Session changed');
-        list.push(...(data||[]));if((data||[]).length<500)break;
-      }
-      await loadBalances();
-      await loadParshaForDates(list.flatMap(requestDates));
-      if(w.closed||currentUser?.id!==user||!canAccessGrade(t.grade_id))return;
-      list.sort((a,b)=>String(a.absence_date).localeCompare(String(b.absence_date)));
-      const b=getBalance(t.id),balance=b?'וויקאציע געבליבן: '+formatMinutes(b.vacation_remaining_minutes)+' · אונס געבליבן: '+formatMinutes(b.sick_remaining_minutes):"נאכנישט דא קיין באלאנס";
-      const body=list.map(r=>'<tr>'+td(requestDates(r).map(d=>approvalDateLabel(d)+' ('+d+')').join(', '))+td(gradeName(r.grade_id))+td(expenseTypeLabel(r.absence_type))+td(r.absence_type==='bus_rabbi'?'—':formatMinutes(r.absence_minutes??Math.round(Number(r.teacher_hours||0)*60)))+td(r.substitute_name)+td(expenseStatusLabel(r.approval_status))+'</tr>').join('');
-      w.document.open();w.document.write(("<!doctype html><html lang=\"yi\" dir=\"rtl\"><meta charset=\"utf-8\"><title>מלמד ריפארט</title><style>body{font:14px Arial,sans-serif;color:#29483a;margin:32px}h1{font-size:22px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dbe6dd;padding:9px;text-align:right}th{background:#e9f1eb}tr{break-inside:avoid}button{padding:8px 15px}@media print{button{display:none}body{margin:0}thead{display:table-header-group}}</style><body><button id=\"print\">פרינט / PDF</button><h1>מוסדות סאטמאר – קרית יואל</h1><h2>מלמד ריפארט: "+(h(t.full_name))+"</h2><p>כיתה "+(h(gradeName(t.grade_id)))+" · "+(h(y.name))+"</p><p>"+(h(balance))+"</p><table><thead><tr><th>דאטום</th><th>כיתה</th><th>סארט</th><th>געפעלטע צייט</th><th>ממלא מקום</th><th>סטאטוס</th></tr></thead><tbody>"+(body)+"</tbody></table>"+(list.length?'':'<p>נאכנישט דא קיין רעקארדס.</p>')+"</body></html>"));w.document.close();
-      w.document.getElementById('print').onclick=()=>w.print();w.focus();
-    }catch(e){console.error(e);if(!w.closed)w.close();alert("מען האט נישט געקענט לאודן דעם ריפארט.");}
+  async function teacherReport(id,button){
+    return portalReportTeacher.individual(id,button);
   }
 
   // Server-side drafts, one per staff account. User explicitly restores or
@@ -6536,7 +6533,7 @@ const portalExtras=(()=>{
   document.addEventListener('click',e=>{const target=e.target;if(target.closest('#unifiedEntryChoices,.calendar-popup')&&target.closest('#page-absence'))queueMicrotask(scheduleDraft);},true);
   document.addEventListener('keydown',e=>{if(['Backspace','Delete'].includes(e.key)&&['absenceDate','expenseDate'].includes(e.target.id))queueMicrotask(scheduleDraft);},true);
   el('pxAdminTable').addEventListener('click',e=>{const b=e.target.closest('[data-px-paid]');if(b)mark(Number(b.dataset.pxPaid));});
-  el('teachersTable').addEventListener('click',e=>{const b=e.target.closest('[data-px-teacher]');if(b)teacherReport(b.dataset.pxTeacher);});
+  el('teachersTable').addEventListener('click',e=>{const b=e.target.closest('[data-px-teacher]');if(b)teacherReport(b.dataset.pxTeacher,b);});
   el('pxAdminDetails').addEventListener('toggle',()=>{if(el('pxAdminDetails').open)load();});
   el('pxAdminPanel').querySelectorAll('[data-px-tab]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.pxTab)));
   el('pxPrev').addEventListener('click',()=>{if(page){page--;load();}});
@@ -6687,6 +6684,137 @@ const substituteDirectory=(()=>{
 <script id="portal-print-tables">
 // Print only the same authorized, already-loaded portal records.
 // Browser print dialog supports saving the report as PDF.
+
+// Current teacher balances for interactive reports. Do not alter payment data,
+// archived report snapshots, allowances, user permissions, or global balances.
+const portalReportTeacher=(()=>{
+ let generation=0;
+ const page=()=>document.querySelector('.page:not(.hidden)')?.id||'';
+ const clean=v=>v==null||v===''||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+ const format=v=>v==null?'—':formatMinutes(v);
+ const teacher=id=>teachers.find(t=>String(t.id)===String(id)&&canAccessGrade(t.grade_id));
+ function context(button,requiredYear=true){
+  if(!currentUser||!currentProfile||(requiredYear&&!currentSchoolYear))return null;
+  const uid=currentUser.id,role=currentProfile.role,year=currentSchoolYear?{...currentSchoolYear}:null,
+    currentPage=page(),scope=assignedGradeIds.map(String).sort().join(','),seq=++generation;
+  if(button){button.dataset.reportLoading=String(seq);button.setAttribute('aria-busy','true');}
+  const valid=()=>seq===generation&&currentUser?.id===uid&&currentProfile?.role===role&&
+    currentSchoolYear?.start===year?.start&&page()===currentPage&&assignedGradeIds.map(String).sort().join(',')===scope;
+  const assert=()=>{if(!valid())throw Error('Report context changed');};
+  return {uid,year,valid,assert,done(){if(button?.dataset.reportLoading===String(seq)){
+    delete button.dataset.reportLoading;button.removeAttribute('aria-busy');
+  }}};
+ }
+ async function snapshot(ids,ctx){
+  ctx.assert();
+  const distinct=[...new Set(ids.filter(x=>x!=null&&x!=='').map(String))].filter(id=>teacher(id));
+  const result=new Map();
+  if(!distinct.length||!ctx.year)return result;
+  const usageResult=await db.rpc('portal_teacher_allowance_usage',{p_year:ctx.year.start});
+  ctx.assert();
+  if(usageResult.error||!Array.isArray(usageResult.data))throw usageResult.error||Error('Balance unavailable');
+  const usage=new Map(usageResult.data.map(u=>[String(u.teacher_id),u]));
+  for(let i=0;i<distinct.length;i+=100){
+   const {data,error}=await db.from('teacher_balances_minutes').select('teacher_id,vacation_allowance_minutes,sick_allowance_minutes')
+     .in('teacher_id',distinct.slice(i,i+100));
+   ctx.assert();
+   if(error||!Array.isArray(data))throw error||Error('Balance unavailable');
+   for(const b of data){
+    const id=String(b.teacher_id),u=usage.get(id);
+    if(!distinct.includes(id)||!teacher(id))continue;
+    const v=clean(b.vacation_allowance_minutes),su=clean(b.sick_allowance_minutes),
+      vu=clean(u?.vacation_minutes),suu=clean(u?.sick_minutes);
+    result.set(id,{vacation:v==null||vu==null?null:Math.max(0,v-vu),sick:su==null||suu==null?null:Math.max(0,su-suu),
+      vacationUsed:vu,sickUsed:suu});
+   }
+  }
+  return result;
+ }
+ const remaining=(map,id,kind)=>format(map.get(String(id))?.[kind]);
+ const balanceText=(map,id)=>'אונס געבליבן: '+remaining(map,id,'sick')+' · וויקאציע געבליבן: '+remaining(map,id,'vacation');
+ const yearNote=ctx=>'באלאנסן: יעצטיגער חשבון יאר '+(ctx.year?.name||'—')+'; „—” מיינט אז דער באלאנס איז נישט דא.';
+ function error(ctx,err){
+  if(ctx?.valid()){
+   console.error('Teacher report:',err);
+   alert("מען האט נישט געקענט לאודן אלע ריפארט פרטים. ריפרעש דעם פעידזש און פראביר נאכאמאל.");
+  }
+ }
+ async function individual(id,button){
+  const t=teacher(id),ctx=context(button);
+  if(!t||!ctx){ctx?.done();return alert("ווארט ביז די מלמדים און חשבון יאר ווערן געלאודט.");}
+  try{
+   const list=[];
+   const balancePromise=snapshot([t.id],ctx);
+   // Attach handlers immediately: a failure must not become an unhandled rejection.
+   const legacyPromise=portalLegacy.teacherYearRows(t.id,ctx.year.start,ctx.valid);
+   const newPromise=(async()=>{
+    const out=[];
+    for(let n=0;;n+=500){
+     const {data,error}=await scopeToGrades(db.from('absences').select('*'))
+       .eq('teacher_id',t.id).gte('absence_date',ctx.year.start).lt('absence_date',ctx.year.end)
+       .order('id').range(n,n+499);
+     ctx.assert();if(error)throw error;
+     out.push(...filterGradeRows(data).filter(r=>String(r.teacher_id)===String(t.id)));
+     if((data||[]).length<500)break;
+    }
+    return out;
+   })();
+   const [b,old,fresh]=await Promise.all([balancePromise,legacyPromise,newPromise]);
+   ctx.assert();list.push(...old,...fresh);
+   list.sort((a,b)=>String(a.absence_date||'').localeCompare(String(b.absence_date||''))||String(a.id).localeCompare(String(b.id)));
+   // Parsha labels may use the existing optional service; do not block indefinitely.
+   await Promise.race([loadParshaForDates(list.flatMap(requestDates)),new Promise(resolve=>setTimeout(resolve,1300))]);
+   ctx.assert();
+   if(!teacher(t.id))throw Error('Teacher access changed');
+   const data=list.map(r=>[
+     requestDates(r).map(d=>approvalDateLabel(d)+' ('+d+')').join(', ')||'—',
+     r._legacy?portalLegacy.grade(r):gradeName(r.grade_id)||'—',
+     r._legacy?portalLegacy.type(r):r.absence_type==='regular'?'אנדערע סיבה':expenseTypeLabel(r.absence_type),
+     r._legacy?portalLegacy.time(r,'teacher'):isBusTripRow(r)?'—':formatMinutes(absenceTeacherMinutes(r)),
+     cleanSubstituteDisplay(r.substitute_name)||'—',
+     r._legacy?portalLegacy.time(r,'sub'):isBusTripRow(r)?busTripSummary(r):formatMinutes(absenceSubMinutes(r)),
+     absenceApprovalStatus(r),
+     [r.notes,r.extra_pay_reason].filter(Boolean).join('\n')||'—'
+   ]);
+   portalPrintTable('מלמד ריפארט – '+(t.full_name||'—'),'כיתה '+(gradeName(t.grade_id)||'—')+' · '+ctx.year.name,
+     ['דאטום','כיתה','סארט','געפעלטע צייט','ממלא מקום','ממלא מקום צייט / טריפס','סטאטוס','הערות'], data,
+     balanceText(b,t.id)+' · '+list.length+' רעקארדס',
+     {landscape:true,inline:true,note:yearNote(ctx)+' · דער ריפארט נעמט אריין נייע און אלטע רעקארדס פונעם יעצטיגן חשבון יאר.'});
+  }catch(err){error(ctx,err);}finally{ctx.done();}
+ }
+ async function all(button){
+  const ctx=context(button);
+  if(!ctx)return alert("ווארט ביז די מלמדים און חשבון יאר ווערן געלאודט.");
+  try{
+   const list=teachers.filter(t=>canAccessGrade(t.grade_id));
+   const b=await snapshot(list.map(t=>t.id),ctx);ctx.assert();
+   const data=list.map(t=>[t.full_name||'—',gradeName(t.grade_id)||'—',
+     remaining(b,t.id,'sick'),remaining(b,t.id,'vacation'),remaining(b,t.id,'sickUsed'),remaining(b,t.id,'vacationUsed')]);
+   portalPrintTable('אלע מלמדים – באלאנסן',ctx.year.name+' · אלע כיתות',
+     ['מלמד','כיתה','אונס געבליבן','וויקאציע געבליבן','אונס גענוצט','וויקאציע גענוצט'],data,
+     list.length+' מלמדים',{landscape:true,inline:true,note:yearNote(ctx)+' דער ריפארט נעמט אריין אלע מלמדים פון די ערלויבטע כיתות.'});
+  }catch(err){error(ctx,err);}finally{ctx.done();}
+ }
+ async function weekly(report,ctx){
+  // Weekly source keys carry a stable record ID. Never match balances by a
+  // possibly duplicated name or by class-name text.
+  const ids=[...new Set(report.rows.filter(r=>r.is_absence&&/^absences:[A-Za-z0-9-]+$/.test(String(r.key))).map(r=>String(r.key).slice(9)))];
+  const lookup=new Map();
+  for(let i=0;i<ids.length;i+=100){
+   const {data,error}=await scopeToGrades(db.from('absences').select('id,teacher_id,grade_id')).in('id',ids.slice(i,i+100));
+   ctx.assert();if(error)throw error;
+   for(const row of filterGradeRows(data))lookup.set('absences:'+row.id,row.teacher_id);
+  }
+  const b=await snapshot([...lookup.values()],ctx);ctx.assert();
+  const rows=report.rows.map(r=>({...r,...(r.is_absence?{
+   currentSick:remaining(b,lookup.get(r.key),'sick'),currentVacation:remaining(b,lookup.get(r.key),'vacation')
+  }:{})}));
+  const map=new Map(rows.map(r=>[r.key,r]));
+  return {...report,rows,groups:report.groups.map(g=>({...g,rows:g.rows.map(r=>map.get(r.key))})),currentBalanceYear:ctx.year?.name||'—'};
+ }
+ return {context,snapshot,remaining,balanceText,yearNote,individual,all,weekly,error,teacher};
+})();
+
 function portalTablePrintHtml(title,subtitle,headers,rows,summary,options={}){
   const e=escapeHtml;
   const cells=(items,tag)=>items.map(v=>'<'+tag+'>'+e(v??'—')+'</'+tag+'>').join('');
@@ -6739,20 +6867,15 @@ function printHistoryPdf(){
     (""+(rows.length)+" רעקארדס · מלמד געפעלט: "+(formatMinutes(total(absenceTeacherMinutes)))+" · ממלא מקום: "+(formatMinutes(total(absenceSubMinutes)))+""+(trips?' · '+trips+' טריפס':'')+" · סך הכל: "+(formatMoney(total(payableAbsence)))+""),
     {landscape:true,inline:true,note:("אלטע רעקארדס זענען געמארקט אלס שוין באצאלט. נייע סכומים זענען נאר לויט די יעצטיגע היסטאריע."+(ctx.capped?' די היסטאריע ווייזט ביז 500 רעקארדס. סעלעקט א קירצערע דאטום רענדש פאר מער פרטים.':'')+"")});
 }
-function printAllTeachersPdf(){
-  if(!currentUser||!currentProfile||!currentSchoolYear)return alert("ווארט ביז די מלמדים און חשבון יאר ווערן געלאודט.");
-  const list=teachers.filter(t=>canAccessGrade(t.grade_id));
-  const data=list.map(t=>{
-    const b=getBalance(t.id);
-    const min=k=>b&&b[k]!=null?formatMinutes(b[k]):'—';
-    return [t.full_name||'—',gradeName(t.grade_id)||'—',min('vacation_used_minutes'),min('vacation_remaining_minutes'),min('sick_used_minutes'),min('sick_remaining_minutes')];
-  });
-  portalPrintTable('אלע מלמדים – באלאנסן',(""+(currentSchoolYear.name)+" · אלע כיתות"),
-    ['מלמד','כיתה','וויקאציע גענוצט','וויקאציע געבליבן','אונס גענוצט','אונס געבליבן'],data,
-    list.length+' מלמדים',{landscape:true,note:"דער ריפארט נעמט אריין אלע מלמדים פון די כיתות פונעם מנהל, נישט קיין חילוק וועלכע פילטערס זענען סעלעקטירט. „—” מיינט אז דער באלאנס איז נישט געלאודט."});
+function printAllTeachersPdf(button){
+  return portalReportTeacher.all(button);
 }
+
 </script>
 <style id="final-polish-styles">
+button[data-report-loading]{cursor:progress;opacity:.72}
+button[data-report-loading]::after{content:" …"}
+
 /* Compact RTL tools consistent with the portal's existing green palette. */
 #portalNoticeButton{display:inline-flex!important;position:relative;align-items:center;justify-content:center;gap:4px;min-width:34px;min-height:34px;padding:5px 7px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#486654!important}
 #portalNoticeButton svg{width:19px;height:19px;flex:none}
@@ -7688,10 +7811,10 @@ const portalCompact=(()=>{
   if(!currentUser||!currentProfile)return false;
   if(!printDialog){
    printDialog=document.createElement('dialog');printDialog.id='compactPrintDialog';printDialog.setAttribute('aria-label',"PDF פריוויו");
-   printDialog.innerHTML="<div class=\"compact-print-actions\"><button type=\"button\" id=\"compactPrintNow\">פרינט / PDF</button><button type=\"button\" class=\"secondary\" id=\"compactPrintClose\">צוריק צו היסטאריע</button></div><iframe id=\"compactPrintFrame\" title=\"PDF פריוויו\" sandbox=\"allow-same-origin allow-modals\"></iframe>";
+   printDialog.innerHTML="<div class=\"compact-print-actions\"><button type=\"button\" id=\"compactPrintNow\">פרינט / PDF</button><button type=\"button\" class=\"secondary\" id=\"compactPrintClose\">פארמאכן</button></div><iframe id=\"compactPrintFrame\" title=\"PDF פריוויו\" sandbox=\"allow-same-origin allow-modals\"></iframe>";
    document.body.append(printDialog);
    el('compactPrintClose').addEventListener('click',()=>printDialog.close());
-   el('compactPrintNow').addEventListener('click',()=>{try{const win=el('compactPrintFrame').contentWindow;win.focus();win.print();}catch(e){alert("מען האט נישט געקענט פרינטן די היסטאריע.");}});
+   el('compactPrintNow').addEventListener('click',()=>{try{const win=el('compactPrintFrame').contentWindow;win.focus();win.print();}catch(e){alert("מען האט נישט געקענט פרינטן דעם ריפארט.");}});
    printDialog.addEventListener('close',()=>el('compactPrintFrame').removeAttribute('srcdoc'));
   }
   // Existing print HTML escapes all report cells. Frame does not allow scripts.
@@ -7869,14 +7992,34 @@ const portalManagerFinal=(()=>{
    portalPolish.resetFilters('history',false);portalPolish.resetFilters('expense',false);
    void load();
  }
- function print(){
+ async function print(){
   if(!currentUser||!expenseExportContext||expenseExportContext.user!==currentUser.id||expenseExportContext.sig!==expenseFilterSignature()||el('combinedHistoryPdf').disabled)return;
-  const rows=window.expenseRequestExportRows||[];
-  if(!rows.length){alert('נאכנישט דא קיין רעקארדס צו פרינטן.');return;}
-  const headers=['דאטום','אריינגעגעבן דורך','כיתה','סארט','פרטים','סכום','סטאטוס','הערות'];
-  const values=rows.map(r=>[requestDateLabel(r),r._submittedBy||'—',r._legacy?portalLegacy.grade(r):gradeLabel(grades.find(g=>String(g.id)===String(r.grade_id))?.name||"—"),r._legacy?portalLegacy.type(r):expenseTypeLabel(r.expense_type),r.expense_description||'—',formatMoney(r.amount),r._historySource==='absence'?absenceApprovalStatus(r):expenseApprovalStatus(r),portalAllowanceExceptions.notes(r)||'—']);
-  portalPrintTable('היסטאריע',selectedHistoryYear('expenseSchoolYear')?.name||'אלע יארן',headers,values,el('expenseHistoryTotals').textContent,{landscape:true,inline:true});
+  const ctx=portalReportTeacher.context(el('combinedHistoryPdf'));
+  if(!ctx)return alert("ווארט ביז די חשבון יאר ווערט געלאודט.");
+  const stamp=expenseExportContext,rows=(window.expenseRequestExportRows||[]).filter(r=>r._legacy?portalLegacy.visible(r):canAccessGrade(r.grade_id));
+  const chosen=portalReportTeacher.teacher(el('historyTeacher').value);
+  try{
+   if(!rows.length&&!chosen){alert('נאכנישט דא קיין רעקארדס צו פרינטן.');return;}
+   const hasTeacher=r=>r._historySource==='absence'||(r._legacy&&r.teacher_id!=null);
+   const ids=rows.filter(hasTeacher).map(r=>r.teacher_id);
+   if(chosen)ids.push(chosen.id);
+   const b=await portalReportTeacher.snapshot(ids,ctx);
+   ctx.assert();if(stamp!==expenseExportContext||stamp.sig!==expenseFilterSignature())return;
+   const headers=['דאטום','אריינגעגעבן דורך','כיתה','סארט','מלמד','אונס געבליבן','וויקאציע געבליבן','פרטים','סכום','סטאטוס','הערות'];
+   const values=rows.map(r=>{
+    const named=hasTeacher(r),t=named?portalReportTeacher.teacher(r.teacher_id):null;
+    return [requestDateLabel(r),r._submittedBy||'—',r._legacy?portalLegacy.grade(r):gradeLabel(grades.find(g=>String(g.id)===String(r.grade_id))?.name||"—"),
+     r._legacy?portalLegacy.type(r):expenseTypeLabel(r.expense_type),
+     named?(t?.full_name||r.teachers?.full_name||'—'):'—',
+     named?portalReportTeacher.remaining(b,r.teacher_id,'sick'):'—',named?portalReportTeacher.remaining(b,r.teacher_id,'vacation'):'—',
+     r.expense_description||'—',formatMoney(r.amount),r._historySource==='absence'?absenceApprovalStatus(r):expenseApprovalStatus(r),portalAllowanceExceptions.notes(r)||'—'];
+   });
+   const selected=chosen?' · '+chosen.full_name+' · '+portalReportTeacher.balanceText(b,chosen.id):'';
+   portalPrintTable('היסטאריע', (selectedHistoryYear('expenseSchoolYear')?.name||'אלע יארן')+selected,headers,values,
+    el('expenseHistoryTotals').textContent,{landscape:true,inline:true,note:portalReportTeacher.yearNote(ctx)});
+  }catch(err){portalReportTeacher.error(ctx,err);}finally{ctx.done();}
  }
+
  return {isAll,load,reset,receipt,overviewReceipt,syncReceipts,print};
 })();
 </script>
