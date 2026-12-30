@@ -1215,7 +1215,7 @@ header #userArea{position:absolute!important;right:clamp(10px,3vw,38px)!importan
 </div>
 <div class="field" id="expenseGradeField">
 <label>כיתה</label>
-<select id="expenseGrade"><option value="">סעלעקט א כיתה</option></select>
+<select id="expenseGrade" onchange="updateExpenseAmount()" oninput="updateExpenseAmount()"><option value="">סעלעקט א כיתה</option></select>
 </div>
 <div class="field" id="expenseQuantityField">
 <label id="expenseQuantityLabel">וויפיל בוחנים / כיתות</label>
@@ -3394,6 +3394,18 @@ renderTeachers();
 showSelectedBalance();
 if(typeof portalNext!=="undefined")portalNext.saved("absence");
 }
+function bochenUnitRate(gradeId,previous=null){
+  if(previous?.expense_type==="bochen"&&String(previous.grade_id??"")===String(gradeId??"")){
+    const rate=Number(previous.amount)/Number(previous.quantity);
+    if(rate===25||rate===30)return rate;
+  }
+  const name=String(grades.find(g=>String(g.id)===String(gradeId))?.name||"")
+    .replace(/[\s׳'״"’]/gu,"").replace(/^כיתה/u,"");
+  return ["א","ב"].includes(name)?25:30;
+}
+function entryBochenRate(gradeId){
+  return typeof portalFullEdit!=="undefined"&&portalFullEdit.active()?portalFullEdit.bochenRate(gradeId):bochenUnitRate(gradeId);
+}
 function getExpenseType(){
 return document.querySelector('input[name="expenseType"]:checked')?.value||"";
 }
@@ -3412,6 +3424,7 @@ el.innerHTML=("<option value=\"\">סעלעקט א כיתה</option>"+(available.
 if(available.some(g=>String(g.id)===previous))el.value=previous;
 else if(available.length===1)el.value=String(available[0].id);
 if(typeof portalNext!=="undefined")portalNext.restoreGrade("expenseGrade");
+updateExpenseAmount();
 }
 function updateExpenseType(){
 const type=getExpenseType();
@@ -3440,7 +3453,7 @@ if(notesInput)notesInput.placeholder=isBochen?"נאך הערות (אויב אי�
 if(isBochen){
   document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים";
   document.getElementById("expenseQuantity").value=1;
-  amountInput.value="30.00";
+  amountInput.value="";
 }else{
   amountInput.value="";
 }
@@ -3451,7 +3464,9 @@ const type=getExpenseType();
 if(type==="bochen"){
 const raw=document.getElementById("expenseQuantity").value.trim();
 const q=Number(raw);
-document.getElementById("expenseAmount").value=raw&&Number.isInteger(q)&&q>0?(q*30).toFixed(2):"";
+const rate=entryBochenRate(document.getElementById("expenseGrade").value);
+document.getElementById("expenseAmount").value=raw&&Number.isInteger(q)&&q>0?(q*rate).toFixed(2):"";
+document.getElementById("expenseQuantityLabel").textContent="וויפיל כיתות / בוחנים · "+formatMoney(rate)+" פאר איין";
 }
 }
 async function saveExpense(){
@@ -3467,7 +3482,7 @@ async function saveExpenseImpl(){
     message("expenseMessage","וועלט אויס א צוגעטיילטע כיתה.","error");return;
   }
   const quantity=type==="bochen"?Number(document.getElementById("expenseQuantity").value||0):1;
-  const amount=type==="bochen"?quantity*30:Number(document.getElementById("expenseAmount").value||0);
+  const amount=type==="bochen"?quantity*entryBochenRate(gradeValue):Number(document.getElementById("expenseAmount").value||0);
   const description=document.getElementById("expenseDescription").value.trim();
   const notes=document.getElementById("expenseNotes").value.trim();
   ["expenseDate","expenseGrade","expenseQuantity","expenseAmount","expenseDescription","expenseNotes"].forEach(id=>setInvalidField(id,false));
@@ -7154,7 +7169,7 @@ header #userArea:not(.hidden) #profileMenuButton{max-width:57vw!important}.lf-he
   <div class="field"><label for="lfEditName" id="lfEditNameLabel">נאמען</label><input id="lfEditName" maxlength="300" autocomplete="off"></div>
   <div class="field"><label for="lfEditNotes">הערות / סיבה</label><textarea id="lfEditNotes" rows="3" maxlength="4000"></textarea></div>
   <div class="field hidden" id="lfEditAmountField"><label for="lfEditAmount">סכום</label><input id="lfEditAmount" type="number" min=".01" step=".01" inputmode="decimal"></div>
-  <div class="field hidden" id="lfEditQuantityField"><label for="lfEditQuantity">וויפיל בוחנים / כיתות</label><input id="lfEditQuantity" type="number" min="1" step="1" inputmode="numeric"><small class="pl-subtext">יעדע כיתה / בוחן $30</small></div>
+  <div class="field hidden" id="lfEditQuantityField"><label for="lfEditQuantity">וויפיל בוחנים / כיתות</label><input id="lfEditQuantity" type="number" min="1" step="1" inputmode="numeric"><small class="pl-subtext">א׳ און ב׳: $25 · אנדערע כיתות: $30</small></div>
   <button type="button" id="lfEditSubmit" onclick="portalFinish.submitEdit()">סעיוו</button>
  </div>
  <p id="lfEditState" role="status" class="pl-subtext"></p>
@@ -7290,7 +7305,7 @@ const portalFinish=(()=>{
   try{
     const items=[['סארט',niceType(m.kind)],[m.source==='absences'?'ממלא מקום':'נאמען / פרטים',name],['הערות / סיבה',notes||'—']];
     if(qty!==null)items.push(['צאל',qty]);
-    if(!await portalNext.confirmReview(items,{title:"איבערקוקן די פאררעכטונג",total:amount!==null?amount:qty!==null?qty*30:null,notice:"די סיסטעם וועט טשעקן צי די פאררעכטונג דארף אפראוויל.",submitLabel:"סעיוו די פאררעכטונג"}))return;
+    if(!await portalNext.confirmReview(items,{title:"איבערקוקן די פאררעכטונג",total:amount!==null?amount:qty!==null?qty*bochenUnitRate(m.row?.grade_id??m.grade_id,m.row??m):null,notice:"די סיסטעם וועט טשעקן צי די פאררעכטונג דארף אפראוויל.",submitLabel:"סעיוו די פאררעכטונג"}))return;
     if(!owner(m.uid)||editModel!==m)return;
     write('lfEditState',"סעיווט...");
     const result=await rpc('portal_submit_correction_v2',{p_source:m.source,p_id:m.id,p_expected:m.version,p_name:name,p_notes:notes,p_amount:amount,p_quantity:qty});
@@ -7389,8 +7404,8 @@ const portalFinish=(()=>{
  function sampleReport(){
   if(!admin())return;
   portalPrintTable('טעסט – וועכנטליכער ריפארט','מוסטער בלבד · קיין אמתע רעקארדס',['כיתה','סארט','מלמד','ממלא מקום / הוצאה','צייט','סכום','סטאטוס'],
-   [['א','אונס','מלמד ביישפיל','ממלא מקום ביישפיל','3 שעה','$75.00','באשטעטיגט'],['ב','בוחן','—','בוחן ביישפיל','1 כיתה','$30.00',"דארף נישט קיין אפראוויל"]],
-   'טעסט סך הכל: $105.00',{landscape:true,note:'מוסטער נאר. קיין אימעיל איז נישט געשיקט געווארן, קיין רעקארד נישט געמאכט, און קיין געלט נישט באצאלט.'});
+   [['א','אונס','מלמד ביישפיל','ממלא מקום ביישפיל','3 שעה','$75.00','באשטעטיגט'],['ב','בוחן','—','בוחן ביישפיל','1 כיתה','$25.00',"דארף נישט קיין אפראוויל"]],
+   'טעסט סך הכל: $100.00',{landscape:true,note:'מוסטער נאר. קיין אימעיל איז נישט געשיקט געווארן, קיין רעקארד נישט געמאכט, און קיין געלט נישט באצאלט.'});
  }
  return {sync,confirm:confirmUI,ask,toast,reason,badge,balance,openSearch,loadMyOverview,editButton,openEdit,closeEdit,submitEdit,openCorrections,closeCorrections,loadCorrections,openBulk,closeBulk,loadBulk,approveBulk,sampleReport};
 })();
@@ -7583,7 +7598,7 @@ const portalNext=(()=>{
    if(p.extra_pay_reason)items.push(['סיבה פאר צוגעלייגטע געלט',p.extra_pay_reason]);
   }else{
    items.push(['נאמען / פרטים',p.expense_description]);
-   if(p.expense_type==='bochen')items.push(['צאל',p.quantity],['באצאלונג פאר איין כיתה',money(30)]);
+   if(p.expense_type==='bochen')items.push(['צאל',p.quantity],['באצאלונג פאר איין כיתה',money(Number(p.amount)/Number(p.quantity))]);
   }
   items.push(['הערות',p.notes||'—']);
   const total=absence?rows.reduce((n,r)=>n+Number(r.pay_amount||0)+Number(r.extra_pay||0),0):rows.reduce((n,r)=>n+Number(r.amount||0),0);
@@ -8344,7 +8359,7 @@ const portalFullEdit=(()=>{
    if(validOwner(m)&&model===m)message(msg,e?.message?.includes('PORTAL_GROUP_SCHEDULE_CHANGED')?"די כיתה'ס שעות האבן זיך געטוישט. טשעק די נייע שעות.":portalFinish.reason(e),"error");
   }
  }
- return {active,busy,open,submit,cancel,canNavigate,init,flush,resume,discard};
+ return {active,busy,open,submit,cancel,canNavigate,init,flush,resume,discard,bochenRate:gradeId=>bochenUnitRate(gradeId,model?.source==="expenses"?model.row:null)};
 })();
 
 </script>
